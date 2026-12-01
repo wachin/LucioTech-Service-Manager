@@ -25,6 +25,7 @@ from luciotech.services.settings_service import tax_settings
 from luciotech.services.totals_service import recalculate_stored_totals
 from luciotech.services.user_service import DEFAULT_CURRENT_USER, CurrentUser
 from luciotech.ui.dialogs.about_dialog import AboutDialog
+from luciotech.ui.dialogs.backup_dialog import BackupDialog
 from luciotech.ui.dialogs.login_dialog import ChangePasswordDialog
 from luciotech.ui.dialogs.settings_dialog import SettingsDialog
 from luciotech.ui.dialogs.unlock_dialog import UnlockDialog
@@ -174,6 +175,9 @@ class MainWindow(QMainWindow):
             users_action.setShortcut(QKeySequence("Ctrl+U"))
             users_action.triggered.connect(self._open_users)
             file_menu.addAction(users_action)
+            backups_action = QAction(self.tr("&Backups…"), self)
+            backups_action.triggered.connect(self._open_backups)
+            file_menu.addAction(backups_action)
         if self._user.id is not None:
             logout_action = QAction(self.tr("&Sign out"), self)
             logout_action.triggered.connect(self._logout)
@@ -234,6 +238,13 @@ class MainWindow(QMainWindow):
     def _open_users(self) -> None:
         UsersDialog(self._session_factory, self._user, parent=self).exec()
         self.refresh_all()
+
+    def _open_backups(self) -> None:
+        dialog = BackupDialog(self._session_factory, parent=self)
+        dialog.exec()
+        if dialog.restored:
+            # La base en disco cambió: la única forma segura de seguir es volver a abrirla.
+            QApplication.quit()
 
     def _change_password(self) -> None:
         if self._user.id is None:

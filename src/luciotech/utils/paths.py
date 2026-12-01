@@ -52,3 +52,8 @@ def attachments_dir() -> Path:
 def log_dir() -> Path:
     """Carpeta de registros de la aplicación."""
     return state_dir() / "logs"
+
+
+def backups_dir() -> Path:
+    """Carpeta de respaldos automáticos y manuales (§15)."""
+    return data_dir() / "backups"

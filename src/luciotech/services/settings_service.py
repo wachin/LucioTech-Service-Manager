@@ -11,6 +11,8 @@ from sqlalchemy.orm import Session
 
 from luciotech.config import (
     APP_CONFIG,
+    DEFAULT_BACKUP_DAYS,
+    DEFAULT_BACKUP_KEEP,
     DEFAULT_BUDGET_VALIDITY_DAYS,
     DEFAULT_EQUIPMENT_TYPES,
     DEFAULT_LANGUAGE,
@@ -43,6 +45,8 @@ KEY_WORKSHOP_PHONE = "telefono_taller"
 KEY_WORKSHOP_ADDRESS = "direccion_taller"
 KEY_WORKSHOP_EMAIL = "correo_taller"
 KEY_LANGUAGE = "idioma"
+KEY_BACKUP_DAYS = "respaldo_automatico_dias"
+KEY_BACKUP_KEEP = "respaldos_a_conservar"
 # Fingerprint de las reglas que afectan a los totales guardados. Solo se recalculan
 # todas las órdenes al arrancar si este valor cambia (§5.3).
 KEY_TOTALS_FINGERPRINT = "totales_reglas_version"
@@ -338,6 +342,41 @@ def _catalog() -> None:
         "3. To claim the warranty, the customer must present this document with order "
         "{orden}.",
     )
+
+
+def backup_days(session: Session) -> int:
+    """Cada cuántos días se hace un respaldo automático; 0 lo desactiva (§15)."""
+    return _int_setting(session, KEY_BACKUP_DAYS, DEFAULT_BACKUP_DAYS, minimum=0)
+
+
+def set_backup_days(session: Session, days: int) -> None:
+    if days < 0:
+        raise ValueError(
+            QCoreApplication.translate("LucioTech", "The interval cannot be negative.")
+        )
+    set_value(session, KEY_BACKUP_DAYS, str(int(days)))
+
+
+def backups_to_keep(session: Session) -> int:
+    """Cuántos respaldos se conservan antes de borrar los más antiguos."""
+    return _int_setting(session, KEY_BACKUP_KEEP, DEFAULT_BACKUP_KEEP, minimum=1)
+
+
+def set_backups_to_keep(session: Session, count: int) -> None:
+    if count < 1:
+        raise ValueError(
+            QCoreApplication.translate("LucioTech", "At least one backup must be kept.")
+        )
+    set_value(session, KEY_BACKUP_KEEP, str(int(count)))
+
+
+def _int_setting(session: Session, key: str, default: int, *, minimum: int) -> int:
+    raw = get_value(session, key)
+    try:
+        value = int(str(raw).strip()) if raw is not None else default
+    except ValueError:
+        return default
+    return value if value >= minimum else default
 
 
 def set_retention_months(session: Session, months: int) -> None:

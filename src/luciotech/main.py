@@ -16,8 +16,14 @@ from luciotech.database.connection import (
     resolve_database_url,
 )
 from luciotech.database.migrate import upgrade_database
+from luciotech.services.backup_service import BackupError, maybe_automatic_backup
 from luciotech.services.equipment_service import encrypt_legacy_passwords
-from luciotech.services.settings_service import language, tax_settings
+from luciotech.services.settings_service import (
+    backup_days,
+    backups_to_keep,
+    language,
+    tax_settings,
+)
 from luciotech.services.totals_service import recalculate_stored_totals
 from luciotech.ui.dialogs.login_dialog import login_user
 from luciotech.ui.main_window import MainWindow
@@ -57,6 +63,14 @@ def main(argv: list[str] | None = None) -> int:
         # Se confirma siempre: aunque no cambie ninguna orden, hay que persistir el
         # fingerprint para que el próximo arranque no vuelva a recorrer la tabla.
         session.commit()
+        # Respaldo automático (§15): si falla, el programa arranca igual y lo avisa el
+        # diálogo de respaldos, pero no se impide trabajar.
+        try:
+            maybe_automatic_backup(
+                days=backup_days(session), keep=backups_to_keep(session)
+            )
+        except (BackupError, OSError):
+            pass
     # Los traductores se instalan antes de abrir el acceso para que la primera ventana ya
     # salga en el idioma elegido. Se guardan en `_translators` para que no los recoja el GC.
     _translators = install_translations(app, chosen_language)

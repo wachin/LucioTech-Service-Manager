@@ -45,6 +45,11 @@ DEFAULT_USER = "Ing. Lucio"
 # Meses que se considera abandonado un equipo sin retirar antes de poder darlo de baja (§5.8).
 DEFAULT_RETENTION_MONTHS = 6
 
+# Respaldos automáticos (§15): cada cuántos días se hace uno y cuántos se conservan.
+# Con 0 días el respaldo automático queda desactivado y solo se hacen los manuales.
+DEFAULT_BACKUP_DAYS = 1
+DEFAULT_BACKUP_KEEP = 10
+
 # Días que un presupuesto impreso mantiene su validez (§13.1.3).
 DEFAULT_BUDGET_VALIDITY_DAYS = 15
 
