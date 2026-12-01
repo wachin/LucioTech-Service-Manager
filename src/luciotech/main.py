@@ -16,6 +16,7 @@ from luciotech.database.connection import (
     resolve_database_url,
 )
 from luciotech.database.migrate import upgrade_database
+from luciotech.services.equipment_service import encrypt_legacy_passwords
 from luciotech.services.settings_service import language, tax_settings
 from luciotech.services.totals_service import recalculate_stored_totals
 from luciotech.ui.dialogs.login_dialog import login_user
@@ -50,8 +51,12 @@ def main(argv: list[str] | None = None) -> int:
     session_factory = create_session_factory(engine)
     with session_factory() as session:
         chosen_language = language(session)
-        if recalculate_stored_totals(session, tax_settings(session)):
-            session.commit()
+        recalculate_stored_totals(session, tax_settings(session))
+        # Las contraseñas de equipos anteriores a este bloque estaban en claro.
+        encrypt_legacy_passwords(session)
+        # Se confirma siempre: aunque no cambie ninguna orden, hay que persistir el
+        # fingerprint para que el próximo arranque no vuelva a recorrer la tabla.
+        session.commit()
     # Los traductores se instalan antes de abrir el acceso para que la primera ventana ya
     # salga en el idioma elegido. Se guardan en `_translators` para que no los recoja el GC.
     _translators = install_translations(app, chosen_language)

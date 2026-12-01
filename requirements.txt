@@ -3,7 +3,6 @@ PyQt6==6.9.0
 # 2.0.58: última de la serie 2.0 y la primera que mapea los modelos en Python 3.14
 SQLAlchemy==2.0.58
 alembic==1.13.2
-reportlab==4.3.1
 
 # Desarrollo y pruebas
 pytest==8.3.5

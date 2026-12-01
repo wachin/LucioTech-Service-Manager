@@ -43,6 +43,9 @@ KEY_WORKSHOP_PHONE = "telefono_taller"
 KEY_WORKSHOP_ADDRESS = "direccion_taller"
 KEY_WORKSHOP_EMAIL = "correo_taller"
 KEY_LANGUAGE = "idioma"
+# Fingerprint de las reglas que afectan a los totales guardados. Solo se recalculan
+# todas las órdenes al arrancar si este valor cambia (§5.3).
+KEY_TOTALS_FINGERPRINT = "totales_reglas_version"
 
 
 @dataclass(frozen=True)

@@ -6,10 +6,36 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from PyQt6.QtCore import QCoreApplication
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from luciotech.database.models import Customer, Equipment, ServiceOrder
+from luciotech.utils.crypto import encrypt_secret, is_encrypted, load_or_create_key
+
+
+def encrypt_legacy_passwords(session: Session) -> int:
+    """Cifra las contraseñas guardadas en claro antes de este bloque.
+
+    Devuelve cuántos equipos se han actualizado. Hay que leer la columna con SQL directo:
+    por el ORM el valor ya viene descifrado, así que no sirve para distinguir lo que está
+    cifrado en disco de lo que no. La actualización también se hace con SQL para cifrar
+    una sola vez y de forma determinista.
+    """
+    rows = session.execute(text("SELECT id, contrasena_equipo FROM equipment")).all()
+    key = load_or_create_key()
+    changed = 0
+    for equipment_id, raw in rows:
+        if not raw or is_encrypted(raw):
+            continue
+        session.execute(
+            text("UPDATE equipment SET contrasena_equipo = :cipher WHERE id = :id"),
+            {"cipher": encrypt_secret(raw, key), "id": equipment_id},
+        )
+        changed += 1
+    if changed:
+        session.flush()
+        session.expire_all()
+    return changed
 
 
 class EquipmentValidationError(ValueError):

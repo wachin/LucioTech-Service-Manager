@@ -17,13 +17,12 @@ dependencies = [
     # Se mantiene la línea 2.0 en vez de la 2.1 para no arrastrar cambios mayores.
     "SQLAlchemy==2.0.58",
     "alembic==1.13.2",
-    "reportlab==4.3.1",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest==8.3.5",
-    "pytest-qt",
+    "pytest-qt==4.5.0",
     "tomli>=2.0; python_version < '3.11'",
 ]
 

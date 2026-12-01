@@ -9,6 +9,7 @@ from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, Numeric, String, 
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from luciotech.database.enums import UserRole
+from luciotech.database.types import EncryptedString
 
 MONEY = Numeric(12, 2)
 ZERO = Decimal("0.00")
@@ -49,7 +50,9 @@ class Equipment(Base):
     numero_serie: Mapped[str | None] = mapped_column(String(100), index=True)
     color: Mapped[str | None] = mapped_column(String(50))
     sistema_operativo: Mapped[str | None] = mapped_column(String(100))
-    contrasena_equipo: Mapped[str | None] = mapped_column(String(200))
+    # SQLite no aplica la longitud de VARCHAR, así que el token cifrado (más largo
+    # que la contraseña) cabe sin cambiar el esquema ni recrear la tabla (§19).
+    contrasena_equipo: Mapped[str | None] = mapped_column(EncryptedString(200))
     accesorios_recibidos: Mapped[str | None] = mapped_column(Text)
     estado_fisico: Mapped[str | None] = mapped_column(Text)
     problema_reportado_cliente: Mapped[str | None] = mapped_column(Text)

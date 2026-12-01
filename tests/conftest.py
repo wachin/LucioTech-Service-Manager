@@ -48,8 +48,12 @@ def spanish_translators() -> list:
 
 
 @pytest.fixture
-def engine(tmp_path: Path) -> Iterator[Engine]:
-    db_engine = create_db_engine(f"sqlite:///{tmp_path / 'test.sqlite3'}")
+def engine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Engine]:
+    url = f"sqlite:///{tmp_path / 'test.sqlite3'}"
+    # La clave de cifrado se guarda junto a la base indicada aquí, así que cada
+    # prueba usa la suya y ninguna escribe en el directorio real del taller.
+    monkeypatch.setenv("LUCIOTECH_DATABASE_URL", url)
+    db_engine = create_db_engine(url)
     Base.metadata.create_all(db_engine)
     yield db_engine
     db_engine.dispose()

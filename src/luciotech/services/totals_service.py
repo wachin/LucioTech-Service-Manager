@@ -23,7 +23,12 @@ from sqlalchemy.orm import Session
 
 from luciotech.database.enums import PaymentType
 from luciotech.database.models import ServiceOrder
-from luciotech.services.settings_service import TaxSettings
+from luciotech.services.settings_service import (
+    KEY_TOTALS_FINGERPRINT,
+    TaxSettings,
+    get_value,
+    set_value,
+)
 
 CENT = Decimal("0.01")
 ZERO = Decimal("0.00")
@@ -112,14 +117,24 @@ def recalculate_order_totals(order: ServiceOrder, tax: TaxSettings) -> OrderTota
     return totals
 
 
-def recalculate_stored_totals(session: Session, tax: TaxSettings) -> int:
-    """Pone al día las columnas guardadas de todas las órdenes.
+def totals_fingerprint(tax: TaxSettings) -> str:
+    """Identifica las reglas de cálculo guardadas; cambia con el IVA o su porcentaje."""
+    return f"enabled={str(tax.enabled).lower()};percent={tax.percent}"
+
+
+def recalculate_stored_totals(session: Session, tax: TaxSettings, force: bool = False) -> int:
+    """Pone al día las columnas guardadas de todas las órdenes cuando cambian las reglas.
 
     La lista de órdenes, la papelera y el panel de inicio leen `total` y `saldo_pendiente`
     guardados. Si el IVA se activa o se desactiva, esas órdenes se quedarían con las cifras de
-    la configuración anterior y la lista no coincidiría con el detalle ni con el comprobante.
-    Se ejecuta al arrancar y solo escribe las que de verdad cambian.
+    la configuración anterior. Antes se recorría la tabla entera en cada arranque; ahora ese
+    barrido solo ocurre cuando el fingerprint de reglas cambia (o con `force=True`). Las
+    órdenes nuevas ya se calculan al guardarse, así que no necesitan este paso.
     """
+    fingerprint = totals_fingerprint(tax)
+    if not force and get_value(session, KEY_TOTALS_FINGERPRINT) == fingerprint:
+        return 0
+
     changed = 0
     for order in session.scalars(select(ServiceOrder)):
         totals = order_totals(order, tax)
@@ -133,6 +148,7 @@ def recalculate_stored_totals(session: Session, tax: TaxSettings) -> int:
         order.total = totals.total
         order.saldo_pendiente = totals.saldo_pendiente
         changed += 1
+    set_value(session, KEY_TOTALS_FINGERPRINT, fingerprint)
     return changed
 
 

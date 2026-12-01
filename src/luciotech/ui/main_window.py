@@ -223,8 +223,8 @@ class MainWindow(QMainWindow):
             return
         # Cambiar el IVA desde aquí debe recalcular las columnas guardadas igual que al arrancar.
         with self._session_factory() as session:
-            if recalculate_stored_totals(session, tax_settings(session)):
-                session.commit()
+            recalculate_stored_totals(session, tax_settings(session))
+            session.commit()
         self.refresh_all()
 
     def _open_users(self) -> None:

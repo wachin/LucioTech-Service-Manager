@@ -307,6 +307,22 @@ def test_stored_totals_are_brought_up_to_date_when_tax_is_switched_off(
     assert recalculate_stored_totals(session, tax_settings(session)) == 0
 
 
+def test_stored_totals_are_not_recalculated_when_rules_do_not_change(
+    session: Session,
+) -> None:
+    """El barrido completo solo se hace cuando cambia el IVA, no en cada arranque."""
+    set_value(session, KEY_TAX_ENABLED, "true")
+    make_order(session, costo=Decimal("100.00"))
+    # La orden ya nace con el total correcto, pero esta pasada fija el fingerprint.
+    assert recalculate_stored_totals(session, tax_settings(session)) == 0
+
+    set_value(session, KEY_TAX_ENABLED, "false")
+    assert recalculate_stored_totals(session, tax_settings(session)) == 1
+    # Sin cambios en las reglas, no se recorre la tabla ni se escribe nada.
+    assert recalculate_stored_totals(session, tax_settings(session)) == 0
+    assert recalculate_stored_totals(session, tax_settings(session), force=True) == 0
+
+
 def test_tax_can_be_changed_and_disabled_for_new_orders(session: Session) -> None:
     set_value(session, KEY_TAX_PERCENT, "12")
     set_value(session, KEY_TAX_ENABLED, "false")
