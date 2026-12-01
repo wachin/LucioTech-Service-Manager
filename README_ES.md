@@ -666,7 +666,7 @@ La suite usa una base de datos SQLite temporal para cada prueba y ejecuta la int
 
 ### Estado de las pruebas en Windows
 
-Verificado en Windows 11 con Python 3.11 y PyQt6 6.9.0: la suite completa pasa (alrededor de 1 minuto). En Linux la misma suite también pasa con `.venv/bin/python -m pytest` (PyQt6 6.9.0, unos 50 segundos).
+Verificado en Windows 11 (Python 3.10.16, 3.11.9 y 3.12.16, PyQt6 6.9.0): la suite completa pasa en las tres, **529 de 529** en cada una (entre 3 y 4 minutos por tanda). En Linux la misma suite también pasa con `.venv/bin/python -m pytest` (PyQt6 6.9.0, unos 50 segundos).
 
 Antes fallaba una prueba solo en Windows: `tests/test_rich_text_editor.py::test_toolbar_rows_are_compact_and_only_grow_when_scrolling_is_needed`. La causa no era un error del producto sino una suposición dependiente de la plataforma en la prueba. La prueba redimensionaba el editor de texto enriquecido a 900 px fijos y esperaba que las dos filas de la barra cupieran sin desplazamiento horizontal. En Windows las métricas de la fuente de la barra son más anchas, así que la fila de acciones necesita **976 px** y se desplaza legítimamente a 900 px —por tanto su altura (47 px, barra más barra de desplazamiento) era correcta, y solo la fila de formato (657 px) volvía a los 33 px compactos—. En Linux la misma fila mide menos de 900 px, así que la suposición se cumplía.
 
