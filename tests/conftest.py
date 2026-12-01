@@ -9,7 +9,7 @@ from pathlib import Path
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest  # noqa: E402
-from PyQt6.QtWidgets import QApplication  # noqa: E402
+from PyQt6.QtWidgets import QApplication, QDialog  # noqa: E402
 from sqlalchemy import Engine  # noqa: E402
 from sqlalchemy.orm import Session, sessionmaker  # noqa: E402
 
@@ -45,6 +45,20 @@ def spanish_interface(qapp: QApplication) -> Iterator[None]:
 def spanish_translators() -> list:
     """Traductores instalados por la sesión, para que una prueba pueda retirarlos y reponerlos."""
     return list(_TRANSLATORS)
+
+
+@pytest.fixture(autouse=True)
+def accept_reception_summary(monkeypatch: pytest.MonkeyPatch) -> None:
+    """El resumen previo al guardado (§7.5) es modal: la suite lo acepta sola.
+
+    Las pruebas que necesitan comprobar el rechazo vuelven a parchear `exec` dentro
+    del propio test, que se aplica después de este fixture.
+    """
+    from luciotech.ui.dialogs.reception_summary_dialog import ReceptionSummaryDialog
+
+    monkeypatch.setattr(
+        ReceptionSummaryDialog, "exec", lambda self: QDialog.DialogCode.Accepted
+    )
 
 
 @pytest.fixture

@@ -44,6 +44,7 @@ from luciotech.services.reception_service import (
     register_reception,
 )
 from luciotech.services.settings_service import equipment_types
+from luciotech.ui.dialogs.reception_summary_dialog import ReceptionSummaryDialog
 from luciotech.ui.labels import accessory_label, equipment_type_label, priority_label
 from luciotech.ui.validation_texts import error_text, field_label
 
@@ -352,6 +353,8 @@ class ReceptionDialog(QDialog):
                 warnings = reception_warnings(session, data)
                 if warnings.has_any and not self._confirm_warnings(warnings):
                     return
+                if not self._confirm_summary(session, data):
+                    return
                 order = register_reception(session, data)
                 session.commit()
                 self.saved_order_number = order.numero_orden
@@ -367,6 +370,19 @@ class ReceptionDialog(QDialog):
             )
             return
         self.accept()
+
+    def _confirm_summary(self, session: Session, data: ReceptionData) -> bool:
+        """Último repaso antes de comprometer el número de orden (§7.5)."""
+        planned = peek_next_order_number(session, data.fecha_ingreso.year)
+        dialog = ReceptionSummaryDialog(
+            data, planned, self._customer_name(data), parent=self
+        )
+        return dialog.exec() == QDialog.DialogCode.Accepted
+
+    def _customer_name(self, data: ReceptionData) -> str:
+        if data.new_customer is not None:
+            return data.new_customer.nombre_completo.strip()
+        return self._customer_combo.currentText().strip()
 
     def _confirm_warnings(self, warnings: ReceptionWarnings) -> bool:
         lines: list[str] = []
