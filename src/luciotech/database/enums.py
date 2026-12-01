@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from enum import StrEnum
+from luciotech.utils.compat import StrEnum
 
 
 class OrderState(StrEnum):

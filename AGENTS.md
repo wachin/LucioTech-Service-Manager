@@ -105,6 +105,7 @@ tests/                        # pytest y pytest-qt; base temporal por prueba
 ## Convenciones de código
 
 - Usar `from __future__ import annotations` y anotaciones de tipo.
+- **Python soportado: 3.10, 3.11 y 3.12.** 3.13 y posteriores no se soportan (`requires-python = ">=3.10,<3.13"`). No uses sintaxis ni módulos que solo existan en 3.11 o 3.12 sin un sustituto para 3.10. En particular: importa `StrEnum` desde `luciotech.utils.compat`, nunca desde `enum`; `tomllib` solo se usa a través de `luciotech.utils.compat.read_toml`. Las cadenas f anidadas con la misma comilla, los `except*` y `typing.Self` no están disponibles en 3.10.
 - Docstrings en español en módulos y funciones públicas.
 - Importes monetarios con `Decimal`, nunca `float`. Redondeo a centavos con `ROUND_HALF_UP`.
 - Consultas solo con SQLAlchemy. No concatenar SQL.

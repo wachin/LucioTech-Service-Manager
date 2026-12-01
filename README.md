@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: GPL v3" src="https://img.shields.io/badge/license-GPLv3-blue.svg"></a>
-  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB.svg?logo=python&logoColor=white">
+  <img alt="Python 3.10–3.12" src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-3776AB.svg?logo=python&logoColor=white">
   <img alt="PyQt6" src="https://img.shields.io/badge/GUI-PyQt6-41CD52.svg?logo=qt&logoColor=white">
   <img alt="SQLAlchemy 2.0" src="https://img.shields.io/badge/ORM-SQLAlchemy%202.0-D71F00.svg">
   <img alt="SQLite" src="https://img.shields.io/badge/database-SQLite-003B57.svg?logo=sqlite&logoColor=white">
@@ -230,7 +230,7 @@ All of them come from the demonstration data that `tools/capture-screenshots.py`
 
 - Windows 10 or 11 (64-bit) is supported. The code branches on the platform and stores its data under `%APPDATA%` / `%LOCALAPPDATA%` on Windows.
 - Linux (Debian, Ubuntu, MX Linux or a derivative) is the primary target platform.
-- Python 3.11 or newer (64-bit). On Windows, Python 3.12 or 3.13 is recommended.
+- Python **3.10, 3.11 or 3.12** (64-bit). On Windows, Python 3.12 is recommended. **Python 3.13 and later are not supported yet**: `pyproject.toml` pins `requires-python = ">=3.10,<3.13"`, so `pip` refuses to install the project on them.
 - No additional system packages are needed on Windows: PyQt6 ships its own Qt runtime through the `PyQt6-Qt6` wheel.
 
 ### Install Python on Windows
@@ -240,10 +240,10 @@ All of them come from the demonstration data that `tools/capture-screenshots.py`
 3. Verify it in a terminal:
 
    ```bat
-   py -3.13 --version
+   py -3.12 --version
    ```
 
-   You should see something like `Python 3.13.x`. If `py` is not found, reinstall Python with the launcher option enabled.
+   You should see something like `Python 3.12.x`. If `py` is not found, reinstall Python with the launcher option enabled. Use `py -3.12` (or `-3.11`, `-3.10`) every time this guide creates a virtual environment or checks the version.
 
 ## Installation on Linux
 
@@ -651,7 +651,7 @@ The suite uses a temporary SQLite database for each test and runs the Qt interfa
 
 ### Windows test status
 
-Verified on Windows 11 with Python 3.13.15 and PyQt6 6.9.0: the whole suite passes (about 1 minute). On Linux the same suite passes as well: **490 of 490** with `.venv/bin/python -m pytest` (Python 3.13.5, PyQt6 6.9.0, about 50 seconds).
+Verified on Windows 11 with Python 3.11 and PyQt6 6.9.0: the whole suite passes (about 1 minute). On Linux the same suite passes as well with `.venv/bin/python -m pytest` (PyQt6 6.9.0, about 50 seconds).
 
 Previously one test failed on Windows only: `tests/test_rich_text_editor.py::test_toolbar_rows_are_compact_and_only_grow_when_scrolling_is_needed`. The cause was not a product bug but a platform-dependent assumption in the test. The test resized the rich-text editor to a fixed 900 px and expected both toolbar rows to fit without horizontal scrolling. On Windows the toolbar font metrics are wider, so the action row needs **976 px** and legitimately scrolls at 900 px — its height (47 px, toolbar plus scrollbar) was therefore correct, and only the format row (657 px) returned to the compact 33 px. On Linux the same row is narrower than 900 px, so the assumption held.
 

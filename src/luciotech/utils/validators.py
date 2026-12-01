@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from enum import StrEnum
+from luciotech.utils.compat import StrEnum
 
 CEDULA_LENGTH = 10
 CEDULA_COEFFICIENTS = (2, 1, 2, 1, 2, 1, 2, 1, 2)

@@ -1,3 +1,4 @@
+# Python soportado: 3.10, 3.11 y 3.12 (Python 3.13+ no está soportado todavía)
 PyQt6==6.9.0
 SQLAlchemy==2.0.40
 alembic==1.13.2
@@ -6,3 +7,5 @@ reportlab==4.3.1
 # Desarrollo y pruebas
 pytest==8.3.5
 pytest-qt==4.5.0
+# tomllib es de la biblioteca estándar desde 3.11; en 3.10 lo pone este paquete
+tomli>=2.0; python_version < "3.11"

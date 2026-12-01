@@ -36,8 +36,8 @@ Lo que **no** se traslada porque no debe versionarse:
 Desde `C:\gh\LucioTech-Service-Manager-MamiMeli`:
 
 ```bat
-:: 1. Crear el entorno virtual
-py -3.13 -m venv .venv
+:: 1. Crear el entorno virtual (3.10, 3.11 o 3.12; 3.13 no está soportado)
+py -3.12 -m venv .venv
 
 :: 2. Activarlo (elige tu shell)
 .\.venv\Scripts\Activate.ps1      :: PowerShell

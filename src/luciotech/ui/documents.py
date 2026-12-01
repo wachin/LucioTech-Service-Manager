@@ -11,7 +11,7 @@ import re
 import unicodedata
 from datetime import datetime
 from decimal import Decimal
-from enum import StrEnum
+from luciotech.utils.compat import StrEnum
 from pathlib import Path
 
 from PyQt6.QtCore import QCoreApplication

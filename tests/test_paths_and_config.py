@@ -26,10 +26,10 @@ def test_the_application_icon_is_a_loadable_svg(qapp) -> None:
 
 
 def test_the_package_ships_the_icons_and_translations_outside_editable_installs() -> None:
-    import tomllib
+    from luciotech.utils.compat import read_toml
 
     pyproject = Path(__file__).resolve().parent.parent / "pyproject.toml"
-    data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
+    data = read_toml(pyproject)
     package_data = data["tool"]["setuptools"]["package-data"]["luciotech.ui"]
 
     assert "resources/icons/*.svg" in package_data
