@@ -8,10 +8,14 @@ version = "0.1.0"
 description = "Gestión de recepción, diagnóstico, reparación y entrega de equipos tecnológicos."
 readme = "README.md"
 license = { file = "LICENSE" }
-requires-python = ">=3.10,<3.13"
+requires-python = ">=3.10,<3.15"
 dependencies = [
     "PyQt6==6.9.0",
-    "SQLAlchemy==2.0.40",
+    # 2.0.58 es la última de la serie 2.0 y la primera que mapea los modelos en
+    # Python 3.14: con 2.0.40 el registro declarativo falla con
+    # "TypeError: descriptor '__getitem__' requires a 'typing.Union' object".
+    # Se mantiene la línea 2.0 en vez de la 2.1 para no arrastrar cambios mayores.
+    "SQLAlchemy==2.0.58",
     "alembic==1.13.2",
     "reportlab==4.3.1",
 ]

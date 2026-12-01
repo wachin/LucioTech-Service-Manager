@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="Licencia: GPL v3" src="https://img.shields.io/badge/license-GPLv3-blue.svg"></a>
-  <img alt="Python 3.10–3.12" src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-3776AB.svg?logo=python&logoColor=white">
+  <img alt="Python 3.10–3.14" src="https://img.shields.io/badge/python-3.10%20%E2%80%93%203.14-3776AB.svg?logo=python&logoColor=white">
   <img alt="PyQt6" src="https://img.shields.io/badge/GUI-PyQt6-41CD52.svg?logo=qt&logoColor=white">
   <img alt="SQLAlchemy 2.0" src="https://img.shields.io/badge/ORM-SQLAlchemy%202.0-D71F00.svg">
   <img alt="SQLite" src="https://img.shields.io/badge/database-SQLite-003B57.svg?logo=sqlite&logoColor=white">
@@ -242,7 +242,7 @@ Todas salen de los datos de demostración que crea `tools/capture-screenshots.py
 
 - Windows 10 u 11 (64 bits) es compatible. El código distingue la plataforma y guarda sus datos bajo `%APPDATA%` / `%LOCALAPPDATA%` en Windows.
 - Linux (Debian, Ubuntu, MX Linux o un derivado) es la plataforma principal.
-- Python **3.10, 3.11 o 3.12** (64 bits). En Windows se recomienda Python 3.12. **Python 3.13 y posteriores todavía no están soportados**: `pyproject.toml` declara `requires-python = ">=3.10,<3.13"`, así que `pip` se niega a instalar el proyecto en esas versiones.
+- Python **3.10, 3.11, 3.12, 3.13 o 3.14** (64 bits). Las cinco están probadas en Windows. `pyproject.toml` declara `requires-python = ">=3.10,<3.15"`, así que `pip` se niega a instalar el proyecto fuera de ese rango. El tope importa porque **Debian 13 trae Python 3.13 por defecto** y las distribuciones nuevas van hacia 3.14.
 - En Windows no hacen falta paquetes de sistema adicionales: PyQt6 incluye su propio entorno de Qt en el wheel `PyQt6-Qt6`.
 
 ### Instalar Python en Windows
@@ -255,7 +255,7 @@ Todas salen de los datos de demostración que crea `tools/capture-screenshots.py
    py -3.12 --version
    ```
 
-   Deberías ver algo como `Python 3.12.x`. Si `py` no aparece, reinstala Python con la opción del lanzador activada. Usa `py -3.12` (o `-3.11`, `-3.10`) cada vez que esta guía cree un entorno virtual o compruebe la versión.
+   Deberías ver algo como `Python 3.12.x`. Si `py` no aparece, reinstala Python con la opción del lanzador activada. Sirve cualquiera de `py -3.10` … `py -3.14`; usa el mismo número cada vez que esta guía cree un entorno virtual o compruebe la versión.
 
 ## Instalación en Linux
 
@@ -341,8 +341,8 @@ Los comandos siguientes funcionan en **PowerShell**, **cmd.exe** y **Git Bash**.
    py -3.12 -m venv .venv
    ```
 
-> 3.10, 3.11 y 3.12 sirven igual: cambia el número en `py -3.12` por el que tengas.
-> Python 3.13 no está soportado todavía.
+> 3.10 a 3.14 sirven igual: cambia el número en `py -3.12` por el que tengas.
+> En **Debian 13** el Python del sistema es 3.13, así que ahí lo normal es `python3 -m venv .venv`.
 
 ### 2. Activarlo. Elige el comando de tu shell:
 
@@ -666,7 +666,7 @@ La suite usa una base de datos SQLite temporal para cada prueba y ejecuta la int
 
 ### Estado de las pruebas en Windows
 
-Verificado en Windows 11 (Python 3.10.16, 3.11.9 y 3.12.16, PyQt6 6.9.0): la suite completa pasa en las tres, **529 de 529** en cada una (entre 3 y 4 minutos por tanda). En Linux la misma suite también pasa con `.venv/bin/python -m pytest` (PyQt6 6.9.0, unos 50 segundos).
+Verificado en Windows 11 con **Python 3.10.16, 3.11.9, 3.12.16, 3.13.18 y 3.14.10** (PyQt6 6.9.0, SQLAlchemy 2.0.58): la suite completa pasa en las cinco, **529 de 529** en cada una (entre 3 y 4 minutos por tanda). En Linux la misma suite también pasa con `.venv/bin/python -m pytest` (PyQt6 6.9.0, unos 50 segundos).
 
 Antes fallaba una prueba solo en Windows: `tests/test_rich_text_editor.py::test_toolbar_rows_are_compact_and_only_grow_when_scrolling_is_needed`. La causa no era un error del producto sino una suposición dependiente de la plataforma en la prueba. La prueba redimensionaba el editor de texto enriquecido a 900 px fijos y esperaba que las dos filas de la barra cupieran sin desplazamiento horizontal. En Windows las métricas de la fuente de la barra son más anchas, así que la fila de acciones necesita **976 px** y se desplaza legítimamente a 900 px —por tanto su altura (47 px, barra más barra de desplazamiento) era correcta, y solo la fila de formato (657 px) volvía a los 33 px compactos—. En Linux la misma fila mide menos de 900 px, así que la suposición se cumplía.
 

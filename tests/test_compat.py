@@ -40,9 +40,23 @@ def test_str_enum_is_the_standard_one_on_python_311_and_later() -> None:
         assert StrEnum.__module__ == "enum"
 
 
+def test_supported_python_range_is_declared_in_the_manifest() -> None:
+    """El rango declarado tiene que cubrir los cinco intérpretes probados."""
+    from packaging.specifiers import SpecifierSet
+    from packaging.version import Version
+
+    pyproject = Path(__file__).resolve().parent.parent / "pyproject.toml"
+    spec = SpecifierSet(read_toml(pyproject)["project"]["requires-python"])
+
+    for supported in ("3.10", "3.11", "3.12", "3.13", "3.14"):
+        assert Version(supported) in spec, f"{supported} debería estar soportado"
+    for unsupported in ("3.9", "3.15"):
+        assert Version(unsupported) not in spec, f"{unsupported} no debería estar soportado"
+
+
 def test_read_toml_reads_the_project_manifest() -> None:
     pyproject = Path(__file__).resolve().parent.parent / "pyproject.toml"
     data = read_toml(pyproject)
 
     assert data["tool"]["pytest"]["ini_options"]["testpaths"] == ["tests"]
-    assert data["project"]["requires-python"] == ">=3.10,<3.13"
+    assert data["project"]["requires-python"] == ">=3.10,<3.15"

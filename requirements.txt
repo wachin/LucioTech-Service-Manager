@@ -1,6 +1,7 @@
-# Python soportado: 3.10, 3.11 y 3.12 (Python 3.13+ no está soportado todavía)
+# Python soportado: 3.10, 3.11, 3.12, 3.13 y 3.14
 PyQt6==6.9.0
-SQLAlchemy==2.0.40
+# 2.0.58: última de la serie 2.0 y la primera que mapea los modelos en Python 3.14
+SQLAlchemy==2.0.58
 alembic==1.13.2
 reportlab==4.3.1
 

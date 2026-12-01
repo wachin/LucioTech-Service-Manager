@@ -1,13 +1,13 @@
 """Sustitutos de la biblioteca estándar que faltan en Python 3.10.
 
-El proyecto soporta Python 3.10, 3.11 y 3.12. Python 3.13 y posteriores no se
-soportan todavía. `enum.StrEnum` llegó en 3.11, así que en 3.10 se define aquí
-con el mismo comportamiento: los miembros son cadenas, `str()` devuelve el valor
-y comparar contra una cadena funciona igual.
+El proyecto soporta Python 3.10, 3.11, 3.12, 3.13 y 3.14. `enum.StrEnum` llegó
+en 3.11, así que en 3.10 se define aquí con el mismo comportamiento: los
+miembros son cadenas, `str()` devuelve el valor y comparar contra una cadena
+funciona igual.
 
 Se importa siempre desde este módulo (`from luciotech.utils.compat import StrEnum`)
-y nunca directamente de `enum`, para que el código fuente sea el mismo en las tres
-versiones soportadas.
+y nunca directamente de `enum`, para que el código fuente sea el mismo en todas
+las versiones soportadas.
 """
 
 from __future__ import annotations
