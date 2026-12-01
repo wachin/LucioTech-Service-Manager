@@ -35,6 +35,7 @@ from luciotech.ui.pages.customers_page import CustomersPage
 from luciotech.ui.pages.equipment_page import EquipmentPage
 from luciotech.ui.pages.home_page import HomePage
 from luciotech.ui.pages.orders_page import OrdersPage
+from luciotech.ui.pages.reports_page import ReportsPage
 from luciotech.ui.pages.trash_page import TrashPage
 
 MIN_WIDTH = 800
@@ -75,12 +76,14 @@ class MainWindow(QMainWindow):
         self._equipment = EquipmentPage(session_factory)
         self._orders = OrdersPage(session_factory, usuario=self._user.display_name)
         self._trash = TrashPage(session_factory, usuario=self._user.display_name)
+        self._reports = ReportsPage(session_factory)
 
         self._tabs = QTabWidget()
         self._tabs.addTab(self._home, self.tr("Home"))
         self._tabs.addTab(self._orders, self.tr("Orders"))
         self._tabs.addTab(self._customers, self.tr("Customers"))
         self._tabs.addTab(self._equipment, self.tr("Equipment"))
+        self._tabs.addTab(self._reports, self.tr("Reports"))
         self._tabs.addTab(self._trash, self.tr("Trash"))
         self.setCentralWidget(self._tabs)
 
@@ -139,6 +142,7 @@ class MainWindow(QMainWindow):
         self._orders.refresh()
         self._customers.refresh()
         self._equipment.refresh()
+        self._reports.refresh()
         self._trash.refresh()
 
     def _show_session(self) -> None:

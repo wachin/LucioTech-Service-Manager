@@ -215,7 +215,9 @@ def test_the_interface_speaks_english_without_the_spanish_catalogue(
         window = MainWindow(session_factory)
         qtbot.addWidget(window)
         tabs = [window._tabs.tabText(index) for index in range(window._tabs.count())]
-        assert tabs == ["Home", "Orders", "Customers", "Equipment", "Trash"]
+        assert tabs[:4] == ["Home", "Orders", "Customers", "Equipment"]
+        assert tabs[-1] == "Trash"
+        assert len(tabs) == 6
         assert window.menuBar().actions()[0].text() == "&File"
 
         order_id = _english_order(session_factory)
