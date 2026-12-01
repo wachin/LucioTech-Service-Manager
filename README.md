@@ -355,13 +355,12 @@ source .venv/Scripts/activate
 
 #### 2.2 After activation the prompt shows `(.venv)`.
 
-   > **PowerShell note:** if activation fails with "running scripts is disabled on this system", allow scripts for the current user once:
-   >
-   > ```powershell
-   > Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
-   > ```
-   >
-   > Alternatively, skip activation entirely and call the interpreter by its path: `.venv\Scripts\python.exe -m pip ...`.
+**PowerShell note:** if activation fails with "running scripts is disabled on this system", allow scripts for the current user once:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+```
+Alternatively, skip activation entirely and call the interpreter by its path: `.venv\Scripts\python.exe -m pip ...`.
 
 ### 3. Install the dependencies:
 
