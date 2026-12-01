@@ -639,6 +639,58 @@ Markers are replaced at print time, not saved into the text:
 
 The two **Restablecer texto por defecto** buttons put the defaults from `config.py` back into the editors; they only take effect when you press **Guardar**. Leaving the warranty text blank removes the **Condiciones de garantía** block from every document, and setting the warranty days to **0** switches the warranty off everywhere. An order with its own number of days keeps it; an order with `0` (for example one created before this feature existed, when the field was always zero) falls back to the workshop setting, so older paperwork prints the current warranty instead of «Sin garantía registrada». Saving the dialog also recalculates the stored totals when the IVA changes — the same step that runs at startup — and refreshes every tab.
 
+## Downloading and installing the packages
+
+If you would rather not set up a virtual environment, the repository's *releases* page carries the packages compiled for each version:
+
+| File | What it is for |
+|---|---|
+| `LucioTechServiceManager-<version>-setup.exe` | Windows installer |
+| `LucioTechServiceManager-<version>-Windows-x64-portable.zip` | Windows portable, nothing to install |
+| `luciotech-service-manager_<version>_amd64.deb` | Debian, Ubuntu and MX Linux |
+| `luciotech-service-manager-<version>-x86_64.AppImage` | Any Linux distribution |
+| `SHA256SUMS.txt` | Checksums of all the files above |
+
+### Windows
+
+The installer **does not ask for administrator rights**: it installs into `%LOCALAPPDATA%\Programs\LucioTechServiceManager` and creates the Start Menu and desktop shortcuts. The final checkbox opens the program.
+
+To uninstall: **Settings ▸ Apps**, or the **Uninstall** shortcut in its Start Menu folder. Your data — the database, the photos and the backups — lives in `%APPDATA%\luciotech-service-manager` and is **not deleted** on uninstall, because it belongs to the workshop.
+
+The portable version installs nothing: unzip it and run `LucioTechServiceManager\luciotech-service-manager.exe`.
+
+The executable is not code-signed (a code-signing certificate costs money), so Windows may show the blue SmartScreen warning the first time: **More info ▸ Run anyway**. The program is built with Nuitka and opens no network connections.
+
+### Linux
+
+```bash
+sudo apt install ./luciotech-service-manager_0.1.0_amd64.deb
+luciotech-service-manager
+```
+
+The `.deb` ships its own virtual environment in `/opt/luciotech-service-manager/venv`, so PyQt6 does not have to be installed with `pip`. With the AppImage:
+
+```bash
+chmod +x luciotech-service-manager-0.1.0-x86_64.AppImage
+./luciotech-service-manager-0.1.0-x86_64.AppImage
+```
+
+### Verifying the downloads
+
+Download `SHA256SUMS.txt` into the same folder as the packages and run:
+
+```console
+sha256sum -c SHA256SUMS.txt
+```
+
+On Windows, with PowerShell:
+
+```powershell
+Get-FileHash .\LucioTechServiceManager-0.1.0-setup.exe -Algorithm SHA256
+```
+
+The value must match the line for that file in `SHA256SUMS.txt`.
+
 ## Testing
 
 With the virtual environment activated, from the project folder:
@@ -651,7 +703,7 @@ The suite uses a temporary SQLite database for each test and runs the Qt interfa
 
 ### Windows test status
 
-Verified on Windows 11 with **Python 3.10.16, 3.11.9, 3.12.16, 3.13.18 and 3.14.10** (PyQt6 6.9.0, SQLAlchemy 2.0.58): the whole suite passes on all five, **529 of 529** each time (about 3–4 minutes per run). On Linux the same suite passes as well with `.venv/bin/python -m pytest` (PyQt6 6.9.0, about 50 seconds).
+Verified on Windows 11 with **Python 3.10.16, 3.11.9, 3.12.16, 3.13.18 and 3.14.10** (PyQt6 6.9.0, SQLAlchemy 2.0.58): the whole suite passes on all five, **529 of 529** each time (about 3–4 minutes per run); with the packaging tests it is **621 of 621** on Python 3.11, and the CI repeats them on all five versions on every push. On Linux the same suite passes as well with `.venv/bin/python -m pytest` (PyQt6 6.9.0, about 50 seconds).
 
 Previously one test failed on Windows only: `tests/test_rich_text_editor.py::test_toolbar_rows_are_compact_and_only_grow_when_scrolling_is_needed`. The cause was not a product bug but a platform-dependent assumption in the test. The test resized the rich-text editor to a fixed 900 px and expected both toolbar rows to fit without horizontal scrolling. On Windows the toolbar font metrics are wider, so the action row needs **976 px** and legitimately scrolls at 900 px — its height (47 px, toolbar plus scrollbar) was therefore correct, and only the format row (657 px) returned to the compact 33 px. On Linux the same row is narrower than 900 px, so the assumption held.
 

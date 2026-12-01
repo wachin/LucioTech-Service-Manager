@@ -654,6 +654,58 @@ Los marcadores se sustituyen al imprimir, no se guardan en el texto:
 | `{orden}` | El número de orden, p. ej. `OT-2026-000001`. |
 
 Los dos botones **Restablecer texto por defecto** devuelven a los editores los valores de `config.py`; solo surten efecto al pulsar **Guardar**. Dejar vacío el texto de la garantía elimina el bloque **Condiciones de garantía** de todos los documentos, y poner los días de garantía en **0** apaga la garantía en todas partes. Una orden con su propio número de días lo conserva; una orden con `0` (por ejemplo, una creada antes de que existiera esta función, cuando el campo siempre valía cero) recurre al ajuste del taller, así que la documentación antigua imprime la garantía actual en vez de «Sin garantía registrada». Guardar el diálogo también recalcula los totales almacenados cuando cambia el IVA —el mismo paso que se ejecuta al arrancar— y actualiza todas las pestañas.
+## Descargar e instalar los paquetes
+
+Si no quieres crear un entorno virtual, en la página de *releases* del repositorio están los paquetes ya compilados de cada versión:
+
+| Archivo | Para qué |
+|---|---|
+| `LucioTechServiceManager-<versión>-setup.exe` | Instalador para Windows |
+| `LucioTechServiceManager-<versión>-Windows-x64-portable.zip` | Windows portable, sin instalar |
+| `luciotech-service-manager_<versión>_amd64.deb` | Debian, Ubuntu y MX Linux |
+| `luciotech-service-manager-<versión>-x86_64.AppImage` | Cualquier distribución de Linux |
+| `SHA256SUMS.txt` | Checksums de todos los archivos anteriores |
+
+### Windows
+
+El instalador **no pide permisos de administrador**: instala en `%LOCALAPPDATA%\Programs\LucioTechServiceManager` y crea los accesos del menú Inicio y del escritorio. Al terminar, la casilla final abre el programa.
+
+Para desinstalarlo: **Configuración ▸ Aplicaciones**, o el acceso **Uninstall** de su carpeta del menú Inicio. Los datos —la base de datos, las fotos y los respaldos— viven en `%APPDATA%\luciotech-service-manager` y **no se borran** al desinstalar, porque son del taller.
+
+La versión portable no instala nada: descomprime el ZIP y ejecuta `LucioTechServiceManager\luciotech-service-manager.exe`.
+
+El ejecutable no está firmado digitalmente (un certificado de firma de código es de pago), así que Windows puede mostrar el aviso azul de SmartScreen la primera vez: **Más información ▸ Ejecutar de todas formas**. El programa se compila con Nuitka y no abre conexiones de red.
+
+### Linux
+
+```bash
+sudo apt install ./luciotech-service-manager_0.1.0_amd64.deb
+luciotech-service-manager
+```
+
+El `.deb` lleva su propio entorno virtual en `/opt/luciotech-service-manager/venv`, así que no hay que instalar PyQt6 con `pip`. Con el AppImage:
+
+```bash
+chmod +x luciotech-service-manager-0.1.0-x86_64.AppImage
+./luciotech-service-manager-0.1.0-x86_64.AppImage
+```
+
+### Comprobar las descargas
+
+Descarga `SHA256SUMS.txt` a la misma carpeta que los paquetes y ejecuta:
+
+```console
+sha256sum -c SHA256SUMS.txt
+```
+
+En Windows, con PowerShell:
+
+```powershell
+Get-FileHash .\LucioTechServiceManager-0.1.0-setup.exe -Algorithm SHA256
+```
+
+El valor tiene que coincidir con la línea de ese archivo en `SHA256SUMS.txt`.
+
 ## Pruebas
 
 Con el entorno virtual activado, desde la carpeta del proyecto:
@@ -666,7 +718,7 @@ La suite usa una base de datos SQLite temporal para cada prueba y ejecuta la int
 
 ### Estado de las pruebas en Windows
 
-Verificado en Windows 11 con **Python 3.10.16, 3.11.9, 3.12.16, 3.13.18 y 3.14.10** (PyQt6 6.9.0, SQLAlchemy 2.0.58): la suite completa pasa en las cinco, **529 de 529** en cada una (entre 3 y 4 minutos por tanda). En Linux la misma suite también pasa con `.venv/bin/python -m pytest` (PyQt6 6.9.0, unos 50 segundos).
+Verificado en Windows 11 con **Python 3.10.16, 3.11.9, 3.12.16, 3.13.18 y 3.14.10** (PyQt6 6.9.0, SQLAlchemy 2.0.58): la suite completa pasa en las cinco, **529 de 529** en cada una (entre 3 y 4 minutos por tanda); con las pruebas de empaquetado son **621 de 621** en Python 3.11, y la integración continua las repite en las cinco versiones en cada push. En Linux la misma suite también pasa con `.venv/bin/python -m pytest` (PyQt6 6.9.0, unos 50 segundos).
 
 Antes fallaba una prueba solo en Windows: `tests/test_rich_text_editor.py::test_toolbar_rows_are_compact_and_only_grow_when_scrolling_is_needed`. La causa no era un error del producto sino una suposición dependiente de la plataforma en la prueba. La prueba redimensionaba el editor de texto enriquecido a 900 px fijos y esperaba que las dos filas de la barra cupieran sin desplazamiento horizontal. En Windows las métricas de la fuente de la barra son más anchas, así que la fila de acciones necesita **976 px** y se desplaza legítimamente a 900 px —por tanto su altura (47 px, barra más barra de desplazamiento) era correcta, y solo la fila de formato (657 px) volvía a los 33 px compactos—. En Linux la misma fila mide menos de 900 px, así que la suposición se cumplía.
 

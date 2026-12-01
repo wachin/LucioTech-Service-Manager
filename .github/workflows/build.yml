@@ -1,0 +1,289 @@
+name: build
+
+# Compila, prueba y publica los paquetes de las tres plataformas.
+#
+# El patrón de publicación es el de la entrada «Un único SHA256SUMS.txt para todos los
+# builds»: cada trabajo de compilación sube solo sus ejecutables, y el trabajo de release
+# los aplana en una carpeta, calcula un único SHA256SUMS.txt con nombres simples y publica
+# esa carpeta. Así el usuario descarga todo junto y `sha256sum -c SHA256SUMS.txt` funciona.
+#
+# Los paquetes de Windows se compilan con Nuitka (carpeta standalone) y se empaquetan con
+# NSIS en un instalador y un ZIP portable. Ver packaging/README.md.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Etiqueta a publicar (p. ej. v0.1.0). Vacío = solo compilar."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+env:
+  APP: luciotech-service-manager
+  # Versión con la que se empaqueta: la misma que declara VERSION y config.py.
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  tests:
+    name: Pruebas (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Dependencias de Qt para la interfaz sin pantalla
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y libegl1 libxcb-cursor0
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install "pytest==8.3.5" "pytest-qt==4.5.0"
+
+      - name: Ejecutar la suite
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -q
+
+  windows:
+    name: Windows (Nuitka + NSIS)
+    runs-on: windows-2025
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Leer la versión
+        shell: bash
+        run: echo "APP_VERSION=$(cat VERSION)" >> "$GITHUB_ENV"
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          architecture: x64
+
+      - name: Instalar NSIS
+        run: choco install nsis -y
+
+      # lrelease es lo único que se necesita de Qt: compila el .ts en .qm antes de empaquetar.
+      - name: Instalar las herramientas de traducción de Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.7.3"
+          host: "windows"
+          target: "desktop"
+          arch: "win64_msvc2019_64"
+          cache: true
+
+      - name: Instalar dependencias de compilación
+        run: python -m pip install -r packaging/requirements-windows.txt
+
+      - name: Compilar con Nuitka y empaquetar con NSIS
+        run: .\packaging\build-windows.ps1
+
+      # Solo se sube lo publicable: nunca un SHA256SUMS.txt por plataforma.
+      - name: Subir los paquetes de Windows
+        uses: actions/upload-artifact@v4
+        with:
+          name: luciotech-windows
+          path: |
+            build/output/LucioTechServiceManager-${{ env.APP_VERSION }}-setup.exe
+            build/output/LucioTechServiceManager-${{ env.APP_VERSION }}-Windows-x64-portable.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  windows-smoke:
+    name: Windows (arranque de los paquetes)
+    needs: windows
+    runs-on: windows-2025
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Leer la versión
+        shell: bash
+        run: echo "APP_VERSION=$(cat VERSION)" >> "$GITHUB_ENV"
+
+      - name: Descargar los paquetes
+        uses: actions/download-artifact@v4
+        with:
+          name: luciotech-windows
+          path: luciotech-windows
+
+      # El .exe se compila sin consola, así que hay que esperarlo con Start-Process y mirar
+      # su código de salida; el informe de la prueba queda en %TEMP%.
+      - name: Instalar en silencio y probar el arranque
+        shell: pwsh
+        run: |
+          $installer = Resolve-Path ".\luciotech-windows\LucioTechServiceManager-$env:APP_VERSION-setup.exe"
+          $installDir = Join-Path $env:GITHUB_WORKSPACE "installed"
+          if (Test-Path $installDir) { Remove-Item $installDir -Recurse -Force }
+          $install = Start-Process -FilePath $installer -ArgumentList "/S", "/D=$installDir" -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "El instalador devolvio $($install.ExitCode)." }
+
+          $exe = Join-Path $installDir "LucioTechServiceManager\luciotech-service-manager.exe"
+          if (-not (Test-Path $exe)) { throw "No se instalo $exe." }
+          $run = Start-Process -FilePath $exe -ArgumentList "--smoke-test" -Wait -PassThru
+          $report = Join-Path $env:TEMP "luciotech-smoke-test.txt"
+          if (Test-Path $report) { Get-Content $report }
+          if ($run.ExitCode -ne 0) { throw "El programa instalado no arranco (codigo $($run.ExitCode))." }
+
+      - name: Probar el ZIP portable
+        shell: pwsh
+        run: |
+          $zip = Resolve-Path ".\luciotech-windows\LucioTechServiceManager-$env:APP_VERSION-Windows-x64-portable.zip"
+          $portableDir = Join-Path $env:GITHUB_WORKSPACE "portable"
+          if (Test-Path $portableDir) { Remove-Item $portableDir -Recurse -Force }
+          Expand-Archive -Path $zip -DestinationPath $portableDir
+
+          $exe = Join-Path $portableDir "LucioTechServiceManager\luciotech-service-manager.exe"
+          $run = Start-Process -FilePath $exe -ArgumentList "--smoke-test" -Wait -PassThru
+          $report = Join-Path $env:TEMP "luciotech-smoke-test.txt"
+          if (Test-Path $report) { Get-Content $report }
+          if ($run.ExitCode -ne 0) { throw "El ZIP portable no arranco (codigo $($run.ExitCode))." }
+
+  linux:
+    name: Linux (.deb + AppImage)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Dependencias del sistema
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y python3-venv dpkg-dev libegl1 libxcb-cursor0
+
+      - name: Descargar appimagetool
+        run: |
+          curl -fsSL -o /tmp/appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /tmp/appimagetool
+          cd /tmp && /tmp/appimagetool --appimage-extract >/dev/null
+          echo "APPIMAGETOOL=/tmp/squashfs-root/AppRun" >> "$GITHUB_ENV"
+
+      - name: Compilar el .deb
+        run: bash packaging/build-deb.sh
+
+      - name: Compilar el AppImage
+        run: bash packaging/build-appimage.sh
+
+      - name: Subir los paquetes de Linux
+        uses: actions/upload-artifact@v4
+        with:
+          name: luciotech-linux
+          path: |
+            dist/*.deb
+            dist/*.AppImage
+          if-no-files-found: error
+          retention-days: 7
+
+  linux-smoke:
+    name: Linux (arranque de los paquetes)
+    needs: linux
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Dependencias de ejecución de Qt
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y libegl1 libxcb-cursor0
+
+      - name: Descargar los paquetes
+        uses: actions/download-artifact@v4
+        with:
+          name: luciotech-linux
+          path: luciotech-linux
+
+      - name: Probar el AppImage
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          appimage="$(find luciotech-linux -name '*.AppImage' | head -n 1)"
+          chmod +x "$appimage"
+          "$appimage" --appimage-extract-and-run --smoke-test
+
+      - name: Probar el .deb instalado
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          deb="$(find luciotech-linux -name '*.deb' | head -n 1)"
+          sudo apt-get install -y "./$deb"
+          luciotech-service-manager --smoke-test
+
+  release:
+    name: Publicar la release
+    needs: [windows-smoke, linux-smoke]
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name != 'pull_request' && (startsWith(github.ref, 'refs/tags/v') || github.event.inputs.tag != '') }}
+    steps:
+      - name: Leer la versión
+        shell: bash
+        run: echo "APP_VERSION=$(echo "${{ github.event.inputs.tag || github.ref_name }}" | sed 's/^v//')" >> "$GITHUB_ENV"
+
+      # merge-multiple deja todos los paquetes hermanos en una sola carpeta plana.
+      - name: Descargar todos los paquetes
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Ver los paquetes
+        run: find artifacts -type f -printf '%p  %s bytes\n'
+
+      # El glob se expande antes de que tee cree el archivo, así que SHA256SUMS.txt no se
+      # incluye a sí mismo, y working-directory deja solo nombres de archivo.
+      - name: Escribir los checksums de la release
+        shell: bash
+        working-directory: artifacts
+        run: sha256sum -- * | tee SHA256SUMS.txt
+
+      - name: Crear la release y subir los archivos
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: LucioTech Service Manager ${{ env.APP_VERSION }}
+          draft: false
+          prerelease: false
+          files: artifacts/*
+          body: |
+            Paquetes de LucioTech Service Manager ${{ env.APP_VERSION }}.
+
+            - `LucioTechServiceManager-${{ env.APP_VERSION }}-setup.exe`: instalador para Windows (por usuario, sin permisos de administrador).
+            - `LucioTechServiceManager-${{ env.APP_VERSION }}-Windows-x64-portable.zip`: versión portable para Windows; descomprimir y ejecutar `LucioTechServiceManager/luciotech-service-manager.exe`.
+            - `luciotech-service-manager_${{ env.APP_VERSION }}_amd64.deb`: paquete para Debian, Ubuntu y MX Linux.
+            - `luciotech-service-manager-${{ env.APP_VERSION }}-x86_64.AppImage`: AppImage para cualquier distribución de Linux.
+            - `SHA256SUMS.txt`: checksums de todos los archivos anteriores.
+
+            Para comprobar las descargas, con todos los archivos en la misma carpeta:
+
+            ```console
+            sha256sum -c SHA256SUMS.txt
+            ```
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

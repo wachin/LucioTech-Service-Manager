@@ -2,18 +2,24 @@
 
 from __future__ import annotations
 
+import atexit
 import os
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
+from PyQt6.QtCore import QTranslator
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication
 
 from luciotech.config import APP_CONFIG, APP_VERSION
 from luciotech.database.connection import (
+    DATABASE_URL_ENV,
     create_db_engine,
     create_session_factory,
     resolve_database_url,
+    sqlite_url,
 )
 from luciotech.database.migrate import upgrade_database
 from luciotech.services.backup_service import BackupError, maybe_automatic_backup
@@ -28,23 +34,96 @@ from luciotech.services.totals_service import recalculate_stored_totals
 from luciotech.ui.dialogs.login_dialog import login_user
 from luciotech.ui.main_window import MainWindow
 from luciotech.ui.theme import apply_theme, init_theme_state
-from luciotech.ui.translations import install_translations
+from luciotech.ui.translations import TRANSLATIONS_DIR, install_translations
 
 # Icono de la aplicación y de cada ventana que no fije el suyo.
 APP_ICON = Path(__file__).resolve().parent / "ui" / "resources" / "icons" / "app-icon.svg"
 
+# Argumento que usan los paquetes recién construidos para comprobar que arrancan (§24).
+SMOKE_TEST_FLAG = "--smoke-test"
+# El ejecutable de Windows se compila sin consola, así que el informe también va a un archivo.
+SMOKE_TEST_REPORT = "luciotech-smoke-test.txt"
+
+
+def _prepare_smoke_test() -> None:
+    """Aísla la prueba de arranque: sin pantalla y sin tocar los datos del usuario.
+
+    La base de datos se crea en una carpeta temporal, así el ejecutable recién empaquetado
+    se puede probar en un servidor de integración sin ensuciar el perfil de nadie.
+    """
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    if not os.environ.get(DATABASE_URL_ENV):
+        folder = Path(tempfile.mkdtemp(prefix="luciotech-smoke-"))
+        atexit.register(shutil.rmtree, folder, True)
+        os.environ[DATABASE_URL_ENV] = sqlite_url(folder / "smoke.sqlite3")
+
+
+def _smoke_test(app: QApplication) -> int:
+    """Comprueba las cuatro cosas que suelen romperse al empaquetar (§24).
+
+    El icono, las traducciones compiladas, las migraciones de Alembic y la base de datos
+    que queda después de migrar. Devuelve 0 si todo está en su sitio; si algo falla, lo
+    enumera y devuelve 1 para que el trabajo de integración se marque en rojo.
+
+    El informe se escribe además en un archivo temporal: el ejecutable de Windows se compila
+    sin consola y, cuando falla, ese archivo es lo único que se puede leer.
+    """
+    problems: list[str] = []
+
+    if not APP_ICON.is_file():
+        problems.append(f"falta el icono: {APP_ICON}")
+    elif QIcon(str(APP_ICON)).isNull():
+        problems.append(f"el icono no se pudo cargar: {APP_ICON}")
+
+    translator = QTranslator(app)
+    if not translator.load("luciotech_es", str(TRANSLATIONS_DIR)):
+        problems.append(f"no se pudo cargar luciotech_es.qm desde {TRANSLATIONS_DIR}")
+
+    try:
+        upgrade_database(resolve_database_url())
+    except Exception as error:  # noqa: BLE001 - el informe debe salir completo
+        problems.append(f"fallaron las migraciones: {error}")
+
+    report = Path(tempfile.gettempdir()) / SMOKE_TEST_REPORT
+    if problems:
+        lines = ["Prueba de arranque FALLIDA:", *(f"  - {problem}" for problem in problems)]
+        exit_code = 1
+    else:
+        lines = [f"Prueba de arranque correcta: {APP_CONFIG.app_name} {APP_VERSION}"]
+        exit_code = 0
+    lines.append(f"Informe: {report}")
+
+    for line in lines:
+        print(line, file=sys.stderr if exit_code else sys.stdout)
+    try:
+        report.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    except OSError:
+        pass
+    return exit_code
+
 
 def main(argv: list[str] | None = None) -> int:
+    arguments = list(sys.argv if argv is None else argv)
+    smoke_test = SMOKE_TEST_FLAG in arguments
+    if smoke_test:
+        _prepare_smoke_test()
     # En Linux, permitir que el usuario configure el tema (claro/oscuro) y el tema
     # de iconos con Qt6Ct/Kvantum. La variable debe estar definida antes de crear
-    # la QApplication para que el plugin de plataforma la lea.
-    if sys.platform.startswith("linux") and "QT_QPA_PLATFORMTHEME" not in os.environ:
+    # la QApplication para que el plugin de plataforma la lea. La prueba de arranque
+    # no la usa: corre sin pantalla y con el tema por defecto.
+    if (
+        not smoke_test
+        and sys.platform.startswith("linux")
+        and "QT_QPA_PLATFORMTHEME" not in os.environ
+    ):
         os.environ["QT_QPA_PLATFORMTHEME"] = "qt6ct"
-    app = QApplication(sys.argv if argv is None else argv)
+    app = QApplication([argument for argument in arguments if argument != SMOKE_TEST_FLAG])
     app.setApplicationName(APP_CONFIG.app_name)
     app.setApplicationVersion(APP_VERSION)
     app.setOrganizationName(APP_CONFIG.organization_name)
     app.setWindowIcon(QIcon(str(APP_ICON)))
+    if smoke_test:
+        return _smoke_test(app)
     init_theme_state(app)
     from PyQt6.QtCore import QSettings
 

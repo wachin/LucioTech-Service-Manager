@@ -1,0 +1,339 @@
+"""Pruebas de los metadatos de empaquetado (§24).
+
+No compilan el paquete: comprueban que el `.desktop`, el AppStream, los iconos, el
+instalador de Windows y los scripts existen, son coherentes con `config.py` y están bien
+formados, para que una compilación futura no falle por un detalle tonto.
+"""
+
+from __future__ import annotations
+
+import configparser
+import re
+import struct
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import pytest
+
+from luciotech.config import APP_CONFIG
+from luciotech.utils.compat import read_toml
+
+ROOT = Path(__file__).resolve().parent.parent
+PACKAGING = ROOT / "packaging"
+ICON_SIZES = (16, 24, 32, 48, 64, 128, 256, 512)
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+WORKFLOW = ROOT / ".github" / "workflows" / "build.yml"
+
+
+def test_the_desktop_entry_is_valid_and_matches_the_app() -> None:
+    parser = configparser.ConfigParser(interpolation=None)
+    parser.read(PACKAGING / "luciotech-service-manager.desktop", encoding="utf-8")
+    entry = parser["Desktop Entry"]
+
+    assert entry["Type"] == "Application"
+    assert entry["Name"] == APP_CONFIG.app_name
+    assert entry["Exec"] == APP_CONFIG.executable_name
+    assert entry["Icon"] == APP_CONFIG.app_id
+    assert entry["Terminal"] == "false"
+    assert "Office" in entry["Categories"]
+
+
+def test_the_desktop_entry_has_spanish_comment() -> None:
+    text = (PACKAGING / "luciotech-service-manager.desktop").read_text(encoding="utf-8")
+    assert "Comment[es]=" in text
+    assert "Comment[en]=" in text
+
+
+def test_appstream_metadata_is_well_formed() -> None:
+    tree = ET.parse(PACKAGING / "luciotech-service-manager.appdata.xml")
+    root = tree.getroot()
+    assert root.tag == "component"
+    assert root.get("type") == "desktop-application"
+
+    ident = root.findtext("id")
+    name = root.findtext("name")
+    summary = root.findtext("summary")
+    license_text = root.findtext("project_license")
+    launchable = root.find("launchable")
+
+    assert ident == "luciotech-service-manager.desktop"
+    assert name == APP_CONFIG.app_name
+    assert summary
+    assert license_text
+    assert launchable is not None and launchable.text == ident
+
+
+def test_every_icon_size_exists_and_is_a_png() -> None:
+    for size in ICON_SIZES:
+        icon = (
+            PACKAGING
+            / "icons"
+            / "hicolor"
+            / f"{size}x{size}"
+            / "apps"
+            / f"{APP_CONFIG.app_id}.png"
+        )
+        assert icon.is_file(), f"falta el icono de {size}px"
+        assert icon.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n", f"{icon} no es un PNG"
+        assert icon.stat().st_size > 100
+
+
+@pytest.mark.parametrize(
+    "script", ["build-deb.sh", "build-appimage.sh", "build-windows.ps1"]
+)
+def test_build_scripts_exist_and_are_not_empty(script: str) -> None:
+    path = PACKAGING / script
+    assert path.is_file()
+    assert len(path.read_text(encoding="utf-8").strip()) > 200
+
+
+def test_the_manual_page_exists() -> None:
+    manual = PACKAGING / "luciotech-service-manager.1"
+    text = manual.read_text(encoding="utf-8")
+    assert text.startswith(".TH LUCIOTECH-SERVICE-MANAGER")
+    assert ".SH NAME" in text and ".SH FILES" in text
+
+
+def test_the_build_scripts_reference_the_project_files() -> None:
+    deb = (PACKAGING / "build-deb.sh").read_text(encoding="utf-8")
+    assert "requirements.txt" in deb
+    assert "luciotech-service-manager.desktop" in deb
+    assert "dpkg-deb" in deb
+
+    appimage = (PACKAGING / "build-appimage.sh").read_text(encoding="utf-8")
+    assert "appimagetool" in appimage
+    assert "AppRun" in appimage
+
+
+# --------------------------------------------------------------------------------------
+# Versión única
+# --------------------------------------------------------------------------------------
+
+
+def test_the_version_file_matches_config_and_pyproject() -> None:
+    """`VERSION` es lo que leen los instaladores; no puede separarse del código."""
+    version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+
+    assert version == APP_CONFIG.application_version
+    assert read_toml(ROOT / "pyproject.toml")["project"]["version"] == version
+
+
+@pytest.mark.parametrize("script", ["build-deb.sh", "build-appimage.sh"])
+def test_the_linux_scripts_read_the_version_file(script: str) -> None:
+    text = (PACKAGING / script).read_text(encoding="utf-8")
+    assert "VERSION" in text
+    # La versión ya no se extrae con un `sed` sobre config.py.
+    assert "config.py" not in text
+
+
+# --------------------------------------------------------------------------------------
+# Instalador de Windows: icono, NSIS y compilación con Nuitka
+# --------------------------------------------------------------------------------------
+
+
+def test_the_windows_icon_contains_every_size() -> None:
+    """Un .ico es un contenedor: cada entrada debe ser un PNG completo y estar en su sitio."""
+    data = (PACKAGING / "icons" / f"{APP_CONFIG.app_id}.ico").read_bytes()
+
+    reserved, kind, count = struct.unpack("<HHH", data[:6])
+    assert (reserved, kind) == (0, 1), "no es un archivo ICO"
+    assert count == 7
+
+    sizes: list[int] = []
+    for index in range(count):
+        width, height, _, _, planes, bpp, length, offset = struct.unpack(
+            "<BBBBHHII", data[6 + 16 * index : 22 + 16 * index]
+        )
+        sizes.append(width or 256)
+        assert width == height
+        assert planes == 1
+        assert bpp == 32
+        assert data[offset : offset + 8] == PNG_MAGIC, f"la entrada {index} no es un PNG"
+        assert offset + length <= len(data)
+
+    assert sizes == [16, 24, 32, 48, 64, 128, 256]
+
+
+def test_the_installer_bitmaps_have_the_sizes_nsis_requires() -> None:
+    """MUI exige 164x314 para la bienvenida y 150x57 para la cabecera, en BMP de 24 bits."""
+    for name, expected in (("nsis-welcome.bmp", (164, 314)), ("nsis-header.bmp", (150, 57))):
+        data = (PACKAGING / "icons" / name).read_bytes()
+        assert data[:2] == b"BM", f"{name} no es un BMP"
+        header_size = struct.unpack("<I", data[14:18])[0]
+        width, height = struct.unpack("<ii", data[18:26])
+        bit_count = struct.unpack("<H", data[28:30])[0]
+
+        assert header_size == 40
+        assert (width, height) == expected
+        assert bit_count == 24, f"{name} debe ser de 24 bits"
+
+
+def test_the_nsis_script_is_complete() -> None:
+    text = (PACKAGING / f"{APP_CONFIG.app_id}.nsi").read_text(encoding="utf-8")
+
+    assert '!define APP_NAME "LucioTech Service Manager"' in text
+    assert "luciotech-service-manager.exe" in text
+    # Instalación por usuario: sin UAC ni permisos de administrador.
+    assert "RequestExecutionLevel user" in text
+    assert r'InstallDir "$LOCALAPPDATA\Programs\${APP_DIR}"' in text
+    assert "!insertmacro MUI_PAGE_WELCOME" in text
+    assert "!insertmacro MUI_UNPAGE_CONFIRM" in text
+    assert "WriteUninstaller" in text
+    assert "DeleteRegKey HKCU" in text
+    assert "!insertmacro MUI_LANGUAGE \"Spanish\"" in text
+    # Valores que el script de compilación sustituye por la versión real.
+    assert '!define VERSION "' in text
+    assert '!define INSTALLER_NAME "' in text
+    assert '"DisplayVersion" "' in text
+
+
+def test_the_nsis_script_does_not_delete_user_data() -> None:
+    """La base, las fotos y los respaldos viven en %APPDATA% y sobreviven a la desinstalación."""
+    text = (PACKAGING / f"{APP_CONFIG.app_id}.nsi").read_text(encoding="utf-8")
+    uninstall = text.split("Section Uninstall", 1)[1]
+
+    assert "$APPDATA" not in uninstall
+    assert "$LOCALAPPDATA\\luciotech" not in uninstall
+
+
+def test_the_windows_build_uses_nuitka_standalone() -> None:
+    text = (PACKAGING / "build-windows.ps1").read_text(encoding="utf-8")
+
+    for flag in (
+        "--standalone",
+        "--enable-plugin=pyqt6",
+        "--windows-console-mode=disable",
+        "--windows-icon-from-ico",
+        "--include-package=luciotech",
+        "--msvc=latest",
+        "--file-version=",
+    ):
+        assert flag in text, f"falta {flag} en la compilación de Windows"
+
+    # --onefile descomprime en cada arranque y dispara los falsos positivos de los antivirus.
+    # Se mira solo en los argumentos, porque el comentario del script lo menciona para explicarlo.
+    arguments = [line.strip() for line in text.splitlines() if line.strip().startswith('"--')]
+    assert not any(argument.startswith('"--onefile') for argument in arguments)
+
+
+def test_the_windows_build_includes_the_alembic_migrations() -> None:
+    """Alembic lee los .py de las migraciones del disco, no del importador."""
+    text = (PACKAGING / "build-windows.ps1").read_text(encoding="utf-8")
+    assert r"src\luciotech\database\migrations" in text
+    assert r"=luciotech\database\migrations" in text
+
+
+def test_the_windows_build_produces_installer_and_portable_zip() -> None:
+    text = (PACKAGING / "build-windows.ps1").read_text(encoding="utf-8")
+
+    assert "makensis" in text
+    assert "Compress-Archive" in text
+    assert "-Windows-x64-portable.zip" in text
+    assert "-setup.exe" in text
+    assert "--smoke-test" in text
+    # El .exe se compila sin consola: hay que esperarlo con Start-Process para leer el código.
+    assert "Start-Process" in text
+
+
+def test_the_windows_requirements_include_the_compiler() -> None:
+    text = (PACKAGING / "requirements-windows.txt").read_text(encoding="utf-8")
+    lowered = text.lower()
+
+    assert "nuitka" in lowered
+    assert "pyqt6" in lowered
+    assert "sqlalchemy" in lowered
+
+
+def test_the_translation_script_writes_into_the_package() -> None:
+    text = (PACKAGING / "compile-translations.ps1").read_text(encoding="utf-8")
+
+    assert "lrelease" in text
+    assert r"src\luciotech\ui\translations" in text
+    # Sin lrelease se sigue adelante con el .qm ya compilado que está en el repositorio.
+    assert "exit 0" in text
+
+
+# --------------------------------------------------------------------------------------
+# Integración continua: un único SHA256SUMS.txt para toda la release
+# --------------------------------------------------------------------------------------
+
+
+def _workflow_jobs() -> dict[str, str]:
+    """Separa el workflow por trabajos para poder revisarlos uno a uno."""
+    text = WORKFLOW.read_text(encoding="utf-8")
+    jobs_section = text.split("\njobs:\n", 1)[1]
+
+    blocks: dict[str, list[str]] = {}
+    current: str | None = None
+    for line in jobs_section.splitlines():
+        header = re.match(r"^  ([a-z0-9-]+):$", line)
+        if header:
+            current = header.group(1)
+            blocks[current] = []
+        elif current is not None:
+            blocks[current].append(line)
+    return {name: "\n".join(lines) for name, lines in blocks.items()}
+
+
+def test_the_workflow_has_the_expected_jobs() -> None:
+    jobs = _workflow_jobs()
+    for name in ("tests", "windows", "windows-smoke", "linux", "linux-smoke", "release"):
+        assert name in jobs, f"falta el trabajo {name}"
+
+
+def _without_comments(text: str) -> str:
+    """Quita las líneas de comentario: un comentario no sube nada a la release."""
+    return "\n".join(
+        line for line in text.splitlines() if not line.strip().startswith("#")
+    )
+
+
+def test_the_build_jobs_do_not_upload_their_own_checksum() -> None:
+    """Un SHA256SUMS.txt por plataforma choca al aplanar los artefactos."""
+    for name, body in _workflow_jobs().items():
+        if name == "release":
+            continue
+        assert "SHA256SUMS" not in _without_comments(body), (
+            f"el trabajo {name} no debe publicar checksums"
+        )
+
+
+def test_the_release_job_flattens_and_writes_a_single_checksum_file() -> None:
+    release = _workflow_jobs()["release"]
+
+    assert "merge-multiple: true" in release
+    assert "working-directory: artifacts" in release
+    assert "sha256sum -- * | tee SHA256SUMS.txt" in release
+    assert "files: artifacts/*" in release
+
+
+def test_the_workflow_does_not_write_a_checksum_per_platform() -> None:
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert "dist/SHA256SUMS.txt" not in text
+    # El comando debe ejecutarse una sola vez, en el trabajo de release.
+    assert text.count("sha256sum -- *") == 1
+
+
+def test_the_windows_build_job_installs_nsis_and_the_qt_tools() -> None:
+    windows = _workflow_jobs()["windows"]
+
+    assert "choco install nsis" in windows
+    assert "install-qt-action" in windows
+    assert "packaging/requirements-windows.txt" in windows
+    assert "build-windows.ps1" in windows
+
+
+def test_the_windows_smoke_test_runs_the_packaged_program() -> None:
+    smoke = _workflow_jobs()["windows-smoke"]
+
+    assert "--smoke-test" in smoke
+    # El instalador se prueba en silencio: en el servidor nadie puede pulsar Siguiente.
+    assert '"/S"' in smoke
+    assert "Expand-Archive" in smoke
+
+
+def test_the_tests_job_covers_every_supported_python() -> None:
+    tests_job = _workflow_jobs()["tests"]
+    assert '"3.10", "3.11", "3.12", "3.13", "3.14"' in tests_job
+    assert "QT_QPA_PLATFORM: offscreen" in tests_job
+

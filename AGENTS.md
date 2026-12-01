@@ -139,6 +139,16 @@ Las rutas de datos son XDG (`~/.local/share/...` y `~/.local/state/.../logs/`). 
 - Los temporales de Kate (`*~`, `*.kate-swp`, `.kateproject`, `.kateconfig`) están ignorados.
 - Si un archivo ignorado ya estaba versionado, quítalo del índice con `git rm --cached`, sin borrarlo del disco. Si el archivo nuevo debe versionarse, revisa antes si una regla lo excluye (`git check-ignore -v <ruta>`)
 
+## Empaquetado
+
+- La versión que se empaqueta sale **solo** de `VERSION`, en la raíz. Una prueba comprueba que coincide con `config.py` y `pyproject.toml`: si cambias la versión, cambia las tres.
+- Los iconos y las imágenes del instalador se generan, no se editan a mano: `python tools/make-icons.py` reescribe los PNG de `packaging/icons/hicolor/`, el `.ico` de Windows y los BMP de NSIS desde `src/luciotech/ui/resources/icons/app-icon.svg`.
+- **Windows se empaqueta con Nuitka `--standalone` + NSIS**, nunca con PyInstaller ni con `--onefile`. `--onefile` se descomprime en `%TEMP%` en cada arranque y es lo que más falsos positivos dispara en los antivirus.
+- Las migraciones de Alembic van como **datos** (`--include-data-dir` en `packaging/build-windows.ps1`): Alembic lee los `.py` de `versions/` del disco y dentro del ejecutable no existen. Si se quitan, el programa instalado no puede crear la base de datos.
+- `luciotech.main --smoke-test` debe seguir funcionando: la integración continua lo ejecuta sobre el programa instalado y sobre el ZIP portable. Comprueba el icono, el `.qm`, las migraciones y la base, sin pantalla y contra una base temporal. No lo rompas al tocar el arranque.
+- En la CI, los trabajos de compilación suben **solo sus ejecutables**; el único `SHA256SUMS.txt` lo escribe el trabajo de `release` con `merge-multiple: true` y `sha256sum -- * | tee SHA256SUMS.txt`. `tests/test_packaging.py` falla si se vuelve a publicar un checksum por plataforma.
+- Las compilaciones no se ejecutan en el equipo de desarrollo (no hay Nuitka, NSIS, `dpkg-deb` ni `appimagetool`, y la regla 1 prohíbe instalarlos). Los scripts se validan con pruebas estructurales y la primera compilación real la hace GitHub Actions.
+
 ## Documentación que debe mantenerse
 
 - `README.md`: actualizar cuando cambie el comportamiento visible para el usuario.
@@ -155,6 +165,7 @@ Las rutas de datos son XDG (`~/.local/share/...` y `~/.local/state/.../logs/`). 
 - Bloque de seguridad de cuentas (2026-11-24): bitácora `eventos_usuario` (migración 0006) con quién hizo cada alta, cambio de rol, activación, desactivación y cambio de contraseña, visible en la pestaña **Actividad** de Archivo ▸ Usuarios…; y contraseña temporal obligatoria (`debe_cambiar_contrasena`) cuando un administrador restablece la de otra cuenta.
 - Bloque de seguridad de cuentas 2 (2026-11-25): restablecer la contraseña de **otro administrador** pide la contraseña del actor (`actor_password` en `user_service.set_password`) y el diálogo avisa de que el cambio queda en la bitácora; **bloqueo por inactividad** a los `INACTIVITY_LOCK_MINUTES` (10) minutos, con `ui/dialogs/unlock_dialog.py` y el `QTimer` de `ui/main_window.py` (aplazado con diálogos modales y vista previa de impresión abiertos; `DEFAULT_CURRENT_USER` no se bloquea).
 - Cierre de la Fase 3 (2026-11-14): los checklists de §26 y §30 se copiaron desde «Seguimiento de fase activa» (regla 9 del ROADMAP). El **resumen previo al guardado** de §7.5 queda trasladado a la Fase 4 (regla 7), no se marca como hecho. Las pruebas de PDF no extraen texto porque el entorno no tiene lector de PDF: verifican la maqueta, el encabezado, el pie y el número de hojas (§13). Los checklists de §2 a §25 son espejos históricos de la especificación, no estado de avance.
-- 524 pruebas pasan con `.venv/Scripts/python.exe -m pytest` en Windows (`.venv/bin/python -m pytest` en Linux/macOS).
+- 621 pruebas pasan con `.venv/Scripts/python.exe -m pytest` en Windows (`.venv/bin/python -m pytest` en Linux/macOS); la CI las repite en Python 3.10 a 3.14.
 - La interfaz es multilingüe (§21): inglés como idioma fuente y español traducido en `translations/luciotech_es.ts`; el idioma se elige en Configuración y se aplica al reabrir.
 - El punto de entrada es `luciotech.main`; ejecútalo con `PYTHONPATH=src` o con el paquete instalado. La aplicación migra la base al arrancar.
+- Bloque de empaquetado (2026-12-01): `VERSION` como fuente única de la versión; `packaging/` con los metadatos de Linux (`.desktop`, AppStream, manual, iconos), el instalador de Windows con Nuitka `--standalone` + NSIS (`luciotech-service-manager.nsi`, `build-windows.ps1`, `compile-translations.ps1`), el `.ico` y los BMP del instalador generados por `tools/make-icons.py`, `luciotech.main --smoke-test` para comprobar el paquete recién construido, y `.github/workflows/build.yml` con pruebas en 3.10–3.14, compilación de Windows y Linux, y una release con un único `SHA256SUMS.txt` aplanado. **Ninguna compilación se ha ejecutado todavía**: no hay Nuitka, NSIS, `dpkg-deb` ni `appimagetool` en el equipo de desarrollo; la primera compilación real la hará GitHub Actions.

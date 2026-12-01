@@ -1930,16 +1930,68 @@ Suggested tool: **`python-appimage`** or **`appimagetool`** with a bundled virtu
 
 Suggested tool: **Nuitka** 
 
+Decidido: **Nuitka con `--standalone` y NSIS**, siguiendo el patrón que ya se usó en Lucio IVA
+Calculator. Nuitka compila a C con MSVC en lugar de empaquetar bytecode, y por eso los
+antivirus lo marcan menos que un build de PyInstaller. `--standalone` (carpeta con el `.exe` y
+sus dependencias) se prefiere a un único archivo autocontenido porque este último se
+descomprime en `%TEMP%` en cada arranque, que es justo el patrón que más falsos positivos
+genera.
+
+Se entregan dos formatos por release:
+
+```text
+LucioTechServiceManager-<versión>-setup.exe                     (instalador NSIS, por usuario)
+LucioTechServiceManager-<versión>-Windows-x64-portable.zip      (ZIP portable)
+```
+
+El instalador no pide permisos de administrador: instala en
+`%LOCALAPPDATA%\Programs\LucioTechServiceManager`. El desinstalador borra solo lo que instaló;
+la base de datos, las fotos y los respaldos de `%APPDATA%\luciotech-service-manager` se
+conservan a propósito.
+
+Las migraciones de Alembic viajan como **datos** (`--include-data-dir`), no como módulos
+compilados: Alembic lee los `.py` de `versions/` del disco con `importlib`, y dentro de un
+ejecutable de Nuitka esos archivos no existen. Sin eso, la aplicación instalada arrancaría
+pero no podría crear su base de datos.
+
+### Comprobación de arranque (`--smoke-test`)
+
+El ejecutable empaquetado acepta `--smoke-test`: arranca sin pantalla
+(`QT_QPA_PLATFORM=offscreen`), contra una base temporal, y verifica las cuatro cosas que
+suelen romperse al empaquetar — el icono, el `.qm` de español, las migraciones y la base
+resultante. Devuelve 0 o 1 y deja el informe en `%TEMP%\luciotech-smoke-test.txt`, porque el
+`.exe` se compila sin consola. La integración continua lo ejecuta sobre el programa instalado y
+sobre el ZIP portable antes de publicar nada.
+
+### Integración continua y un único `SHA256SUMS.txt`
+
+`.github/workflows/build.yml` compila en cada push y publica al empujar una etiqueta `v*`. Los
+trabajos de compilación suben **solo sus ejecutables**; el trabajo de `release` los aplana con
+`merge-multiple: true` y calcula un único archivo con nombres simples:
+
+```bash
+cd artifacts && sha256sum -- * | tee SHA256SUMS.txt
+```
+
+Así `sha256sum -c SHA256SUMS.txt` funciona con todos los archivos descargados en la misma
+carpeta. Una prueba (`tests/test_packaging.py`) falla si alguien vuelve a publicar un checksum
+por plataforma.
+
 ### Checklist §24
 
-- [ ] `.deb` build script
-- [ ] AppImage build script
-- [ ] Nuitka
-- [ ] Icons in multiple sizes
-- [ ] `.desktop` file
-- [ ] AppStream metadata
-- [ ] License included
-- [ ] Basic manual included
+- [~] `.deb` build script (escrito y validado por pruebas; **no ejecutado**: el equipo de
+      desarrollo no tiene `dpkg-deb`)
+- [~] AppImage build script (escrito y validado por pruebas; **no ejecutado**: no hay
+      `appimagetool`)
+- [~] Nuitka (escrito y validado por pruebas; **no ejecutado**: no hay Nuitka ni NSIS en el
+      equipo de desarrollo; la primera compilación real la hará GitHub Actions)
+- [x] Icons in multiple sizes (`tools/make-icons.py` generó los 8 PNG, el `.ico` de 7 tamaños
+      y los dos BMP de NSIS)
+- [x] `.desktop` file
+- [x] AppStream metadata
+- [~] License included (los tres scripts copian `LICENSE`; falta verlo dentro de un paquete
+      construido)
+- [x] Basic manual included
 - [ ] Build tested on a clean machine or VM
 
 ---
@@ -2101,9 +2153,9 @@ Create:
 - [ ] Settings window
 - [ ] Light and dark themes
 - [ ] Spanish and English translations
-- [ ] `.deb` package
-- [ ] AppImage
-- [ ] Windows executable
+- [~] `.deb` package (script escrito y probado; falta compilarlo en Debian)
+- [~] AppImage (script escrito y probado; falta compilarlo en Linux)
+- [~] Windows executable (Nuitka + NSIS escritos; la primera compilación la hará la CI)
 - [ ] README updated
 - [ ] Git commit created
 
@@ -2257,7 +2309,7 @@ Then create the files for Phase 1 and provide exact instructions to install and 
 - [ ] Settings
 - [ ] Themes
 - [ ] Translations
-- [ ] Packaging (`.deb`, AppImage, Windows)
+- [~] Packaging (`.deb`, AppImage, Windows)
 - [ ] Tests
 - [ ] README
 - [ ] Commit

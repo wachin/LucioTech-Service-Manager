@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=LucioTech Service Manager
+Comment=Gestión de recepción y reparación de equipos
+Comment[es]=Gestión de recepción y reparación de equipos
+Comment[en]=Reception and repair management for technical service
+Exec=luciotech-service-manager
+Icon=luciotech-service-manager
+Categories=Office;Utility;
+Terminal=false
+StartupNotify=true
+Keywords=repair;workshop;service;taller;reparación;

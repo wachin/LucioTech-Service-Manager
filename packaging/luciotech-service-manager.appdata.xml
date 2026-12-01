@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>luciotech-service-manager.desktop</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>LucioTech Service Manager</name>
+  <summary>Reception, diagnosis and repair management for a technical workshop</summary>
+  <summary xml:lang="es">Recepción, diagnóstico y reparación de equipos de un taller técnico</summary>
+  <description>
+    <p>
+      Desktop application to register the intake, diagnosis, repair and delivery of the
+      equipment received by a technical service. It works offline: the database, the
+      photographs and the backups stay on the technician's computer.
+    </p>
+    <p xml:lang="es">
+      Aplicación de escritorio para registrar la recepción, el diagnóstico, la reparación y
+      la entrega de los equipos que recibe un servicio técnico. Funciona sin conexión: la
+      base de datos, las fotografías y los respaldos se quedan en el ordenador del técnico.
+    </p>
+    <ul>
+      <li>Reception with customer, equipment, accessories and photographs</li>
+      <li>Budget lines, payments, deposits and outstanding balance</li>
+      <li>Five printable documents with preview and PDF export</li>
+      <li>Reports with date filter and CSV export</li>
+      <li>ZIP backups with integrity check and restore</li>
+      <li>User accounts with roles and activity log</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">luciotech-service-manager.desktop</launchable>
+  <url type="homepage">https://github.com/wachin/LucioTech-Service-Manager</url>
+  <categories>
+    <category>Office</category>
+    <category>Utility</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-01"/>
+  </releases>
+</component>

@@ -1,0 +1,45 @@
+.TH LUCIOTECH-SERVICE-MANAGER 1 "2026-12-01" "0.1.0" "LucioTech Service Manager"
+.SH NAME
+luciotech-service-manager \- recepción, diagnóstico y reparación de equipos de un taller técnico
+.SH SYNOPSIS
+.B luciotech-service-manager
+.RI [ options ]
+.SH DESCRIPTION
+.B luciotech-service-manager
+es una aplicación de escritorio para registrar la recepción, el diagnóstico, la reparación y
+la entrega de los equipos que recibe un servicio técnico. Funciona sin conexión y no envía
+datos a ningún servidor.
+.PP
+Al arrancar aplica las migraciones pendientes de la base de datos y, si toca, crea un
+respaldo automático en la carpeta de respaldos.
+.SH FILES
+.TP
+.I ~/.local/share/luciotech-service-manager/database.sqlite3
+Base de datos SQLite con clientes, equipos, órdenes, pagos y configuración.
+.TP
+.I ~/.local/share/luciotech-service-manager/attachments/
+Fotografías de las órdenes, una carpeta por número de orden.
+.TP
+.I ~/.local/share/luciotech-service-manager/secret.key
+Clave con la que se cifran las contraseñas de los equipos. Sin ella, esas contraseñas no se
+pueden leer. Se incluye en los respaldos.
+.TP
+.I ~/.local/share/luciotech-service-manager/backups/
+Respaldos ZIP manuales y automáticos.
+.TP
+.I ~/.local/state/luciotech-service-manager/logs/
+Registros de la aplicación.
+.SH ENVIRONMENT
+.TP
+.B LUCIOTECH_DATABASE_URL
+URL de SQLAlchemy para usar otra base de datos. Sirve para probar sin tocar los datos reales:
+.RS
+.EX
+LUCIOTECH_DATABASE_URL=sqlite:////tmp/prueba.sqlite3 luciotech-service-manager
+.EE
+.RE
+.SH SEE ALSO
+La guía completa, con la instalación y la solución de problemas, está en el README del
+proyecto: https://github.com/wachin/LucioTech-Service-Manager
+.SH AUTHOR
+Ing. Lucio
