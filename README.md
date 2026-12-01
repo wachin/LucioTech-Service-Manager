@@ -326,7 +326,7 @@ The commands below work in **PowerShell**, **cmd.exe** and **Git Bash**. Run the
 ### 1. Create the virtual environment (the `.venv` folder is created inside the project):
 
    ```bat
-   py -3.13 -m venv .venv
+   py -m venv .venv
    ```
 
 ### 2. Activate it. Pick the command for your shell:
