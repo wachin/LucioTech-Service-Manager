@@ -10,7 +10,7 @@ La especificación completa está en `ROADMAP.md`. Es la fuente de verdad para r
 
 ## Reglas obligatorias
 
-1. **No instalar paquetes.** El usuario instala las dependencias en el `.venv`. Si falta algo, detente y da el comando exacto (`pip install <paquete>`). Las consultas de solo lectura (`pip show`, `python -c "import ..."`) sí están permitidas.
+1. **No instalar paquetes sin permiso explícito.** Si el usuario autoriza la instalación en el mensaje, instala dentro del `.venv` del proyecto (nunca en el Python global) y di al terminar qué quedó instalado y en qué versión. Si no hay autorización, detente y da el comando exacto (`pip install <paquete>`). Las consultas de solo lectura (`pip show`, `python -c "import ..."`) están siempre permitidas. El motivo de la regla: el 2026-12-01 un `pip install -r requirements.txt` sin `.venv` activado aterrizó en el Python global y rebajó PyQt6, SQLAlchemy, reportlab, pytest y alembic sin avisar, lo que puede romper otros proyectos del usuario.
 2. **Trabajar siempre dentro del `.venv`.** Ejecuta pruebas con `.venv/bin/python -m pytest`.
 3. **Haz commit y push de cada bloque cuando la suite completa pase.** El usuario delegó esto el 2026-10-12. Antes de commitear, revisa `git status` y añade solo los archivos del bloque; nunca incluyas secretos ni datos reales. Nunca reescribas el historial ni hagas push forzado.
 4. **Un bloque por respuesta.** Escribe código, pruebas y ejecuta la suite completa en la misma respuesta.
@@ -147,7 +147,7 @@ Las rutas de datos son XDG (`~/.local/share/...` y `~/.local/state/.../logs/`). 
 - Las migraciones de Alembic van como **datos** (`--include-data-dir` en `packaging/build-windows.ps1`): Alembic lee los `.py` de `versions/` del disco y dentro del ejecutable no existen. Si se quitan, el programa instalado no puede crear la base de datos.
 - `luciotech.main --smoke-test` debe seguir funcionando: la integración continua lo ejecuta sobre el programa instalado y sobre el ZIP portable. Comprueba el icono, el `.qm`, las migraciones y la base, sin pantalla y contra una base temporal. No lo rompas al tocar el arranque.
 - En la CI, los trabajos de compilación suben **solo sus ejecutables**; el único `SHA256SUMS.txt` lo escribe el trabajo de `release` con `merge-multiple: true` y `sha256sum -- * | tee SHA256SUMS.txt`. `tests/test_packaging.py` falla si se vuelve a publicar un checksum por plataforma.
-- Las compilaciones no se ejecutan en el equipo de desarrollo (no hay Nuitka, NSIS, `dpkg-deb` ni `appimagetool`, y la regla 1 prohíbe instalarlos). Los scripts se validan con pruebas estructurales y la primera compilación real la hace GitHub Actions.
+- Las compilaciones **no se ejecutan en el equipo de desarrollo**: Nuitka y NSIS están instalados desde el 2026-12-01 y el script arranca bien, pero compilar PyQt6 ocupa cientos de MB y tarda 10–20 minutos, así que el camino normal es que lo haga GitHub Actions. Falta `dpkg-deb` y `appimagetool` para los paquetes de Linux.
 
 ## Documentación que debe mantenerse
 

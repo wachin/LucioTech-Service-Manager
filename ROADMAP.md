@@ -1983,8 +1983,10 @@ por plataforma.
       desarrollo no tiene `dpkg-deb`)
 - [~] AppImage build script (escrito y validado por pruebas; **no ejecutado**: no hay
       `appimagetool`)
-- [~] Nuitka (escrito y validado por pruebas; **no ejecutado**: no hay Nuitka ni NSIS en el
-      equipo de desarrollo; la primera compilación real la hará GitHub Actions)
+- [~] Nuitka (escrito y validado por pruebas; Nuitka 4.4.1 y NSIS 3.13 están instalados en el
+      equipo de desarrollo desde el 2026-12-01 y el script arranca y compila, pero la
+      compilación se detuvo a propósito por espacio y tiempo; la primera completa la hará
+      GitHub Actions)
 - [x] Icons in multiple sizes (`tools/make-icons.py` generó los 8 PNG, el `.ico` de 7 tamaños
       y los dos BMP de NSIS)
 - [x] `.desktop` file

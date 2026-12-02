@@ -19,7 +19,8 @@
 # real la hace .github/workflows/build.yml en cada etiqueta v*.
 
 param(
-    [switch]$SkipSmokeTest
+    [switch]$SkipSmokeTest,
+    [string]$PythonExe = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -44,10 +45,18 @@ if (-not $version) {
 # Windows exige cuatro numeros en la version del archivo.
 $windowsVersion = "$version.0"
 
-$python = Join-Path $root ".venv\Scripts\python.exe"
-if (-not (Test-Path $python)) {
+# Interprete: el .venv del proyecto, o cualquiera de los .venvNNN que se usan para probar
+# las versiones soportadas. En la CI no hay ninguno y se usa el python del sistema.
+$python = $PythonExe
+if (-not $python) {
+    $candidates = @(".venv", ".venv311", ".venv312", ".venv313", ".venv314", ".venv310") |
+        ForEach-Object { Join-Path $root "$_\Scripts\python.exe" }
+    $python = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+}
+if (-not $python) {
     $python = "python"
 }
+Write-Output "Interprete: $python"
 
 New-Item -ItemType Directory -Force -Path $distDir, $tmpDir, $outputDir, $nuitkaOutputDir | Out-Null
 Remove-Item "$distDir\*" -Recurse -Force -ErrorAction SilentlyContinue
@@ -60,11 +69,31 @@ Remove-Item "$nuitkaOutputDir\*" -Recurse -Force -ErrorAction SilentlyContinue
 #    --onefile: arranca mas rapido y los antivirus lo marcan menos que un unico .exe que se
 #    descomprime en cada ejecucion.
 Write-Output "Compilando con Nuitka $version ..."
+
+# Compilador de C. Se prefiere MSVC (es el que hay en la CI); si la maquina no tiene las
+# Build Tools con la carga de trabajo de C++, se usa MinGW64, que Nuitka descarga solo.
+$vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+$msvcPath = $null
+if (Test-Path $vswhere) {
+    $msvcPath = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath 2>$null
+}
+if ($msvcPath) {
+    Write-Output "  compilador: MSVC ($msvcPath)"
+    $compilerArgs = @("--msvc=latest")
+}
+else {
+    Write-Output "  compilador: MinGW64 (no hay Visual Studio Build Tools con C++)"
+    $compilerArgs = @("--mingw64")
+}
+
+# El paquete vive en src\, no en la raiz: sin esto Nuitka no encuentra `luciotech`.
+$env:PYTHONPATH = Join-Path $root "src"
+
 $nuitkaArgs = @(
     "--standalone"
     "--assume-yes-for-downloads"
     "--remove-output"
-    "--msvc=latest"
+    $compilerArgs
     "--enable-plugin=pyqt6"
     "--windows-console-mode=disable"
     "--windows-icon-from-ico=$(Join-Path $root 'packaging\icons\luciotech-service-manager.ico')"

@@ -91,6 +91,18 @@ justamente el patrón que más falsos positivos genera.
 .\packaging\build-windows.ps1
 ```
 
+El script elige solo el intérprete y el compilador:
+
+- **Intérprete**: `.venv\Scripts\python.exe`, o cualquiera de los `.venvNNN` del proyecto; en la
+  CI, el `python` del sistema. Se puede forzar con `-PythonExe`.
+- **Compilador**: MSVC si hay Visual Studio Build Tools con la carga de trabajo de C++ (es lo que
+  hay en la CI); si no, MinGW64, que Nuitka descarga la primera vez. Se puede saltar la prueba
+  de arranque con `-SkipSmokeTest`.
+
+La compilación es **pesada**: Nuitka compila PyQt6 y todo lo que arrastra a C, así que la
+primera vez tarda entre 10 y 20 minutos y deja cientos de MB en `build\`. Por eso el camino
+normal es dejar que lo haga GitHub Actions.
+
 Resultado en `build\output\`:
 
 ```text
@@ -181,8 +193,15 @@ falla si alguien vuelve a añadir un checksum por plataforma o cambia esas líne
 ## Estado
 
 Los metadatos, el instalador y los scripts se validan con pruebas automáticas
-(`tests/test_packaging.py` y `tests/test_smoke_test.py`), pero **la compilación real no se ha
-ejecutado en el equipo de desarrollo**: es Windows sin Nuitka, sin NSIS, sin `dpkg-deb` y sin
-`appimagetool`, y la regla 1 de `AGENTS.md` prohíbe instalarlos desde aquí. La primera
-compilación de verdad la hará GitHub Actions en el primer push; conviene revisar los registros
-de los trabajos `windows` y `linux` y, en Linux, pasar `lintian` al `.deb`.
+(`tests/test_packaging.py` y `tests/test_smoke_test.py`).
+
+**La compilación completa no se ha ejecutado en el equipo de desarrollo.** El 2026-12-01 se
+instalaron Nuitka 4.4.1 (en `.venv311`) y NSIS 3.13, y se lanzó el script: Nuitka aceptó todas
+las opciones —incluidos los tres `--include-data-dir`, el icono y los metadatos— y empezó a
+compilar, pero el proceso se detuvo a propósito porque compilar PyQt6 con Nuitka tarda mucho y
+ocupa cientos de MB. No llegó a producirse ningún ejecutable ni quedó nada en `build\`.
+
+Por eso **la primera compilación real la hace GitHub Actions** en el primer push. Conviene
+revisar los registros de los trabajos `windows` y `linux`; en Linux, pasar además `lintian` al
+`.deb`. Si algún día se quiere compilar en Windows, ya están las herramientas: basta con
+`.\packaging\build-windows.ps1`.
