@@ -79,6 +79,12 @@ def test_the_program_texts_speak_spanish(qapp: QApplication) -> None:
     assert QCoreApplication.translate("MainWindow", "Home") == "Inicio"
     assert QCoreApplication.translate("LoginDialog", "Sign in") == "Entrar"
     assert QCoreApplication.translate("LucioTech", "Received") == "Recibido"
+    assert (
+        QCoreApplication.translate(
+            "LucioTech", "An unexpected error occurred. The details were saved to the log."
+        )
+        == "Ocurrió un error inesperado. Los detalles se guardaron en el registro."
+    )
 
 
 def test_the_phase_four_screens_speak_spanish(qapp: QApplication) -> None:

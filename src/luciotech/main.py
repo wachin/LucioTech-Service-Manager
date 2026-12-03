@@ -35,6 +35,12 @@ from luciotech.ui.dialogs.login_dialog import login_user
 from luciotech.ui.main_window import MainWindow
 from luciotech.ui.theme import apply_theme, init_theme_state
 from luciotech.ui.translations import TRANSLATIONS_DIR, install_translations
+from luciotech.utils.logging_setup import (
+    configure_logging,
+    install_exception_handler,
+    log_failure,
+    register_shutdown_log,
+)
 from luciotech.utils.paths import package_dir
 
 # Icono de la aplicación y de cada ventana que no fije el suyo. Se resuelve desde el paquete
@@ -127,6 +133,11 @@ def main(argv: list[str] | None = None) -> int:
     app.setWindowIcon(QIcon(str(APP_ICON)))
     if smoke_test:
         return _smoke_test(app)
+    # §20: el registro no se toca en la prueba de arranque (corre contra una base temporal
+    # y no debe ensuciar el estado del usuario).
+    configure_logging()
+    install_exception_handler()
+    register_shutdown_log()
     init_theme_state(app)
     from PyQt6.QtCore import QSettings
 
@@ -134,7 +145,11 @@ def main(argv: list[str] | None = None) -> int:
     apply_theme(str(saved_theme) if saved_theme else "system")
 
     url = resolve_database_url()
-    upgrade_database(url)
+    try:
+        upgrade_database(url)
+    except Exception as error:  # noqa: BLE001 - se registra y se deja fallar igual
+        log_failure("aplicar las migraciones", error)
+        raise
     engine = create_db_engine(url)
     session_factory = create_session_factory(engine)
     with session_factory() as session:
@@ -151,8 +166,8 @@ def main(argv: list[str] | None = None) -> int:
             maybe_automatic_backup(
                 days=backup_days(session), keep=backups_to_keep(session)
             )
-        except (BackupError, OSError):
-            pass
+        except (BackupError, OSError) as error:
+            log_failure("crear el respaldo automático", error)
     # Los traductores se instalan antes de abrir el acceso para que la primera ventana ya
     # salga en el idioma elegido. Se guardan en `_translators` para que no los recoja el GC.
     _translators = install_translations(app, chosen_language)

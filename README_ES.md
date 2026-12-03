@@ -580,7 +580,7 @@ Remove-Item "$env:TEMP/luciotech-prueba.sqlite3" -ErrorAction SilentlyContinue
 
 ### Si algo falla
 
-Todavía no hay archivo de registro (ROADMAP §20). Si algo falla, ejecuta el programa desde una terminal y copia el mensaje de error completo que aparezca allí.
+El programa guarda un `luciotech.log` con el arranque y el cierre, los fallos de base de datos, fotografías, PDF y respaldos, y las excepciones no controladas (ROADMAP §20). En Linux está en `$XDG_STATE_HOME/luciotech-service-manager/logs/` (por defecto `~/.local/state/...`) y en Windows en `%LOCALAPPDATA%\luciotech-service-manager\logs\`. Se rota a los 2 MB y conserva cinco copias anteriores. Las contraseñas, los PIN y los tokens se tapan antes de escribirlos. Si algo falla, el programa muestra un aviso breve y el detalle queda en ese archivo.
 
 ## Comprobante de recepción y términos y condiciones
 
@@ -734,7 +734,7 @@ La suite usa una base de datos SQLite temporal para cada prueba y ejecuta la int
 
 ### Estado de las pruebas en Windows
 
-Verificado en Windows 11 con **Python 3.10.16, 3.11.9, 3.12.16, 3.13.18 y 3.14.10** (PyQt6 6.9.0, SQLAlchemy 2.0.58): la suite completa pasa en las cinco, **529 de 529** en cada una (entre 3 y 4 minutos por tanda); con las pruebas de empaquetado son **631 de 631** en Python 3.11, y la integración continua las repite en las cinco versiones en cada push. En Linux la misma suite también pasa con `.venv/bin/python -m pytest` (PyQt6 6.9.0, unos 50 segundos).
+Verificado en Windows 11 con **Python 3.10.16, 3.11.9, 3.12.16, 3.13.18 y 3.14.10** (PyQt6 6.9.0, SQLAlchemy 2.0.58): la suite completa pasa en las cinco, **529 de 529** en cada una (entre 3 y 4 minutos por tanda); con las pruebas de empaquetado son **637 de 637** en Python 3.11, y la integración continua las repite en las cinco versiones en cada push. En Linux la misma suite también pasa con `.venv/bin/python -m pytest` (PyQt6 6.9.0, unos 50 segundos).
 
 Antes fallaba una prueba solo en Windows: `tests/test_rich_text_editor.py::test_toolbar_rows_are_compact_and_only_grow_when_scrolling_is_needed`. La causa no era un error del producto sino una suposición dependiente de la plataforma en la prueba. La prueba redimensionaba el editor de texto enriquecido a 900 px fijos y esperaba que las dos filas de la barra cupieran sin desplazamiento horizontal. En Windows las métricas de la fuente de la barra son más anchas, así que la fila de acciones necesita **976 px** y se desplaza legítimamente a 900 px —por tanto su altura (47 px, barra más barra de desplazamiento) era correcta, y solo la fila de formato (657 px) volvía a los 33 px compactos—. En Linux la misma fila mide menos de 900 px, así que la suposición se cumplía.
 

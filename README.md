@@ -564,7 +564,7 @@ Remove-Item "$env:TEMP/luciotech-prueba.sqlite3" -ErrorAction SilentlyContinue
 
 ### If something fails
 
-There is no log file yet (ROADMAP §20). If something fails, run the program from a terminal and copy the full error message that appears there.
+The program keeps a `luciotech.log` with start and shutdown lines, database, photograph, PDF and backup failures, and unhandled exceptions (ROADMAP §20). On Linux it lives in `$XDG_STATE_HOME/luciotech-service-manager/logs/` (by default `~/.local/state/...`) and on Windows in `%LOCALAPPDATA%\luciotech-service-manager\logs\`. It rotates at 2 MB and keeps five old copies. Passwords, PINs and tokens are redacted before anything is written. If something fails, the program shows a short message and the details are in that file.
 
 ## Reception receipt and terms and conditions
 
@@ -710,7 +710,7 @@ The suite uses a temporary SQLite database for each test and runs the Qt interfa
 
 ### Windows test status
 
-Verified on Windows 11 with **Python 3.10.16, 3.11.9, 3.12.16, 3.13.18 and 3.14.10** (PyQt6 6.9.0, SQLAlchemy 2.0.58): the whole suite passes on all five, **529 of 529** each time (about 3–4 minutes per run); with the packaging tests it is **631 of 631** on Python 3.11, and the CI repeats them on all five versions on every push. On Linux the same suite passes as well with `.venv/bin/python -m pytest` (PyQt6 6.9.0, about 50 seconds).
+Verified on Windows 11 with **Python 3.10.16, 3.11.9, 3.12.16, 3.13.18 and 3.14.10** (PyQt6 6.9.0, SQLAlchemy 2.0.58): the whole suite passes on all five, **529 of 529** each time (about 3–4 minutes per run); with the packaging tests it is **637 of 637** on Python 3.11, and the CI repeats them on all five versions on every push. On Linux the same suite passes as well with `.venv/bin/python -m pytest` (PyQt6 6.9.0, about 50 seconds).
 
 Previously one test failed on Windows only: `tests/test_rich_text_editor.py::test_toolbar_rows_are_compact_and_only_grow_when_scrolling_is_needed`. The cause was not a product bug but a platform-dependent assumption in the test. The test resized the rich-text editor to a fixed 900 px and expected both toolbar rows to fit without horizontal scrolling. On Windows the toolbar font metrics are wider, so the action row needs **976 px** and legitimately scrolls at 900 px — its height (47 px, toolbar plus scrollbar) was therefore correct, and only the format row (657 px) returned to the compact 33 px. On Linux the same row is narrower than 900 px, so the assumption held.
 

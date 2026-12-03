@@ -44,6 +44,7 @@ from PyQt6.QtPrintSupport import QPrinter, QPrintPreviewWidget
 from PyQt6.QtWidgets import QApplication, QDialog, QFileDialog, QMessageBox, QToolBar, QWidget
 
 from luciotech.config import DEFAULT_PAGE_MARGIN_MM, DEFAULT_PAPER_SIZE
+from luciotech.utils.logging_setup import logger
 
 PREVIEW_RATIO = 0.9
 PREVIEW_MAX_WIDTH = 1500
@@ -310,6 +311,7 @@ def _save_pdf_dialog(
             _tr("The document was saved to:\n{0}").format(str(target)),
         )
         return
+    logger.error("No se pudo escribir el PDF en %s", target.name)
     QMessageBox.warning(
         preview,
         _tr("Save as PDF"),

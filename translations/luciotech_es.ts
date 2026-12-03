@@ -1537,29 +1537,29 @@ Do you want to save anyway?</source>
         <translation type="unfinished">Orden creada</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/print_support.py" line="380" />
+        <location filename="../src/luciotech/ui/print_support.py" line="382" />
         <source>Save as PDF</source>
         <translation type="unfinished">Guardar como PDF</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/print_support.py" line="381" />
+        <location filename="../src/luciotech/ui/print_support.py" line="383" />
         <source>Save the document to a PDF file</source>
         <translation type="unfinished">Guardar el documento en un archivo PDF</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/print_support.py" line="382" />
+        <location filename="../src/luciotech/ui/print_support.py" line="384" />
         <source>The document was saved to:
 {0}</source>
         <translation type="unfinished">El documento se guardó en:
 {0}</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/print_support.py" line="383" />
+        <location filename="../src/luciotech/ui/print_support.py" line="385" />
         <source>The PDF file could not be written.</source>
         <translation type="unfinished">No se pudo escribir el archivo PDF.</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/print_support.py" line="384" />
+        <location filename="../src/luciotech/ui/print_support.py" line="386" />
         <source>Page {page} of {pages}</source>
         <translation type="unfinished">Página {page} de {pages}</translation>
     </message>
@@ -2271,6 +2271,16 @@ Do you want to save anyway?</source>
         <source>Full history</source>
         <translation type="unfinished">Historial completo</translation>
     </message>
+    <message>
+        <location filename="../src/luciotech/utils/logging_setup.py" line="138" />
+        <source>An unexpected error occurred. The details were saved to the log.</source>
+        <translation type="unfinished">Ocurrió un error inesperado. Los detalles se guardaron en el registro.</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/utils/logging_setup.py" line="145" />
+        <source>Error</source>
+        <translation type="unfinished">Error</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
@@ -2828,17 +2838,17 @@ Do you want to continue?</source>
 <context>
     <name>PhotoEditDialog</name>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="114" />
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="115" />
         <source>Edit photograph</source>
         <translation type="unfinished">Editar fotografía</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="123" />
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="124" />
         <source>Description</source>
         <translation type="unfinished">Descripción</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="124" />
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="125" />
         <source>Type</source>
         <translation type="unfinished">Tipo</translation>
     </message>
@@ -2846,83 +2856,83 @@ Do you want to continue?</source>
 <context>
     <name>PhotographsTab</name>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="160" />
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="161" />
         <source>Import…</source>
         <translation type="unfinished">Importar…</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="162" />
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="163" />
         <source>Paste</source>
         <translation type="unfinished">Pegar</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="167" />
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="168" />
         <source>View</source>
         <translation type="unfinished">Ver</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="169" />
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="170" />
         <source>Rotate left</source>
         <translation type="unfinished">Rotar izquierda</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="171" />
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="172" />
         <source>Rotate right</source>
         <translation type="unfinished">Rotar derecha</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="173" />
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="174" />
         <source>Edit…</source>
         <translation type="unfinished">Editar…</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="175" />
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="176" />
         <source>Remove</source>
         <translation type="unfinished">Quitar</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="177" />
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="178" />
         <source>Move up</source>
         <translation type="unfinished">Subir</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="179" />
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="180" />
         <source>Move down</source>
         <translation type="unfinished">Bajar</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="242" />
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="243" />
         <source>View photograph</source>
         <translation type="unfinished">Ver fotografía</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="242" />
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="243" />
         <source>The image could not be loaded.</source>
         <translation type="unfinished">No se pudo cargar la imagen.</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="248" />
-        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="268" />
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="249" />
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="270" />
         <source>Import photographs</source>
         <translation type="unfinished">Importar fotografías</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="282" />
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="285" />
         <source>Paste photograph</source>
         <translation type="unfinished">Pegar fotografía</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="296" />
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="300" />
         <source>Rotate photograph</source>
         <translation type="unfinished">Rotar fotografía</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="326" />
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="330" />
         <source>Remove photograph</source>
         <translation type="unfinished">Quitar fotografía</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="327" />
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="331" />
         <source>Remove the selected photograph? The file will be deleted too.</source>
         <translation type="unfinished">¿Quitar la fotografía seleccionada? El archivo también se borrará.</translation>
     </message>

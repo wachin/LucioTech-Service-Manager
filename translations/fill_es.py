@@ -682,6 +682,11 @@ ES: dict[str, str] = {
     "Rows: %1": "Filas: %1",
     "The file could not be written.": "No se pudo escribir el archivo.",
     "Saved to %1": "Guardado en %1",
+    # Registro de errores (§20).
+    "Error": "Error",
+    "An unexpected error occurred. The details were saved to the log.": (
+        "Ocurrió un error inesperado. Los detalles se guardaron en el registro."
+    ),
 }
 
 # Diferencias por contexto: la misma palabra significa una cosa en cada pantalla.

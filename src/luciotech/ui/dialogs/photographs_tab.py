@@ -40,6 +40,7 @@ from luciotech.services.photo_service import (
     rotate_photo,
     set_photo_details,
 )
+from luciotech.utils.logging_setup import log_failure
 
 THUMBNAIL = 160
 IMAGE_FILTER = "Images (*.jpg *.jpeg *.png *.webp *.bmp)"
@@ -262,6 +263,7 @@ class PhotographsTab(QWidget):
                 try:
                     import_photo(session, order, file_path)
                 except PhotoImportError as exc:
+                    log_failure("importar una fotografía", exc)
                     errors.append(f"{Path(file_path).name}: {exc.reason}")
             session.commit()
         if errors:
@@ -279,6 +281,7 @@ class PhotographsTab(QWidget):
                 import_clipboard_image(session, order)
                 session.commit()
         except PhotoImportError as exc:
+            log_failure("pegar una fotografía", exc)
             QMessageBox.warning(self, self.tr("Paste photograph"), exc.reason)
         self.refresh()
 
@@ -293,6 +296,7 @@ class PhotographsTab(QWidget):
                     rotate_photo(photo, degrees)
                 session.commit()
         except PhotoImportError as exc:
+            log_failure("girar una fotografía", exc)
             QMessageBox.warning(self, self.tr("Rotate photograph"), exc.reason)
         self.refresh()
 
