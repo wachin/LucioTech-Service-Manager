@@ -20,6 +20,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Gráficos opcionales de la pestaña Informes (§14): sin este extra la aplicación
+# funciona igual, solo que no dibuja barras.
+charts = ["PyQt6-Charts==6.9.0"]
 dev = [
     "pytest==8.3.5",
     "pytest-qt==4.5.0",

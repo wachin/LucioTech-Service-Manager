@@ -7,6 +7,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
+from PyQt6.QtWidgets import QLabel
 from pytestqt.qtbot import QtBot
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -111,3 +112,44 @@ def test_empty_range_shows_no_rows(
     page.select_kind("received")
     page.set_range(date(2025, 1, 1), date(2025, 1, 31))
     assert page.row_count() == 0
+
+
+def test_the_chart_is_replaced_on_every_refresh(
+    qtbot: QtBot, with_order: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Con Charts instalado, el gráfico se actualiza; sin él, la tabla sigue igual."""
+    from luciotech.services.report_service import ReportTable
+    from luciotech.ui.pages import reports_page
+
+    built: list[QLabel] = []
+
+    def fake_chart(table: ReportTable) -> QLabel:
+        label = QLabel(table.title)
+        built.append(label)
+        return label
+
+    monkeypatch.setattr(reports_page, "build_bar_chart", fake_chart)
+    page = ReportsPage(with_order)
+    qtbot.addWidget(page)
+
+    assert page.chart_widget() is built[0]
+    assert built[0].text() == page._table_data.title  # type: ignore[union-attr]
+
+    page.select_kind("by_type")
+    assert len(built) == 2
+    assert page.chart_widget() is built[1]
+    assert page.row_count() > 0
+
+
+def test_the_page_works_when_charts_are_not_installed(
+    qtbot: QtBot, with_order: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from luciotech.ui.pages import reports_page
+
+    monkeypatch.setattr(reports_page, "build_bar_chart", lambda _table: None)
+    page = ReportsPage(with_order)
+    qtbot.addWidget(page)
+
+    assert page.chart_widget() is None
+    page.select_kind("income")
+    assert page.row_count() > 0

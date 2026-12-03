@@ -4,6 +4,9 @@ PyQt6==6.9.0
 SQLAlchemy==2.0.58
 alembic==1.13.2
 
+# Opcional: pip install PyQt6-Charts==6.9.0  (gráficos de barras en Informes, §14)
+# La aplicación arranca y exporta informes igual sin este paquete.
+
 # Desarrollo y pruebas
 pytest==8.3.5
 pytest-qt==4.5.0

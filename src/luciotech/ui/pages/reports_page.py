@@ -34,6 +34,7 @@ from luciotech.services.report_service import (
     write_csv,
 )
 from luciotech.services.settings_service import page_margin_mm, paper_size
+from luciotech.ui.charts import build_bar_chart
 from luciotech.ui.documents import print_document
 
 
@@ -46,6 +47,7 @@ class ReportsPage(QWidget):
         super().__init__(parent)
         self._session_factory = session_factory
         self._table_data: ReportTable | None = None
+        self._chart: QWidget | None = None
 
         self._kind = QComboBox()
         for kind in REPORT_KINDS:
@@ -102,6 +104,10 @@ class ReportsPage(QWidget):
         item = self._table.item(row, column)
         return item.text() if item is not None else ""
 
+    def chart_widget(self) -> QWidget | None:
+        """Gráfico visible ahora, o `None` si no hay PyQt6-Charts o no hay datos."""
+        return self._chart
+
     def select_kind(self, key: str) -> None:
         index = self._kind.findData(key)
         if index >= 0:
@@ -129,7 +135,19 @@ class ReportsPage(QWidget):
             return
         self._table_data = table
         self._fill_table(table)
+        self._replace_chart(table)
         self._status.setText(self.tr("Rows: %1").replace("%1", str(len(table.rows))))
+
+    def _replace_chart(self, table: ReportTable) -> None:
+        """Pinta el gráfico opcional encima de la tabla; sin Charts no hay nada que quitar."""
+        if self._chart is not None:
+            self.layout().removeWidget(self._chart)
+            self._chart.deleteLater()
+            self._chart = None
+        chart = build_bar_chart(table)
+        if chart is not None:
+            self.layout().insertWidget(1, chart)
+            self._chart = chart
 
     def _fill_table(self, table: ReportTable) -> None:
         self._table.clear()
