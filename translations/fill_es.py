@@ -687,6 +687,12 @@ ES: dict[str, str] = {
     "An unexpected error occurred. The details were saved to the log.": (
         "Ocurrió un error inesperado. Los detalles se guardaron en el registro."
     ),
+    # Textos predefinidos editables (§16).
+    "Predefined texts": "Textos predefinidos",
+    "One phrase per line. They appear in the text editor toolbar of every order. Keep at least one phrase.": (
+        "Una frase por línea. Aparecen en la barra del editor de texto de cada orden. "
+        "Conserve al menos una frase."
+    ),
 }
 
 # Diferencias por contexto: la misma palabra significa una cosa en cada pantalla.

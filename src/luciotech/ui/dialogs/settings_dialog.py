@@ -37,6 +37,11 @@ from luciotech.config import (
     MIN_PAGE_MARGIN_MM,
     PAPER_SIZES,
 )
+from luciotech.services.predefined_text_service import (
+    default_predefined_texts,
+    predefined_texts,
+    save_predefined_texts,
+)
 from luciotech.services.settings_service import (
     budget_validity_days,
     default_service_terms,
@@ -73,6 +78,7 @@ ERROR_STYLE = "color: #b00020;"
 TAB_TALLER = "Workshop"
 TAB_DOCUMENTOS = "Documents"
 TAB_LEGAL = "Terms and warranty"
+TAB_TEXTOS = "Predefined texts"
 
 
 class SettingsDialog(QDialog):
@@ -94,6 +100,7 @@ class SettingsDialog(QDialog):
         self._tabs.addTab(self._workshop_tab(), self.tr(TAB_TALLER))
         self._tabs.addTab(self._documents_tab(), self.tr(TAB_DOCUMENTOS))
         self._tabs.addTab(self._legal_tab(), self.tr(TAB_LEGAL))
+        self._tabs.addTab(self._predefined_texts_tab(), self.tr(TAB_TEXTOS))
 
         self._message = QLabel()
         self._message.setWordWrap(True)
@@ -235,6 +242,27 @@ class SettingsDialog(QDialog):
         layout.addWidget(note)
         return _tab(layout)
 
+    def _predefined_texts_tab(self) -> QWidget:
+        """Frases que el técnico puede insertar en diagnóstico, trabajo y recomendaciones."""
+        self._predefined = QPlainTextEdit()
+        self._predefined.setMinimumHeight(220)
+        self._reset_predefined = QPushButton(self.tr("Restore default text"))
+        self._reset_predefined.clicked.connect(self._restore_predefined_texts)
+
+        hint = QLabel(
+            self.tr(
+                "One phrase per line. They appear in the text editor toolbar of every order. "
+                "Keep at least one phrase."
+            )
+        )
+        hint.setWordWrap(True)
+
+        layout = QVBoxLayout()
+        layout.addWidget(hint)
+        layout.addLayout(_with_button(self._predefined, self._reset_predefined))
+        layout.addStretch(1)
+        return _tab(layout)
+
     def _load(self) -> None:
         """Trae a la pantalla lo que hay guardado; lo que falta sale de `config.py`."""
         try:
@@ -257,6 +285,7 @@ class SettingsDialog(QDialog):
                 self._warranty_days.setValue(warranty_days(session))
                 self._service_terms.setPlainText(service_terms(session))
                 self._warranty_terms.setPlainText(warranty_terms(session))
+                self._predefined.setPlainText("\n".join(predefined_texts(session)))
                 self._saved_language = language(session)
                 index = self._language.findData(self._saved_language)
                 if index >= 0:
@@ -295,6 +324,9 @@ class SettingsDialog(QDialog):
                 set_warranty_days(session, self._warranty_days.value())
                 set_service_terms(session, self._service_terms.toPlainText())
                 set_warranty_terms(session, self._warranty_terms.toPlainText())
+                save_predefined_texts(
+                    session, self._predefined.toPlainText().splitlines()
+                )
                 set_language(session, self._language.currentData())
                 session.commit()
         except (ValueError, SQLAlchemyError) as exc:
@@ -316,6 +348,9 @@ class SettingsDialog(QDialog):
 
     def _restore_warranty_terms(self) -> None:
         self._warranty_terms.setPlainText(default_warranty_terms())
+
+    def _restore_predefined_texts(self) -> None:
+        self._predefined.setPlainText("\n".join(default_predefined_texts()))
 
 
 def _tab(layout: QVBoxLayout) -> QWidget:

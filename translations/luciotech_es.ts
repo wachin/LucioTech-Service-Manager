@@ -3391,129 +3391,135 @@ Do you want to continue?</source>
 <context>
     <name>SettingsDialog</name>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="90" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="96" />
         <source>Settings</source>
         <translation type="unfinished">Configuración</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="124" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="131" />
         <source>Tax enabled</source>
         <translation type="unfinished">IVA activo</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="130" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="137" />
         <source>Workshop name</source>
         <translation type="unfinished">Nombre del taller</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="131" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="138" />
         <source>Phone</source>
         <translation type="unfinished">Teléfono</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="132" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="139" />
         <source>Email</source>
         <translation type="unfinished">Correo</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="133" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="140" />
         <source>Address</source>
         <translation type="unfinished">Dirección</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="134" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="141" />
         <source>Tax percentage</source>
         <translation type="unfinished">Porcentaje de IVA</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="136" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="143" />
         <source>Language</source>
         <translation type="unfinished">Idioma</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="140" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="147" />
         <source>These details appear in the header of every document. Workshop prices already include tax, so tax starts disabled.</source>
         <translation type="unfinished">Estos datos salen en la cabecera de todos los documentos. Los precios del taller ya llevan el impuesto incluido, así que el IVA nace desactivado.</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="160" />
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="190" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="167" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="197" />
         <source> days</source>
         <translation type="unfinished"> días</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="163" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="170" />
         <source> months</source>
         <translation type="unfinished"> meses</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="168" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="175" />
         <source>Paper size</source>
         <translation type="unfinished">Tamaño de papel</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="169" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="176" />
         <source>Page margins</source>
         <translation type="unfinished">Márgenes de la hoja</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="170" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="177" />
         <source>Budget validity</source>
         <translation type="unfinished">Validez del presupuesto</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="171" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="178" />
         <source>Deadline to collect equipment</source>
         <translation type="unfinished">Plazo para retirar un equipo</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="172" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="179" />
         <source>Equipment types (one per line)</source>
         <translation type="unfinished">Tipos de equipo (uno por línea)</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="176" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="183" />
         <source>The collection deadline replaces the {meses} placeholder in the terms and conditions. If the type list is left empty, the default values return.</source>
         <translation type="unfinished">El plazo de retirada sustituye al marcador {meses} de los términos y condiciones. Si la lista de tipos se deja vacía, vuelven los valores por defecto.</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="197" />
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="199" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="204" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="206" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="249" />
         <source>Restore default text</source>
         <translation type="unfinished">Restablecer texto por defecto</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="204" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="211" />
         <source>Warranty days (new orders and orders without their own warranty)</source>
         <translation type="unfinished">Días de garantía (órdenes nuevas y sin plazo propio)</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="210" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="217" />
         <source>Terms and conditions: printed on the four documents handed to the customer. The {meses} placeholder is replaced by the deadline from Documents.</source>
         <translation type="unfinished">Términos y condiciones: se imprimen en los cuatro documentos que se entregan al cliente. El marcador {meses} se sustituye por el plazo de Documentos.</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="216" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="223" />
         <source>Warranty conditions: same documents, placeholders {dias}, {orden} and {meses}. Leaving the text empty removes the section.</source>
         <translation type="unfinished">Condiciones de garantía: mismos documentos, marcadores {dias}, {orden} y {meses}. Dejar el texto vacío quita el apartado.</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="222" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="229" />
         <source>An order with its own days keeps its warranty; one without uses the value here. Setting 0 days removes the warranty from every document.</source>
         <translation type="unfinished">Una orden con días propios conserva su plazo; la que no tiene usa el de aquí. Poner 0 días quita la garantía de todos los documentos.</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="266" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="254" />
+        <source>One phrase per line. They appear in the text editor toolbar of every order. Keep at least one phrase.</source>
+        <translation type="unfinished">Una frase por línea. Aparecen en la barra del editor de texto de cada orden. Conserve al menos una frase.</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="295" />
         <source>The settings could not be read: %1</source>
         <translation type="unfinished">No se pudo leer la configuración: %1</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="302" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="334" />
         <source>The settings could not be saved: %1</source>
         <translation type="unfinished">No se pudo guardar la configuración: %1</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="310" />
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="342" />
         <source>The language takes effect the next time the application starts.</source>
         <translation type="unfinished">El idioma se aplicará la próxima vez que se abra la aplicación.</translation>
     </message>

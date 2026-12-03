@@ -11,12 +11,18 @@ from sqlalchemy.orm import Session, sessionmaker
 from luciotech.config import DEFAULT_WARRANTY_DAYS
 from luciotech.database.enums import UserRole
 from luciotech.services import settings_service as settings
+from luciotech.services.predefined_text_service import (
+    default_predefined_texts,
+    predefined_texts,
+    save_predefined_texts,
+)
 from luciotech.services.settings_service import default_service_terms, default_warranty_terms
 from luciotech.services.user_service import CurrentUser
 from luciotech.ui.dialogs.settings_dialog import (
     TAB_DOCUMENTOS,
     TAB_LEGAL,
     TAB_TALLER,
+    TAB_TEXTOS,
     SettingsDialog,
 )
 from luciotech.ui.main_window import MainWindow
@@ -33,17 +39,18 @@ def _titles(window: MainWindow) -> list[str]:
     return [action.text() for action in menu.actions()]
 
 
-def test_settings_dialog_has_the_three_tabs_with_the_default_legal_texts(
+def test_settings_dialog_has_the_four_tabs_with_the_default_legal_texts(
     qtbot: QtBot, session_factory: sessionmaker[Session]
 ) -> None:
     dialog = _dialog(qtbot, session_factory)
 
     assert [
         dialog._tabs.tabText(index) for index in range(dialog._tabs.count())
-    ] == [TAB_TALLER, TAB_DOCUMENTOS, TAB_LEGAL]
+    ] == [TAB_TALLER, TAB_DOCUMENTOS, TAB_LEGAL, TAB_TEXTOS]
     assert dialog._service_terms.toPlainText() == default_service_terms()
     assert dialog._warranty_terms.toPlainText() == default_warranty_terms()
     assert dialog._warranty_days.value() == DEFAULT_WARRANTY_DAYS
+    assert dialog._predefined.toPlainText().splitlines() == default_predefined_texts()
 
 
 def test_settings_dialog_explains_every_placeholder(
@@ -76,6 +83,7 @@ def test_settings_dialog_loads_the_saved_configuration(
         settings.set_warranty_days(session, 90)
         settings.set_service_terms(session, "Condiciones propias")
         settings.set_warranty_terms(session, "Garantía propia")
+        save_predefined_texts(session, ["Frase propia uno.", "Frase propia dos."])
         session.commit()
 
     dialog = _dialog(qtbot, session_factory)
@@ -94,6 +102,7 @@ def test_settings_dialog_loads_the_saved_configuration(
     assert dialog._warranty_days.value() == 90
     assert dialog._service_terms.toPlainText() == "Condiciones propias"
     assert dialog._warranty_terms.toPlainText() == "Garantía propia"
+    assert dialog._predefined.toPlainText() == "Frase propia uno.\nFrase propia dos."
 
 
 def test_settings_dialog_saves_every_tab(
@@ -114,6 +123,7 @@ def test_settings_dialog_saves_every_tab(
     dialog._warranty_days.setValue(120)
     dialog._service_terms.setPlainText("Nuevas condiciones con {meses} meses.")
     dialog._warranty_terms.setPlainText("Garantía de {dias} días.")
+    dialog._predefined.setPlainText("Revisar ventilador.\nCambiar pasta térmica.")
 
     dialog._save()
 
@@ -131,6 +141,10 @@ def test_settings_dialog_saves_every_tab(
         assert settings.warranty_days(session) == 120
         assert settings.service_terms(session) == "Nuevas condiciones con {meses} meses."
         assert settings.warranty_terms(session) == "Garantía de {dias} días."
+        assert predefined_texts(session) == [
+            "Revisar ventilador.",
+            "Cambiar pasta térmica.",
+        ]
 
 
 def test_cancel_does_not_touch_the_database(
@@ -151,12 +165,29 @@ def test_restore_buttons_put_back_the_default_legal_texts(
     dialog = _dialog(qtbot, session_factory)
     dialog._service_terms.setPlainText("Otro texto")
     dialog._warranty_terms.setPlainText("Otra garantía")
+    dialog._predefined.setPlainText("Frase temporal")
 
     dialog._reset_terms.click()
     dialog._reset_warranty.click()
+    dialog._reset_predefined.click()
 
     assert dialog._service_terms.toPlainText() == default_service_terms()
     assert dialog._warranty_terms.toPlainText() == default_warranty_terms()
+    assert dialog._predefined.toPlainText().splitlines() == default_predefined_texts()
+
+
+def test_an_empty_predefined_list_is_rejected_without_closing_the_dialog(
+    qtbot: QtBot, session_factory: sessionmaker[Session]
+) -> None:
+    dialog = _dialog(qtbot, session_factory)
+    dialog._predefined.setPlainText("   ")
+
+    dialog._save()
+
+    assert dialog.result() == QDialog.DialogCode.Rejected
+    assert dialog._message.text()
+    with session_factory() as session:
+        assert predefined_texts(session) == default_predefined_texts()
 
 
 def test_a_blank_warranty_text_can_be_saved(
