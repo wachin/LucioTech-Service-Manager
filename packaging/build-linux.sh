@@ -135,9 +135,11 @@ rm -rf "$appdir"
 mkdir -p "$appdir/usr/lib/$app_id" \
     "$appdir/usr/share/applications" \
     "$appdir/usr/share/metainfo" \
-    "$appdir/usr/share/icons/hicolor"
+    "$appdir/usr/share/icons/hicolor" \
+    "$appdir/usr/share/doc/$app_id"
 
 cp -a "$app_dist/." "$appdir/usr/lib/$app_id/"
+cp LICENSE "$appdir/usr/share/doc/$app_id/copyright"
 cp -r packaging/icons/hicolor/. "$appdir/usr/share/icons/hicolor/"
 cp packaging/io.github.wachin.LucioTechServiceManager.desktop "$appdir/"
 cp packaging/io.github.wachin.LucioTechServiceManager.desktop "$appdir/usr/share/applications/"

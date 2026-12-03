@@ -114,6 +114,19 @@ def test_the_build_scripts_reference_the_project_files() -> None:
     assert "usr/share/metainfo" in linux
 
 
+def test_every_package_carries_the_license() -> None:
+    """El `.deb`, el AppImage, el instalador y el ZIP deben incluir LICENSE (§24)."""
+    linux = (PACKAGING / "build-linux.sh").read_text(encoding="utf-8")
+    assert linux.count("cp LICENSE") == 2  # una para el .deb, otra para el AppDir
+
+    windows = (PACKAGING / "build-windows.ps1").read_text(encoding="utf-8")
+    assert "Copy-Item (Join-Path $root \"LICENSE\")" in windows
+    assert '"$distDir\\LICENSE"' in windows
+
+    nsis = (PACKAGING / "luciotech-service-manager.nsi").read_text(encoding="utf-8")
+    assert 'File "LICENSE"' in nsis
+
+
 # --------------------------------------------------------------------------------------
 # Versión única
 # --------------------------------------------------------------------------------------
