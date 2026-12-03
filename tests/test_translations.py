@@ -105,13 +105,33 @@ def test_the_phase_four_screens_speak_spanish(qapp: QApplication) -> None:
     )
 
 
+def test_the_webcam_screens_speak_spanish(qapp: QApplication) -> None:
+    """La cámara es opcional, pero sus textos no pueden quedar en inglés."""
+    assert QCoreApplication.translate("PhotographsTab", "Camera…") == "Cámara…"
+    assert QCoreApplication.translate("PhotographsTab", "Camera") == "Cámara"
+    assert (
+        QCoreApplication.translate(
+            "PhotographsTab", "Camera capture is not available on this computer."
+        )
+        == "La captura con cámara no está disponible en este ordenador."
+    )
+    assert QCoreApplication.translate("WebcamDialog", "Camera") == "Cámara"
+    assert QCoreApplication.translate("WebcamDialog", "Capture") == "Capturar"
+    assert (
+        QCoreApplication.translate(
+            "LucioTech", "No camera was found on this computer."
+        )
+        == "No se encontró una cámara en este ordenador."
+    )
+
+
 def test_the_spanish_catalogue_has_no_empty_translations() -> None:
     """`lupdate` añade mensajes nuevos vacíos: hay que traducirlos antes de compilar."""
     ts = Path(__file__).resolve().parent.parent / "translations" / "luciotech_es.ts"
     root = ET.parse(ts).getroot()
 
     contexts = {context.findtext("name") for context in root.findall("context")}
-    assert {"ReportsPage", "BackupDialog", "MainWindow", "ReceptionDialog"} <= contexts
+    assert {"ReportsPage", "BackupDialog", "MainWindow", "ReceptionDialog", "WebcamDialog"} <= contexts
 
     untranslated = [
         (context.findtext("name"), message.findtext("source"))

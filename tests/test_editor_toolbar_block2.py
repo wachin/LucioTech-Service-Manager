@@ -57,11 +57,26 @@ def test_insert_table_rejects_invalid_size(editor: RichTextEditor) -> None:
     assert "<table" not in editor.html()
 
 
-def test_insert_image_references_the_file(editor: RichTextEditor, tmp_path: Path) -> None:
-    png = _make_png(tmp_path / "img.png")
+def test_insert_image_copies_the_file_into_the_data_directory(tmp_path: Path) -> None:
+    source_dir = tmp_path / "source"
+    source_dir.mkdir()
+    png_path = source_dir / "img.png"
+    png = _make_png(png_path)
+    stored = tmp_path / "stored"
+    editor = RichTextEditor(image_dir=stored)
+
     assert editor.insert_image(png) is True
     assert "<img" in editor.html()
-    assert "img.png" in editor.html()
+
+    copies = list(stored.glob("*.png"))
+    assert len(copies) == 1
+    assert copies[0].name != png_path.name  # UUID: nunca sobrescribe la de otra orden
+    assert copies[0].read_bytes()[:4] == b"\x89PNG"
+    assert str(copies[0].resolve()) in editor.html()
+
+    # La imagen sigue disponible aunque desaparezca el archivo que eligió el técnico.
+    png_path.unlink()
+    assert copies[0].is_file()
 
 
 def test_insert_image_rejects_missing_file(editor: RichTextEditor) -> None:

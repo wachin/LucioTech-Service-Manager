@@ -42,6 +42,14 @@ from luciotech.services.photo_service import (
 )
 from luciotech.utils.logging_setup import log_failure
 
+# QtMultimedia forma parte de PyQt6, pero una instalación recortada puede no traerlo. En ese
+# caso el botón de cámara avisa y el resto de la pestaña (archivo, portapapeles, arrastrar)
+# sigue funcionando. Se importa aquí para que las pruebas puedan sustituir el diálogo.
+try:
+    from luciotech.ui.dialogs.webcam_dialog import WebcamDialog
+except ImportError:  # pragma: no cover - depende de la instalación de Qt
+    WebcamDialog = None  # type: ignore[assignment,misc]
+
 THUMBNAIL = 160
 IMAGE_FILTER = "Images (*.jpg *.jpeg *.png *.webp *.bmp)"
 
@@ -162,6 +170,8 @@ class PhotographsTab(QWidget):
         self._import_button.clicked.connect(self._import_dialog)
         self._paste_button = QPushButton(self.tr("Paste"))
         self._paste_button.clicked.connect(self._paste_from_clipboard)
+        self._camera_button = QPushButton(self.tr("Camera…"))
+        self._camera_button.clicked.connect(self._capture_webcam)
         paste_shortcut = QShortcut(QKeySequence("Ctrl+V"), self)
         paste_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
         paste_shortcut.activated.connect(self._paste_from_clipboard)
@@ -185,6 +195,7 @@ class PhotographsTab(QWidget):
         for button in (
             self._import_button,
             self._paste_button,
+            self._camera_button,
             self._view_button,
             self._rotate_left,
             self._rotate_right,
@@ -284,6 +295,26 @@ class PhotographsTab(QWidget):
             log_failure("pegar una fotografía", exc)
             QMessageBox.warning(self, self.tr("Paste photograph"), exc.reason)
         self.refresh()
+
+    def _capture_webcam(self) -> None:
+        """Toma una foto con la cámara y la añade a la galería como una foto importada."""
+        if self._order_id is None:
+            return
+        if WebcamDialog is None:
+            QMessageBox.warning(
+                self,
+                self.tr("Camera"),
+                self.tr("Camera capture is not available on this computer."),
+            )
+            return
+        dialog = WebcamDialog(self)
+        if not dialog.exec():
+            return
+        captured = dialog.captured_path
+        if captured is not None:
+            # La captura es un JPEG temporal: import_photo lo copia con nombre UUID a la
+            # carpeta de datos, igual que cualquier otra imagen importada.
+            self._import_paths([str(captured)])
 
     def _rotate(self, degrees: int) -> None:
         photo_id = self._selected_id()

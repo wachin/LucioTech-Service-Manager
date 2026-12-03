@@ -951,7 +951,7 @@ Suggested path:
 - [ ] Multiple file selector
 - [ ] Drag & drop
 - [ ] Paste from clipboard
-- [ ] Webcam capture (optional, graceful fallback)
+- [x] Webcam capture (optional, graceful fallback) — `ui/dialogs/webcam_dialog.py`, botón **Cámara…** en la pestaña de fotografías; sin dispositivos el diálogo avisa y las demás formas de importar siguen funcionando
 - [ ] Thumbnail grid
 - [ ] Full-size viewer
 - [ ] Rotate image

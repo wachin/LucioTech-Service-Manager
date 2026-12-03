@@ -6,6 +6,9 @@ El contenido se guarda y se carga como HTML compatible con QTextDocument.
 
 from __future__ import annotations
 
+import shutil
+from uuid import uuid4
+
 from pathlib import Path
 
 from PyQt6.QtCore import QEvent, QObject, QSize, Qt
@@ -41,6 +44,7 @@ from PyQt6.QtWidgets import (
 )
 
 from luciotech.ui.print_support import apply_page_setup, size_preview
+from luciotech.utils.paths import attachments_dir
 
 ICON_DIR = Path(__file__).resolve().parent.parent / "resources" / "icons"
 FONT_SIZES: tuple[int, ...] = (8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36)
@@ -120,8 +124,14 @@ class _ToolbarArea(QScrollArea):
 class RichTextEditor(QWidget):
     """Editor con barra de herramientas básica; `html()` devuelve el contenido guardable."""
 
-    def __init__(self, parent: QWidget | None = None, predefined: list[str] | None = None) -> None:
+    def __init__(
+        self,
+        parent: QWidget | None = None,
+        predefined: list[str] | None = None,
+        image_dir: Path | None = None,
+    ) -> None:
         super().__init__(parent)
+        self._image_dir = image_dir
         self._editor = QTextEdit()
         self._editor.setAcceptRichText(True)
         self._format_toolbar = QToolBar()
@@ -364,13 +374,22 @@ class RichTextEditor(QWidget):
         self.insert_table(rows, columns)
 
     def insert_image(self, path: str) -> bool:
-        """Inserta una imagen desde un archivo local; el HTML guarda la ruta del archivo."""
+        """Inserta una imagen copiándola a la carpeta de datos de la aplicación.
+
+        Antes el HTML guardaba la ruta del archivo elegido: si el técnico movía o borraba
+        esa imagen, el diagnóstico impreso se quedaba sin ella. La copia con nombre UUID
+        tampoco puede sobrescribir la de otra orden.
+        """
         image = QImage(path)
         if image.isNull():
             return False
-        name = str(Path(path).resolve())
+        source = Path(path)
+        target_dir = self._image_dir or (attachments_dir() / "editor")
+        target_dir.mkdir(parents=True, exist_ok=True)
+        target = target_dir / f"{uuid4().hex}{source.suffix.lower() or '.png'}"
+        shutil.copy2(source, target)
         cursor = self._editor.textCursor()
-        cursor.insertImage(image, name)
+        cursor.insertImage(image, str(target.resolve()))
         self._editor.setTextCursor(cursor)
         return True
 

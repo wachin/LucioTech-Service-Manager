@@ -2281,6 +2281,11 @@ Do you want to save anyway?</source>
         <source>Error</source>
         <translation type="unfinished">Error</translation>
     </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/webcam_dialog.py" line="71" />
+        <source>No camera was found on this computer.</source>
+        <translation type="unfinished">No se encontró una cámara en este ordenador.</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
@@ -2935,6 +2940,21 @@ Do you want to continue?</source>
         <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="331" />
         <source>Remove the selected photograph? The file will be deleted too.</source>
         <translation type="unfinished">¿Quitar la fotografía seleccionada? El archivo también se borrará.</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="173" />
+        <source>Camera…</source>
+        <translation type="unfinished">Cámara…</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="306" />
+        <source>Camera</source>
+        <translation type="unfinished">Cámara</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/photographs_tab.py" line="307" />
+        <source>Camera capture is not available on this computer.</source>
+        <translation type="unfinished">La captura con cámara no está disponible en este ordenador.</translation>
     </message>
 </context>
 <context>
@@ -3778,6 +3798,19 @@ Do you want to continue?</source>
     <message>
         <source>Details</source>
         <translation type="vanished">Detalle</translation>
+    </message>
+</context>
+<context>
+    <name>WebcamDialog</name>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/webcam_dialog.py" line="48" />
+        <source>Camera</source>
+        <translation type="unfinished">Cámara</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/webcam_dialog.py" line="82" />
+        <source>Capture</source>
+        <translation type="unfinished">Capturar</translation>
     </message>
 </context>
 </TS>

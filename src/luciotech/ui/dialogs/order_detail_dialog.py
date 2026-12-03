@@ -41,6 +41,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from luciotech.database.enums import OrderState
 from luciotech.database.models import ServiceOrder
+from luciotech.utils.paths import attachments_dir
 from luciotech.services.order_detail_service import (
     PaymentValidationError,
     add_note,
@@ -194,9 +195,12 @@ class OrderDetailDialog(QDialog):
 
         with self._session_factory() as session:
             predefined = predefined_texts(session)
-        self._diagnosis = RichTextEditor(predefined=predefined)
-        self._recommendations = RichTextEditor(predefined=predefined)
-        self._work_performed = RichTextEditor(predefined=predefined)
+            order = session.get(ServiceOrder, self._order_id)
+            order_number = order.numero_orden if order is not None else str(self._order_id)
+        image_dir = attachments_dir() / order_number / "text"
+        self._diagnosis = RichTextEditor(predefined=predefined, image_dir=image_dir)
+        self._recommendations = RichTextEditor(predefined=predefined, image_dir=image_dir)
+        self._work_performed = RichTextEditor(predefined=predefined, image_dir=image_dir)
 
         # Trabajo: lo que escribe el técnico (diagnóstico, reparación y recomendaciones) más
         # las fotografías. Son cuatro superficies grandes, así que se turnan dentro de la
