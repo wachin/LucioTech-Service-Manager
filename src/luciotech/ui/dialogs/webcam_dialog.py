@@ -10,15 +10,8 @@ from __future__ import annotations
 import tempfile
 from pathlib import Path
 
-from PyQt6.QtCore import QEventLoop, QTimer
+from PyQt6.QtCore import QCoreApplication, QEventLoop, QTimer
 from PyQt6.QtGui import QImage
-from PyQt6.QtMultimedia import (
-    QCamera,
-    QImageCapture,
-    QMediaCaptureSession,
-    QMediaDevices,
-)
-from PyQt6.QtMultimediaWidgets import QVideoWidget
 from PyQt6.QtWidgets import (
     QComboBox,
     QDialog,
@@ -28,7 +21,23 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from PyQt6.QtCore import QCoreApplication
+# QtMultimedia necesita bibliotecas del sistema (libpulse en Linux) que no están en todas
+# las instalaciones. Se importa con try/except para que el módulo se pueda cargar igual y el
+# diálogo avise de que no hay cámara, en vez de tumbar la aplicación o la suite de pruebas.
+try:
+    from PyQt6.QtMultimedia import (
+        QCamera,
+        QImageCapture,
+        QMediaCaptureSession,
+        QMediaDevices,
+    )
+    from PyQt6.QtMultimediaWidgets import QVideoWidget
+except ImportError:  # pragma: no cover - depende del sistema
+    QCamera = None
+    QImageCapture = None
+    QMediaCaptureSession = None
+    QMediaDevices = None
+    QVideoWidget = None
 
 
 def capture_image(image: QImage) -> Path | None:
@@ -46,7 +55,9 @@ class WebcamDialog(QDialog):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setWindowTitle(self.tr("Camera"))
-        self._devices = list(QMediaDevices.videoInputs())
+        self._devices = (
+            list(QMediaDevices.videoInputs()) if QMediaDevices is not None else []
+        )
         self._camera: QCamera | None = None
         self._session: QMediaCaptureSession | None = None
         self._image_capture: QImageCapture | None = None
