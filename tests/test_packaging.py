@@ -23,11 +23,15 @@ PACKAGING = ROOT / "packaging"
 ICON_SIZES = (16, 24, 32, 48, 64, 128, 256, 512)
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 WORKFLOW = ROOT / ".github" / "workflows" / "build.yml"
+# AppStream exige un ID invertido (service manager de wachin en GitHub). El primer
+# AppImage no se publicó porque el id «luciotech-service-manager.desktop» no lo era.
+DESKTOP_ID = "io.github.wachin.LucioTechServiceManager.desktop"
+DESKTOP_FILE = DESKTOP_ID
 
 
 def test_the_desktop_entry_is_valid_and_matches_the_app() -> None:
     parser = configparser.ConfigParser(interpolation=None)
-    parser.read(PACKAGING / "luciotech-service-manager.desktop", encoding="utf-8")
+    parser.read(PACKAGING / DESKTOP_FILE, encoding="utf-8")
     entry = parser["Desktop Entry"]
 
     assert entry["Type"] == "Application"
@@ -35,11 +39,13 @@ def test_the_desktop_entry_is_valid_and_matches_the_app() -> None:
     assert entry["Exec"] == APP_CONFIG.executable_name
     assert entry["Icon"] == APP_CONFIG.app_id
     assert entry["Terminal"] == "false"
-    assert "Office" in entry["Categories"]
+    # Una sola categoría principal: con dos, appimagetool avisa de que el programa
+    # podría aparecer dos veces en el menú.
+    assert entry["Categories"] == "Office;"
 
 
 def test_the_desktop_entry_has_spanish_comment() -> None:
-    text = (PACKAGING / "luciotech-service-manager.desktop").read_text(encoding="utf-8")
+    text = (PACKAGING / DESKTOP_FILE).read_text(encoding="utf-8")
     assert "Comment[es]=" in text
     assert "Comment[en]=" in text
 
@@ -56,11 +62,15 @@ def test_appstream_metadata_is_well_formed() -> None:
     license_text = root.findtext("project_license")
     launchable = root.find("launchable")
 
-    assert ident == "luciotech-service-manager.desktop"
+    assert ident == DESKTOP_ID
+    assert ident.startswith("io.github.")
     assert name == APP_CONFIG.app_name
     assert summary
     assert license_text
     assert launchable is not None and launchable.text == ident
+    # appimagetool ejecuta appstreamcli: sin developer_name avisa y falla la validación.
+    assert root.findtext("developer_name")
+    assert [category.text for category in root.findall("categories/category")] == ["Office"]
 
 
 def test_every_icon_size_exists_and_is_a_png() -> None:
@@ -95,7 +105,7 @@ def test_the_manual_page_exists() -> None:
 def test_the_build_scripts_reference_the_project_files() -> None:
     linux = (PACKAGING / "build-linux.sh").read_text(encoding="utf-8")
     assert "dpkg-deb" in linux
-    assert "luciotech-service-manager.desktop" in linux
+    assert DESKTOP_FILE in linux
     assert "appimagetool" in linux
     assert "AppRun" in linux
     # Los metadatos de AppStream deben viajar dentro del AppDir: sin ellos appimagetool

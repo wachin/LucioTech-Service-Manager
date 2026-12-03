@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>luciotech-service-manager.desktop</id>
+  <id>io.github.wachin.LucioTechServiceManager.desktop</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <name>LucioTech Service Manager</name>
@@ -26,11 +26,11 @@
       <li>User accounts with roles and activity log</li>
     </ul>
   </description>
-  <launchable type="desktop-id">luciotech-service-manager.desktop</launchable>
+  <launchable type="desktop-id">io.github.wachin.LucioTechServiceManager.desktop</launchable>
   <url type="homepage">https://github.com/wachin/LucioTech-Service-Manager</url>
+  <developer_name>Ing. Lucio</developer_name>
   <categories>
     <category>Office</category>
-    <category>Utility</category>
   </categories>
   <content_rating type="oars-1.1"/>
   <releases>

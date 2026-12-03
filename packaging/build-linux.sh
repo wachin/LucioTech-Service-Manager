@@ -93,7 +93,7 @@ EOF
 chmod 755 "$deb_stage/usr/bin/$app_id"
 
 cp -r packaging/icons/hicolor "$deb_stage/usr/share/icons/"
-cp packaging/luciotech-service-manager.desktop "$deb_stage/usr/share/applications/"
+cp packaging/io.github.wachin.LucioTechServiceManager.desktop "$deb_stage/usr/share/applications/"
 cp packaging/luciotech-service-manager.appdata.xml "$deb_stage/usr/share/metainfo/"
 cp packaging/luciotech-service-manager.1 "$deb_stage/usr/share/man/man1/"
 cp LICENSE "$deb_stage/usr/share/doc/$app_id/copyright"
@@ -139,8 +139,8 @@ mkdir -p "$appdir/usr/lib/$app_id" \
 
 cp -a "$app_dist/." "$appdir/usr/lib/$app_id/"
 cp -r packaging/icons/hicolor/. "$appdir/usr/share/icons/hicolor/"
-cp packaging/luciotech-service-manager.desktop "$appdir/"
-cp packaging/luciotech-service-manager.desktop "$appdir/usr/share/applications/"
+cp packaging/io.github.wachin.LucioTechServiceManager.desktop "$appdir/"
+cp packaging/io.github.wachin.LucioTechServiceManager.desktop "$appdir/usr/share/applications/"
 cp packaging/luciotech-service-manager.appdata.xml "$appdir/usr/share/metainfo/"
 cp "packaging/icons/hicolor/256x256/apps/$app_id.png" "$appdir/$app_id.png"
 cp "packaging/icons/hicolor/256x256/apps/$app_id.png" "$appdir/.DirIcon"

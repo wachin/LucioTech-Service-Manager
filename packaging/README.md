@@ -8,7 +8,7 @@ compilación.
 
 | Archivo | Para qué |
 |---|---|
-| `luciotech-service-manager.desktop` | Entrada del menú de aplicaciones |
+| `io.github.wachin.LucioTechServiceManager.desktop` | Entrada del menú de aplicaciones (ID invertido, obligatorio para AppStream) |
 | `luciotech-service-manager.appdata.xml` | Metadatos AppStream (software center) |
 | `luciotech-service-manager.1` | Manual básico (`man luciotech-service-manager`) |
 | `luciotech-service-manager.nsi` | Plantilla del instalador de Windows (NSIS) |
@@ -206,6 +206,13 @@ encontró cuatro problemas que ya están corregidos:
    que en la distribución compilada cae fuera del paquete.
 3. Alembic no encontraba `env.py`: `--include-data-dir` no copia `.py`.
 4. El AppImage llevaba un `.venv` copiado, no reubicable; ahora se compila con Nuitka.
+
+En el segundo run (`47143092414`) las cinco tandas de pruebas pasaron, la distribución
+compilada arrancó y el `.deb` se construyó. El AppImage falló solo en la validación de
+AppStream: el `.desktop` se llamaba `luciotech-service-manager.desktop` y `appstreamcli`
+exige un ID invertido (`cid-desktopapp-is-not-rdns`). Se renombró a
+`io.github.wachin.LucioTechServiceManager.desktop`, se igualó el `<id>` y el `<launchable>`
+del AppData y se añadió `<developer_name>`.
 
 Además, `install-qt-action` cambió el Python activo a 3.15 y Nuitka compiló con esa versión,
 fuera del rango soportado. El workflow ahora fija 3.12 **después** de instalar Qt y hay una
