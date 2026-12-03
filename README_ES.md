@@ -23,7 +23,7 @@ Aplicación de escritorio escrita en Python 3 y PyQt6 para registrar la recepci�
 
 Este README está escrito para dos lectores a la vez. Si reparas equipos, empieza por [Por qué un técnico lo usaría](#por-qué-un-técnico-lo-usaría) y [Cómo funciona](#cómo-funciona); si eres desarrollador, las secciones [Estructura del proyecto](#estructura-del-proyecto) y [Pruebas](#pruebas) te pondrán en marcha.
 
-> **Estado:** las fases 1 (núcleo ejecutable), 2 (diagnóstico, textos predefinidos y fotografías) y 3 (presupuestos, pagos, PDF e impresión) están cerradas. La fase 3 entregó las líneas de presupuesto y la pestaña **Dinero**, la papelera con restauración, los cinco documentos de §13.1 (comprobante de recepción, presupuesto, informe técnico, comprobante de entrega e historial completo) con numeración de páginas, encabezado y pie, papel A4/Carta, márgenes configurables y exportación a PDF con un nombre descriptivo, el detalle de la orden en cuatro pestañas, las cuentas de usuario con acceso por contraseña y la pantalla de **Configuración** para los datos del taller, los impuestos, los términos y condiciones y la garantía. La fase 4 (reportes, respaldos, temas y empaquetado) es la siguiente y aún no ha comenzado; la interfaz multilingüe de §21 ya está disponible. Consulta [`ROADMAP.md`](ROADMAP.md) para el detalle.
+> **Estado:** las fases 1 (núcleo ejecutable), 2 (diagnóstico, textos predefinidos y fotografías) y 3 (presupuestos, pagos, PDF e impresión) están cerradas. La fase 3 entregó las líneas de presupuesto y la pestaña **Dinero**, la papelera con restauración, los cinco documentos de §13.1 (comprobante de recepción, presupuesto, informe técnico, comprobante de entrega e historial completo) con numeración de páginas, encabezado y pie, papel A4/Carta, márgenes configurables y exportación a PDF con un nombre descriptivo, el detalle de la orden en cuatro pestañas, las cuentas de usuario con acceso por contraseña y la pantalla de **Configuración** para los datos del taller, los impuestos, los términos y condiciones y la garantía. La fase 4 (reportes, respaldos, temas, traducciones y empaquetado) está cerrada: los instaladores los compila GitHub Actions en cada push. Consulta [`ROADMAP.md`](ROADMAP.md) para el detalle.
 
 ## Por qué un técnico lo usaría
 
@@ -573,9 +573,8 @@ Remove-Item "$env:TEMP/luciotech-prueba.sqlite3" -ErrorAction SilentlyContinue
 ### Todavía no implementado
 
 - La captura desde cámara web aún no está implementada (función opcional).
-- Editar la lista de textos predefinidos desde una ventana de Configuración está pendiente (fase 4); hoy la lista solo se puede cambiar por código o directamente en la base de datos. Los términos, la garantía, los meses de retención y los datos del taller **sí** se pueden editar desde **Archivo ▸ Configuración…**; consulta [Configuración y textos legales editables](#configuración-y-textos-legales-editables).
+- Editar la lista de textos predefinidos desde una ventana de Configuración no está implementado; hoy la lista solo se puede cambiar por código o directamente en la base de datos. No entra en la checklist de la fase 4. Los términos, la garantía, los meses de retención y los datos del taller **sí** se pueden editar desde **Archivo ▸ Configuración…**; consulta [Configuración y textos legales editables](#configuración-y-textos-legales-editables).
 - Las imágenes insertadas en el editor de texto enriquecido apuntan al archivo original en disco. Las fotografías de la pestaña Fotografías se copian a la carpeta de datos de la aplicación, pero las imágenes del editor no.
-- Copias de seguridad desde la interfaz (fase 4).
 - Reglas de transición entre estados de la orden: hoy se puede poner cualquier estado desde cualquier otro.
 - La papelera solo restaura; nunca se vacía sola. Borrar permanentemente una fila de la base de datos no se ofrece a propósito (§18).
 
@@ -654,6 +653,23 @@ Los marcadores se sustituyen al imprimir, no se guardan en el texto:
 | `{orden}` | El número de orden, p. ej. `OT-2026-000001`. |
 
 Los dos botones **Restablecer texto por defecto** devuelven a los editores los valores de `config.py`; solo surten efecto al pulsar **Guardar**. Dejar vacío el texto de la garantía elimina el bloque **Condiciones de garantía** de todos los documentos, y poner los días de garantía en **0** apaga la garantía en todas partes. Una orden con su propio número de días lo conserva; una orden con `0` (por ejemplo, una creada antes de que existiera esta función, cuando el campo siempre valía cero) recurre al ajuste del taller, así que la documentación antigua imprime la garantía actual en vez de «Sin garantía registrada». Guardar el diálogo también recalcula los totales almacenados cuando cambia el IVA —el mismo paso que se ejecuta al arrancar— y actualiza todas las pestañas.
+## Informes y exportación CSV
+
+La pestaña **Informes** de la ventana principal reúne trece informes con un filtro de fechas:
+facturación cobrada, promedios diario/semanal/mensual, repuestos, mano de obra, saldo pendiente,
+órdenes por estado, por técnico y los demás listados del §14. Cada informe se puede imprimir o
+guardar como PDF desde el mismo botón, y **Exportar CSV** escribe el archivo en UTF-8 con BOM y
+punto y coma como separador, para que abra directamente en LibreOffice Calc o Excel.
+
+## Copias de seguridad
+
+**Archivo ▸ Copias de seguridad…** (solo administradores) crea un ZIP con la base de datos, las
+fotografías y la clave de cifrado, y registra el SHA256 de cada archivo en un manifiesto.
+**Restaurar** verifica ese manifiesto, hace una copia del estado actual antes de reemplazar nada
+y cierra la aplicación para que vuelva a abrir los datos restaurados. El diálogo también permite
+elegir cada cuántos días se hace una copia automática y cuántas se conservan (por defecto, una al
+día y diez). Guarda el ZIP fuera del ordenador del taller: sirve de poco si se pierde el disco.
+
 ## Descargar e instalar los paquetes
 
 Si no quieres crear un entorno virtual, en la página de *releases* del repositorio están los paquetes ya compilados de cada versión:
@@ -683,7 +699,7 @@ sudo apt install ./luciotech-service-manager_0.1.0_amd64.deb
 luciotech-service-manager
 ```
 
-El `.deb` lleva su propio entorno virtual en `/opt/luciotech-service-manager/venv`, así que no hay que instalar PyQt6 con `pip`. Con el AppImage:
+El `.deb` instala una compilación autocontenida de Nuitka en `/usr/lib/luciotech-service-manager`, así que no hay que instalar PyQt6 con `pip`. Con el AppImage:
 
 ```bash
 chmod +x luciotech-service-manager-0.1.0-x86_64.AppImage
@@ -718,7 +734,7 @@ La suite usa una base de datos SQLite temporal para cada prueba y ejecuta la int
 
 ### Estado de las pruebas en Windows
 
-Verificado en Windows 11 con **Python 3.10.16, 3.11.9, 3.12.16, 3.13.18 y 3.14.10** (PyQt6 6.9.0, SQLAlchemy 2.0.58): la suite completa pasa en las cinco, **529 de 529** en cada una (entre 3 y 4 minutos por tanda); con las pruebas de empaquetado son **624 de 624** en Python 3.11, y la integración continua las repite en las cinco versiones en cada push. En Linux la misma suite también pasa con `.venv/bin/python -m pytest` (PyQt6 6.9.0, unos 50 segundos).
+Verificado en Windows 11 con **Python 3.10.16, 3.11.9, 3.12.16, 3.13.18 y 3.14.10** (PyQt6 6.9.0, SQLAlchemy 2.0.58): la suite completa pasa en las cinco, **529 de 529** en cada una (entre 3 y 4 minutos por tanda); con las pruebas de empaquetado son **631 de 631** en Python 3.11, y la integración continua las repite en las cinco versiones en cada push. En Linux la misma suite también pasa con `.venv/bin/python -m pytest` (PyQt6 6.9.0, unos 50 segundos).
 
 Antes fallaba una prueba solo en Windows: `tests/test_rich_text_editor.py::test_toolbar_rows_are_compact_and_only_grow_when_scrolling_is_needed`. La causa no era un error del producto sino una suposición dependiente de la plataforma en la prueba. La prueba redimensionaba el editor de texto enriquecido a 900 px fijos y esperaba que las dos filas de la barra cupieran sin desplazamiento horizontal. En Windows las métricas de la fuente de la barra son más anchas, así que la fila de acciones necesita **976 px** y se desplaza legítimamente a 900 px —por tanto su altura (47 px, barra más barra de desplazamiento) era correcta, y solo la fila de formato (657 px) volvía a los 33 px compactos—. En Linux la misma fila mide menos de 900 px, así que la suposición se cumplía.
 

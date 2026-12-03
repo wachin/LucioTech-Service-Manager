@@ -23,7 +23,7 @@ A desktop application written in Python 3 and PyQt6 to record the intake, diagno
 
 This README is written for two readers at once. If you repair equipment, start with [Why a technician would use it](#why-a-technician-would-use-it) and [How it works](#how-it-works); if you are a developer, the [Project structure](#project-structure) and [Testing](#testing) sections will get you productive.
 
-> **Status:** Phase 1 (runnable core), Phase 2 (diagnosis, predefined texts and photographs) and Phase 3 (budgets, payments, PDF and printing) are closed. Phase 3 delivered the budget line items and the **Dinero** tab, the trash with restore, the five documents of §13.1 (reception receipt, budget, technical report, delivery receipt and full history) with page numbers, header and footer, A4/Letter paper, configurable margins and PDF export with a descriptive file name, the order detail in four tabs, user accounts with password login and the **Configuración** screen for workshop data, taxes, terms and conditions and the warranty. Phase 4 (reports, backups, themes and packaging) is next and has not started yet; the multilingual interface of §21 is already in place. See [`ROADMAP.md`](ROADMAP.md) for details.
+> **Status:** Phase 1 (runnable core), Phase 2 (diagnosis, predefined texts and photographs) and Phase 3 (budgets, payments, PDF and printing) are closed. Phase 3 delivered the budget line items and the **Dinero** tab, the trash with restore, the five documents of §13.1 (reception receipt, budget, technical report, delivery receipt and full history) with page numbers, header and footer, A4/Letter paper, configurable margins and PDF export with a descriptive file name, the order detail in four tabs, user accounts with password login and the **Configuración** screen for workshop data, taxes, terms and conditions and the warranty. Phase 4 (reports, backups, themes, translations and packaging) is closed: the installers are built by GitHub Actions on every push. See [`ROADMAP.md`](ROADMAP.md) for details.
 
 ## Why a technician would use it
 
@@ -557,9 +557,8 @@ Remove-Item "$env:TEMP/luciotech-prueba.sqlite3" -ErrorAction SilentlyContinue
 ### Not implemented yet
 
 - Webcam capture is not implemented yet (optional feature).
-- Editing the predefined text list from a Settings window is pending (Phase 4); today the list can only be changed by code or directly in the database. The terms, the warranty, the retention months and the workshop data **are** editable now from **Archivo ▸ Configuración…**; see [Settings and editable legal texts](#settings-and-editable-legal-texts).
+- Editing the predefined text list from a Settings window is not implemented; today the list can only be changed by code or directly in the database. It is not part of the Phase 4 checklist. The terms, the warranty, the retention months and the workshop data **are** editable now from **Archivo ▸ Configuración…**; see [Settings and editable legal texts](#settings-and-editable-legal-texts).
 - Images inserted in the rich-text editor point to the original file on disk. Photographs in the Fotografías tab are copied into the application data folder, but editor images are not.
-- Backups from the interface (Phase 4).
 - Transition rules for order statuses: any status can currently be set from any other.
 - The trash only restores; it never empties itself. Permanently deleting a row from the database is deliberately not offered (§18).
 
@@ -639,6 +638,14 @@ Markers are replaced at print time, not saved into the text:
 
 The two **Restablecer texto por defecto** buttons put the defaults from `config.py` back into the editors; they only take effect when you press **Guardar**. Leaving the warranty text blank removes the **Condiciones de garantía** block from every document, and setting the warranty days to **0** switches the warranty off everywhere. An order with its own number of days keeps it; an order with `0` (for example one created before this feature existed, when the field was always zero) falls back to the workshop setting, so older paperwork prints the current warranty instead of «Sin garantía registrada». Saving the dialog also recalculates the stored totals when the IVA changes — the same step that runs at startup — and refreshes every tab.
 
+## Reports and CSV export
+
+The **Reports** tab in the main window offers thirteen reports with a date filter: money collected, daily/weekly/monthly averages, spare parts, labour, outstanding balance, orders by status, by technician and the remaining listings of §14. Print or save each report as a PDF with the same button, or use **Export CSV** to write a UTF-8 file with a BOM and semicolon separators that opens directly in LibreOffice Calc or Excel.
+
+## Backups
+
+**File ▸ Backups…** (administrators only) writes a ZIP with the database, the photographs and the encryption key, and records the SHA256 of every file in a manifest. **Restore** checks that manifest, makes a backup of the current state before replacing anything and closes the application so it can reopen the restored data. The dialog also sets how often an automatic backup runs and how many are kept (one per day, ten by default). Keep the ZIP outside the workshop computer: a copy on the same disk is of little use if the disk fails.
+
 ## Downloading and installing the packages
 
 If you would rather not set up a virtual environment, the repository's *releases* page carries the packages compiled for each version:
@@ -668,7 +675,7 @@ sudo apt install ./luciotech-service-manager_0.1.0_amd64.deb
 luciotech-service-manager
 ```
 
-The `.deb` ships its own virtual environment in `/opt/luciotech-service-manager/venv`, so PyQt6 does not have to be installed with `pip`. With the AppImage:
+The `.deb` installs a self-contained Nuitka build under `/usr/lib/luciotech-service-manager`, so PyQt6 does not have to be installed with `pip`. With the AppImage:
 
 ```bash
 chmod +x luciotech-service-manager-0.1.0-x86_64.AppImage
@@ -703,7 +710,7 @@ The suite uses a temporary SQLite database for each test and runs the Qt interfa
 
 ### Windows test status
 
-Verified on Windows 11 with **Python 3.10.16, 3.11.9, 3.12.16, 3.13.18 and 3.14.10** (PyQt6 6.9.0, SQLAlchemy 2.0.58): the whole suite passes on all five, **529 of 529** each time (about 3–4 minutes per run); with the packaging tests it is **624 of 624** on Python 3.11, and the CI repeats them on all five versions on every push. On Linux the same suite passes as well with `.venv/bin/python -m pytest` (PyQt6 6.9.0, about 50 seconds).
+Verified on Windows 11 with **Python 3.10.16, 3.11.9, 3.12.16, 3.13.18 and 3.14.10** (PyQt6 6.9.0, SQLAlchemy 2.0.58): the whole suite passes on all five, **529 of 529** each time (about 3–4 minutes per run); with the packaging tests it is **631 of 631** on Python 3.11, and the CI repeats them on all five versions on every push. On Linux the same suite passes as well with `.venv/bin/python -m pytest` (PyQt6 6.9.0, about 50 seconds).
 
 Previously one test failed on Windows only: `tests/test_rich_text_editor.py::test_toolbar_rows_are_compact_and_only_grow_when_scrolling_is_needed`. The cause was not a product bug but a platform-dependent assumption in the test. The test resized the rich-text editor to a fixed 900 px and expected both toolbar rows to fit without horizontal scrolling. On Windows the toolbar font metrics are wider, so the action row needs **976 px** and legitimately scrolls at 900 px — its height (47 px, toolbar plus scrollbar) was therefore correct, and only the format row (657 px) returned to the compact 33 px. On Linux the same row is narrower than 900 px, so the assumption held.
 

@@ -50,7 +50,7 @@ A task can only be marked as `[x]` when the complete requirement is implemented 
 | Fase 1 — Núcleo ejecutable | Cerrada | `219a877` |
 | Fase 2 — Diagnóstico y documentación | Cerrada | `1a7ab2e` |
 | Fase 3 — Presupuesto, pagos, PDF e impresión | Cerrada | `f876ca8` |
-| Fase 4 — Reportes, respaldos, configuración y empaquetado | Pendiente (siguiente) | — |
+| Fase 4 — Reportes, respaldos, configuración y empaquetado | Cerrada | `phase-4: reportes, respaldos, configuración y empaquetado [checklist updated]` (este commit) |
 
 ## Requisitos trasladados
 
@@ -116,7 +116,9 @@ Translations and documentation:
 
 ## Seguimiento de fase activa
 
-Fase cerrada: **Fase 3 — Presupuesto, pagos, PDF e impresión** (checklist copiado de §26 según la regla 9; cerrada el 2026-11-14 con el commit de cierre de la tabla «Estado de las fases»). La Fase 4 todavía no está iniciada: al abrirla hay que copiar su checklist de §26 aquí. El seguimiento que sigue queda como histórico de la Fase 3. Plan de bloques: 1) líneas de presupuesto (modelo, migración y servicio de totales) — entregado, 2) pestaña Presupuesto y pagos — entregado, 3) comprobante de recepción imprimible y términos y condiciones — entregado, 4) papelera con restauración y borrado lógico desde la interfaz — entregado, 5) los cinco documentos de §13.1 con selector «Documentos…» — entregado, 6) hoja, numeración, encabezado y pie, y PDF con nombre descriptivo (§13.2) — entregado, 7) siguiente paso según el estado en el resumen (§9) — entregado, 8) detalle de la orden en tres pestañas (Resumen, Trabajo y Dinero) — entregado, 9) eliminación de los costos fantasma `costo_repuestos` y `costo_mano_obra` (migración 0004) — entregado, 10) el historial como pestaña propia al lado de Dinero — entregado, 11) usuarios con acceso por contraseña y nombre propio en los documentos (§19) — entregado, 12) lista desplegable de usuarios en el acceso diario — entregado, 13) pantalla de **Configuración** para editar los términos y condiciones, la garantía y los datos del taller/impresión (§5.8), pedida por el usuario y entregada como último bloque de la Fase 3 — entregado.
+Fase cerrada: **Fase 4 — Reportes, respaldos, configuración y empaquetado** (checklist copiada de §26 según la regla 9; cerrada con el commit `phase-4` de la tabla «Estado de las fases»). Estado final de la copia: resumen previo al guardado, informes, CSV, respaldos con restauración y copias automáticas, Configuración, temas, traducciones y paquetes `.deb`, AppImage, instalador de Windows y ZIP portable, todos `[x]`. Las pruebas pasan en Python 3.10–3.14 y los cuatro paquetes arrancan en los runners de GitHub Actions.
+
+Fase cerrada: **Fase 3 — Presupuesto, pagos, PDF e impresión** (checklist copiado de §26 según la regla 9; cerrada el 2026-11-14 con el commit de cierre de la tabla «Estado de las fases»). El seguimiento que sigue queda como histórico de la Fase 3. Plan de bloques: 1) líneas de presupuesto (modelo, migración y servicio de totales) — entregado, 2) pestaña Presupuesto y pagos — entregado, 3) comprobante de recepción imprimible y términos y condiciones — entregado, 4) papelera con restauración y borrado lógico desde la interfaz — entregado, 5) los cinco documentos de §13.1 con selector «Documentos…» — entregado, 6) hoja, numeración, encabezado y pie, y PDF con nombre descriptivo (§13.2) — entregado, 7) siguiente paso según el estado en el resumen (§9) — entregado, 8) detalle de la orden en tres pestañas (Resumen, Trabajo y Dinero) — entregado, 9) eliminación de los costos fantasma `costo_repuestos` y `costo_mano_obra` (migración 0004) — entregado, 10) el historial como pestaña propia al lado de Dinero — entregado, 11) usuarios con acceso por contraseña y nombre propio en los documentos (§19) — entregado, 12) lista desplegable de usuarios en el acceso diario — entregado, 13) pantalla de **Configuración** para editar los términos y condiciones, la garantía y los datos del taller/impresión (§5.8), pedida por el usuario y entregada como último bloque de la Fase 3 — entregado.
 
 Decisiones de dinero tomadas con el usuario el 2026-10-13:
 
@@ -1985,22 +1987,20 @@ por plataforma.
 
 ### Checklist §24
 
-- [~] `.deb` build script (el run `46782129828` de GitHub Actions sí construyó el paquete;
-      falta que pase la prueba de arranque del `.deb` instalado)
-- [~] AppImage build script (el mismo run construyó el AppImage; su prueba de arranque falló
-      porque llevaba un `.venv` copiado, no reubicable; corregido con Nuitka, pendiente de
-      verificar en un nuevo run)
-- [~] Nuitka (Nuitka 4.4.1 y NSIS 3.13 compilaron el `.exe` en la CI; el arranque falló por el
-      icono y las migraciones, ya corregidos. Además `install-qt-action` cambió el Python a
-      3.15; el workflow ahora fija 3.12 después. Pendiente de un nuevo run)
-- [x] Icons in multiple sizes (`tools/make-icons.py` generó los 8 PNG, el `.ico` de 7 tamaños
-      y los dos BMP de NSIS)
-- [x] `.desktop` file
-- [x] AppStream metadata
-- [~] License included (los tres scripts copian `LICENSE`; falta verlo dentro de un paquete
-      construido)
-- [x] Basic manual included
-- [ ] Build tested on a clean machine or VM
+- [x] `.deb` build script (paso 20, `1f9d297`; compilado y arrancado por GitHub Actions)
+- [x] AppImage build script (paso 20, `1f9d297`; compilado y arrancado por GitHub Actions)
+- [x] Nuitka (paso 20, `1f9d297`; Nuitka 4.4.1 + NSIS 3.13, `.exe`, instalador y ZIP con
+      prueba de arranque en la CI)
+- [x] Icons in multiple sizes (paso 19, `98904f2`; los 8 PNG, el `.ico` de 7 tamaños y los dos
+      BMP de NSIS)
+- [x] `.desktop` file (paso 20, `1f9d297`; con ID invertido para AppStream)
+- [x] AppStream metadata (paso 20, `1f9d297`; `appstreamcli` valida sin errores)
+- [x] License included (paso 21, `de8bfc4`; `.deb`, AppImage, instalador y ZIP portable copian
+      `LICENSE`)
+- [x] Basic manual included (paso 19, `98904f2`)
+- [x] Build tested on a clean machine or VM (paso 20, `1f9d297`; los runners limpios de GitHub
+      Actions construyeron los cuatro paquetes y ejecutaron `--smoke-test` sobre el `.deb`
+      instalado, el AppImage, el instalador de Windows y el ZIP portable)
 
 ---
 
@@ -2153,19 +2153,19 @@ Create:
 
 ### Checklist Phase 4
 
-- [ ] Summary dialog before saving (§7.5, trasladado desde la Fase 1 el 2026-11-14 según la regla 7; incluye el número de orden planificado)
-- [ ] Reports section
-- [ ] CSV export
-- [ ] Backup and restore
-- [ ] Automatic backups
-- [ ] Settings window
-- [ ] Light and dark themes
-- [ ] Spanish and English translations
-- [~] `.deb` package (compilado por GitHub Actions; pendiente de que pase la prueba de arranque)
-- [~] AppImage (compilado por GitHub Actions; la prueba de arranque falló y ya está corregida, falta reverificarla)
-- [~] Windows executable (compilado por GitHub Actions; la prueba de arranque falló por icono y migraciones, ya corregidas, falta reverificarla)
-- [ ] README updated
-- [ ] Git commit created
+- [x] Summary dialog before saving (paso 16, `d10c67e`; trasladado desde la Fase 1 el 2026-11-14 según la regla 7, incluye el número de orden planificado)
+- [x] Reports section (paso 17, `79087f8`)
+- [x] CSV export (paso 17, `79087f8`)
+- [x] Backup and restore (paso 18, `34159f6`)
+- [x] Automatic backups (paso 18, `34159f6`)
+- [x] Settings window (paso 13, `0ecc956`; entregada en la Fase 3 y conservada aquí porque la checklist la repite)
+- [x] Light and dark themes (paso 22, `4f1ac31`; claro, oscuro y sistema con pruebas)
+- [x] Spanish and English translations (paso 22, `4f1ac31`; catálogo español recompilado con las pantallas nuevas)
+- [x] `.deb` package (paso 20, `1f9d297`)
+- [x] AppImage (paso 20, `1f9d297`)
+- [x] Windows executable (paso 20, `1f9d297`)
+- [x] README updated (paso 23, este commit)
+- [x] Git commit created (paso 23, este commit; cierre de la Fase 4)
 
 After each phase:
 
