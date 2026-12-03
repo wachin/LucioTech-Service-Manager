@@ -81,6 +81,41 @@ def test_the_program_texts_speak_spanish(qapp: QApplication) -> None:
     assert QCoreApplication.translate("LucioTech", "Received") == "Recibido"
 
 
+def test_the_phase_four_screens_speak_spanish(qapp: QApplication) -> None:
+    """Reportes, respaldos y el resumen de recepción llegaron después del primer `.qm`.
+
+    Sin recompilar el catálogo, esas pantallas se veían en inglés aunque el usuario
+    hubiera elegido español en Configuración.
+    """
+    assert QCoreApplication.translate("MainWindow", "Reports") == "Informes"
+    assert QCoreApplication.translate("MainWindow", "&Backups…") == "&Copias de seguridad…"
+    assert QCoreApplication.translate("ReportsPage", "Export CSV") == "Exportar CSV"
+    assert QCoreApplication.translate("ReportsPage", "Rows: %1") == "Filas: %1"
+    assert QCoreApplication.translate("BackupDialog", "Backups") == "Copias de seguridad"
+    assert QCoreApplication.translate("BackupDialog", "Restore…") == "Restaurar…"
+    assert (
+        QCoreApplication.translate("LucioTech", "At least one backup must be kept.")
+        == "Debe conservarse al menos una copia de seguridad."
+    )
+
+
+def test_the_spanish_catalogue_has_no_empty_translations() -> None:
+    """`lupdate` añade mensajes nuevos vacíos: hay que traducirlos antes de compilar."""
+    ts = Path(__file__).resolve().parent.parent / "translations" / "luciotech_es.ts"
+    root = ET.parse(ts).getroot()
+
+    contexts = {context.findtext("name") for context in root.findall("context")}
+    assert {"ReportsPage", "BackupDialog", "MainWindow", "ReceptionDialog"} <= contexts
+
+    untranslated = [
+        (context.findtext("name"), message.findtext("source"))
+        for context in root.findall("context")
+        for message in context.findall("message")
+        if not (message.findtext("translation") or "").strip()
+    ]
+    assert untranslated == []
+
+
 def test_qt_dialogs_speak_spanish(qapp: QApplication) -> None:
     assert QCoreApplication.translate("QPrintPreviewDialog", "Print") == "Imprimir"
     assert QCoreApplication.translate("QPrintPreviewDialog", "Page setup") == "Configuración de página"

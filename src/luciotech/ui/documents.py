@@ -251,10 +251,19 @@ def budget_html(session: Session, order: ServiceOrder) -> str:
         + "</p>"
     )
     parts.append(_legal_html(session, order))
+    # Las traducciones se sacan fuera de la f-string: lupdate no las ve dentro de una
+    # expresión anidada y las marca obsoletas, con lo que el documento sale en inglés.
+    approval = QCoreApplication.translate("LucioTech", "Customer approval")
+    name_line = QCoreApplication.translate(
+        "LucioTech", "Name: {signature}   Date: ______________"
+    ).format(signature=SIGNATURE)
+    signature_line = QCoreApplication.translate(
+        "LucioTech", "Signature: {signature}"
+    ).format(signature=SIGNATURE)
     parts.append(
-        f'<p style="margin: 18pt 0 2pt 0;"><b>{QCoreApplication.translate("LucioTech", "Customer approval")}</b></p>'
-        f'<p style="margin: 0;">{QCoreApplication.translate("LucioTech", "Name: {signature}   Date: ______________").format(signature=SIGNATURE)}</p>'
-        f'<p style="margin: 14pt 0 0 0;">{QCoreApplication.translate("LucioTech", "Signature: {signature}").format(signature=SIGNATURE)}</p>'
+        f'<p style="margin: 18pt 0 2pt 0;"><b>{approval}</b></p>'
+        f'<p style="margin: 0;">{name_line}</p>'
+        f'<p style="margin: 14pt 0 0 0;">{signature_line}</p>'
     )
     parts.append("</div>")
     return "".join(parts)
@@ -380,9 +389,16 @@ def delivery_html(session: Session, order: ServiceOrder) -> str:
         )
     )
     parts.append(_legal_html(session, order))
+    # Igual que en el presupuesto: lupdate solo extrae las llamadas que ve como
+    # sentencias normales, no las que están dentro de una f-string.
+    conformity = QCoreApplication.translate("LucioTech", "Declaration of conformity")
+    received = QCoreApplication.translate(
+        "LucioTech",
+        "I received the equipment in the condition described, tested and working, and I accept the warranty coverage stated above.",
+    )
     parts.append(
-        f'<p style="margin: 12pt 0 0 0;"><b>{QCoreApplication.translate("LucioTech", "Declaration of conformity")}</b></p>'
-        f'<p style="margin: 0;">{QCoreApplication.translate("LucioTech", "I received the equipment in the condition described, tested and working, and I accept the warranty coverage stated above.")}</p>'
+        f'<p style="margin: 12pt 0 0 0;"><b>{conformity}</b></p>'
+        f'<p style="margin: 0;">{received}</p>'
     )
     parts.append(_signatures(QCoreApplication.translate("LucioTech", "Customer signature"), QCoreApplication.translate("LucioTech", "Workshop signature")))
     parts.append("</div>")

@@ -644,6 +644,44 @@ ES: dict[str, str] = {
         "LucioTech-Service-Manager</a></p>"
         "<p>Jipijapa, Manabí, Ecuador</p>"
     ),
+    # Fase 4: respaldos e informes.
+    "Backups": "Copias de seguridad",
+    "File": "Archivo",
+    "Create backup…": "Crear copia de seguridad…",
+    "Restore…": "Restaurar…",
+    "Open folder": "Abrir carpeta",
+    "Automatic backup": "Copia automática",
+    "Make a backup every": "Hacer una copia cada",
+    "Backups to keep": "Copias a conservar",
+    "A backup includes the database, the photographs and the encryption key. Keep it somewhere safe: it contains customer data.": (
+        "Una copia incluye la base de datos, las fotografías y la clave de cifrado. "
+        "Guárdala en un lugar seguro: contiene datos de los clientes."
+    ),
+    "Choose the folder for the backup": "Elija la carpeta para la copia de seguridad",
+    "The backup could not be created.": "No se pudo crear la copia de seguridad.",
+    "Backup created: %1": "Copia creada: %1",
+    "Select a backup first.": "Seleccione primero una copia de seguridad.",
+    "Restoring replaces the current database and photographs with the ones in the backup. A backup of the current state will be created first.\n\nDo you want to continue?": (
+        "Restaurar reemplaza la base de datos y las fotografías actuales por las de la copia. "
+        "Primero se creará una copia del estado actual.\n\n¿Desea continuar?"
+    ),
+    "The backup could not be restored: %1": "No se pudo restaurar la copia de seguridad: %1",
+    "Backup restored. The application will close so it can reopen the data.": (
+        "Copia restaurada. La aplicación se cerrará para volver a abrir los datos."
+    ),
+    "The interval cannot be negative.": "El intervalo no puede ser negativo.",
+    "At least one backup must be kept.": "Debe conservarse al menos una copia de seguridad.",
+    "Reports": "Informes",
+    "&Backups…": "&Copias de seguridad…",
+    "Export CSV": "Exportar CSV",
+    "Print": "Imprimir",
+    "Report": "Informe",
+    "From": "Desde",
+    "To": "Hasta",
+    "The report could not be calculated.": "No se pudo calcular el informe.",
+    "Rows: %1": "Filas: %1",
+    "The file could not be written.": "No se pudo escribir el archivo.",
+    "Saved to %1": "Guardado en %1",
 }
 
 # Diferencias por contexto: la misma palabra significa una cosa en cada pantalla.
@@ -830,6 +868,12 @@ def main() -> int:
             translation.text = text  # type: ignore[assignment]
             filled += 1
     tree.write(TS, encoding="utf-8", xml_declaration=True)
+    # ElementTree no escribe el doctype en Python 3.10/3.11 (solo lo añade en 3.12),
+    # y Qt Linguist lo necesita para reconocer el catálogo como un TS.
+    text = TS.read_text(encoding="utf-8")
+    if "<!DOCTYPE TS>" not in text:
+        head, newline, rest = text.partition("\n")
+        TS.write_text(f"{head}{newline}<!DOCTYPE TS>{newline}{rest}", encoding="utf-8")
     print(f"Traducidas: {filled}; sin traducir: {len(missing)}")
     for name, source in missing:
         print(f"  [{name}] {source!r}")
