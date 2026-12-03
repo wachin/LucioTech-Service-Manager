@@ -11,12 +11,11 @@ El idioma elegido se guarda en la tabla `configuracion` y se aplica al arrancar.
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from PyQt6.QtCore import QLibraryInfo, QTranslator
 from PyQt6.QtWidgets import QApplication
 
 from luciotech.config import DEFAULT_LANGUAGE
+from luciotech.utils.paths import package_dir
 
 # Nombre de cada idioma escrito en ese mismo idioma: así la lista de Configuración se lee
 # igual en cualquier versión de la aplicación.
@@ -30,7 +29,7 @@ LANGUAGE_NAMES: dict[str, str] = {
     "pt_BR": "Português (Brasil)",
 }
 
-TRANSLATIONS_DIR = Path(__file__).resolve().parent / "translations"
+TRANSLATIONS_DIR = package_dir() / "ui" / "translations"
 
 
 def normalize_language(code: str | None) -> str:

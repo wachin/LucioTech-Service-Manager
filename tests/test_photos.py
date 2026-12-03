@@ -6,6 +6,7 @@ from datetime import datetime
 from pathlib import Path
 
 import pytest
+from PyQt6.QtCore import QBuffer
 from PyQt6.QtGui import QGuiApplication, QImage
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -52,12 +53,46 @@ def _make_image(path: Path, width: int = 40, height: int = 20) -> Path:
 
 
 def _make_exif_rotated_jpeg(path: Path) -> Path:
-    from PIL import Image
+    """JPEG de 40x20 con la etiqueta EXIF Orientation = 6 (girado 90°).
 
-    image = Image.new("RGB", (40, 20), "red")
-    exif = Image.Exif()
-    exif[0x0112] = 6
-    image.save(str(path), "JPEG", exif=exif)
+    El segmento APP1 se arma a mano en vez de usar Pillow: no es una dependencia del
+    proyecto y, sin declararla, la suite pasa en un equipo donde alguien la instaló por su
+    cuenta y falla en la integración continua. La estructura es la mínima que acepta
+    cualquier lector EXIF:
+
+        FF D8                                   SOI
+        FF E1 <longitud> "Exif\\0\\0"            APP1 con la firma
+          "II" 2A 00 08 00 00 00                TIFF little-endian, IFD0 en el byte 8
+          01 00                                 un solo campo
+          12 01 03 00 01 00 00 00 06 00 00 00   Orientation (0x0112), SHORT, 1 valor, 6
+          00 00 00 00                           sin IFD1
+    """
+    image = QImage(40, 20, QImage.Format.Format_ARGB32)
+    image.fill(0x8844AAFF)
+    buffer = QBuffer()
+    buffer.open(QBuffer.OpenModeFlag.WriteOnly)
+    assert image.save(buffer, "JPEG")
+    data = bytes(buffer.data())
+    buffer.close()
+    assert data[:2] == b"\xff\xd8", "Qt no generó un JPEG"
+
+    tiff = (
+        b"II"
+        + (42).to_bytes(2, "little")
+        + (8).to_bytes(4, "little")
+        + (1).to_bytes(2, "little")
+        + (0x0112).to_bytes(2, "little")  # tag Orientation
+        + (3).to_bytes(2, "little")  # tipo SHORT
+        + (1).to_bytes(4, "little")  # un valor
+        + (6).to_bytes(2, "little")
+        + b"\x00\x00"  # el valor ocupa los dos primeros bytes del campo de 4
+        + (0).to_bytes(4, "little")  # sin siguiente IFD
+    )
+    payload = b"Exif\x00\x00" + tiff
+    # La longitud del segmento se cuenta a sí misma, por eso los dos bytes de más.
+    segment = b"\xff\xe1" + (len(payload) + 2).to_bytes(2, "big") + payload
+
+    path.write_bytes(data[:2] + segment + data[2:])
     return path
 
 

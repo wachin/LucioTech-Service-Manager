@@ -35,9 +35,12 @@ from luciotech.ui.dialogs.login_dialog import login_user
 from luciotech.ui.main_window import MainWindow
 from luciotech.ui.theme import apply_theme, init_theme_state
 from luciotech.ui.translations import TRANSLATIONS_DIR, install_translations
+from luciotech.utils.paths import package_dir
 
-# Icono de la aplicación y de cada ventana que no fije el suyo.
-APP_ICON = Path(__file__).resolve().parent / "ui" / "resources" / "icons" / "app-icon.svg"
+# Icono de la aplicación y de cada ventana que no fije el suyo. Se resuelve desde el paquete
+# y no desde este archivo: en la versión compilada este módulo es el programa principal y su
+# `__file__` cae en la raíz de la distribución (ver `package_dir`).
+APP_ICON = package_dir() / "ui" / "resources" / "icons" / "app-icon.svg"
 
 # Argumento que usan los paquetes recién construidos para comprobar que arrancan (§24).
 SMOKE_TEST_FLAG = "--smoke-test"

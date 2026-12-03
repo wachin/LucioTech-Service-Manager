@@ -13,6 +13,19 @@ def _is_windows() -> bool:
     return sys.platform.startswith("win")
 
 
+def package_dir() -> Path:
+    """Directorio del paquete `luciotech`, donde viajan los iconos y las traducciones.
+
+    No sirve `Path(__file__)` en el punto de entrada: al compilar con Nuitka, `main.py` se
+    convierte en el programa principal y su `__file__` queda en la raíz de la distribución,
+    fuera del paquete. Por eso se le pregunta al paquete ya importado, que en la versión
+    compilada también apunta a la carpeta `luciotech` de la distribución.
+    """
+    import luciotech
+
+    return Path(luciotech.__file__).resolve().parent
+
+
 def data_dir() -> Path:
     """Directorio de datos: base de datos, adjuntos y logo.
 

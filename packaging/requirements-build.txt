@@ -1,0 +1,18 @@
+# Dependencias para compilar los paquetes con Nuitka (§24).
+#
+# Se instalan solo en la máquina que empaqueta, no en la del técnico:
+#
+#     python -m pip install -r packaging/requirements-build.txt
+#
+# Las tres primeras son las de la aplicación (las mismas de requirements.txt). Las demás
+# las necesita Nuitka: ordered-set y zstandard aceleran la compilación y el manejo de
+# dependencias. NSIS, lrelease, gcc y patchelf son herramientas del sistema y se instalan
+# aparte (ver packaging/README.md).
+PyQt6==6.9.0
+SQLAlchemy==2.0.58
+alembic==1.13.2
+# 4.4.1 es la versión con la que se validaron las opciones del script, en particular
+# --include-raw-dir (necesario para que Alembic encuentre las migraciones).
+nuitka>=4.4.1
+ordered-set>=4.1.0
+zstandard>=0.23.0

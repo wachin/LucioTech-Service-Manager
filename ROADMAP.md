@@ -1949,10 +1949,16 @@ El instalador no pide permisos de administrador: instala en
 la base de datos, las fotos y los respaldos de `%APPDATA%\luciotech-service-manager` se
 conservan a propósito.
 
-Las migraciones de Alembic viajan como **datos** (`--include-data-dir`), no como módulos
+Las migraciones de Alembic viajan como **datos crudos** (`--include-raw-dir`), no como módulos
 compilados: Alembic lee los `.py` de `versions/` del disco con `importlib`, y dentro de un
-ejecutable de Nuitka esos archivos no existen. Sin eso, la aplicación instalada arrancaría
-pero no podría crear su base de datos.
+ejecutable de Nuitka esos archivos no existen. La variante `--include-data-dir` no sirve porque
+Nuitka trata los `.py` como código del programa y solo copia el `script.py.mako` (comprobado en
+el primer run de la CI). Sin la opción correcta, la aplicación instalada arrancaría pero no
+podría crear su base de datos.
+
+Los iconos y los catálogos compilados se buscan desde el paquete
+(`luciotech.utils.paths.package_dir()`), no desde `__file__` de `main.py`: al compilar, Nuitka
+convierte ese módulo en el ejecutable y su `__file__` cae en la raíz de la distribución.
 
 ### Comprobación de arranque (`--smoke-test`)
 
@@ -1979,14 +1985,14 @@ por plataforma.
 
 ### Checklist §24
 
-- [~] `.deb` build script (escrito y validado por pruebas; **no ejecutado**: el equipo de
-      desarrollo no tiene `dpkg-deb`)
-- [~] AppImage build script (escrito y validado por pruebas; **no ejecutado**: no hay
-      `appimagetool`)
-- [~] Nuitka (escrito y validado por pruebas; Nuitka 4.4.1 y NSIS 3.13 están instalados en el
-      equipo de desarrollo desde el 2026-12-01 y el script arranca y compila, pero la
-      compilación se detuvo a propósito por espacio y tiempo; la primera completa la hará
-      GitHub Actions)
+- [~] `.deb` build script (el run `46782129828` de GitHub Actions sí construyó el paquete;
+      falta que pase la prueba de arranque del `.deb` instalado)
+- [~] AppImage build script (el mismo run construyó el AppImage; su prueba de arranque falló
+      porque llevaba un `.venv` copiado, no reubicable; corregido con Nuitka, pendiente de
+      verificar en un nuevo run)
+- [~] Nuitka (Nuitka 4.4.1 y NSIS 3.13 compilaron el `.exe` en la CI; el arranque falló por el
+      icono y las migraciones, ya corregidos. Además `install-qt-action` cambió el Python a
+      3.15; el workflow ahora fija 3.12 después. Pendiente de un nuevo run)
 - [x] Icons in multiple sizes (`tools/make-icons.py` generó los 8 PNG, el `.ico` de 7 tamaños
       y los dos BMP de NSIS)
 - [x] `.desktop` file
@@ -2155,9 +2161,9 @@ Create:
 - [ ] Settings window
 - [ ] Light and dark themes
 - [ ] Spanish and English translations
-- [~] `.deb` package (script escrito y probado; falta compilarlo en Debian)
-- [~] AppImage (script escrito y probado; falta compilarlo en Linux)
-- [~] Windows executable (Nuitka + NSIS escritos; la primera compilación la hará la CI)
+- [~] `.deb` package (compilado por GitHub Actions; pendiente de que pase la prueba de arranque)
+- [~] AppImage (compilado por GitHub Actions; la prueba de arranque falló y ya está corregida, falta reverificarla)
+- [~] Windows executable (compilado por GitHub Actions; la prueba de arranque falló por icono y migraciones, ya corregidas, falta reverificarla)
 - [ ] README updated
 - [ ] Git commit created
 

@@ -15,11 +15,10 @@ compilación.
 | `icons/hicolor/<N>x<N>/apps/` | Iconos de 16 a 512 px |
 | `icons/luciotech-service-manager.ico` | Icono de Windows (7 tamaños) |
 | `icons/nsis-welcome.bmp`, `icons/nsis-header.bmp` | Imágenes del instalador NSIS |
-| `build-deb.sh` | Paquete `.deb` autocontenido |
-| `build-appimage.sh` | AppImage |
+| `build-linux.sh` | Compila con Nuitka y saca el `.deb` y el AppImage de una sola distribución |
 | `build-windows.ps1` | Instalador y ZIP portable de Windows con Nuitka + NSIS |
 | `compile-translations.ps1` | Compila los `.ts` en `.qm` antes de empaquetar |
-| `requirements-windows.txt` | Dependencias de compilación de Windows |
+| `requirements-build.txt` | Dependencias de compilación (Windows y Linux) |
 | `../tools/make-icons.py` | Regenera los PNG, el `.ico` y los BMP desde el SVG |
 | `../.github/workflows/build.yml` | Compila y publica las tres plataformas |
 
@@ -35,33 +34,30 @@ La versión sale siempre de un único archivo, `VERSION`, en la raíz del proyec
 Escribe los PNG del `.deb`/AppImage, el `.ico` de Windows y los dos BMP del instalador. Se
 hace con Qt, sin ImageMagick ni `icotool`.
 
-## Debian y derivados
+## Linux: `.deb` y AppImage
+
+Un solo script compila con Nuitka y saca los dos paquetes de la misma distribución:
 
 ```bash
-sudo apt install python3-venv dpkg-dev
-./packaging/build-deb.sh
+sudo apt install gcc patchelf dpkg-dev libegl1 libxcb-cursor0
+python3 -m pip install -r packaging/requirements-build.txt
+# appimagetool: https://github.com/AppImage/appimagetool/releases
+APPIMAGETOOL=/ruta/appimagetool ./packaging/build-linux.sh
 sudo apt install ./dist/luciotech-service-manager_0.1.0_amd64.deb
+./dist/luciotech-service-manager-0.1.0-x86_64.AppImage
 ```
 
-El paquete lleva su propio entorno virtual en `/opt/luciotech-service-manager/venv`, así que
-no hace falta instalar PyQt6 con `pip` en el sistema. Las dependencias de Qt que sí son del
-sistema se declaran en `Depends` (`libxcb-cursor0`, `libxkbcommon-x11-0`, `libegl1`,
-`libgl1`).
+El programa lleva su **propio intérprete**, no un entorno virtual copiado: los binarios de un
+`.venv` guardan la ruta absoluta donde se crearon y dejan de funcionar en cuanto el paquete se
+mueve. Ese era el fallo del primer AppImage, que solo arrancaba en la máquina que lo compiló.
 
-Comprobaciones recomendadas antes de publicar:
+Las dependencias de Qt que sí son del sistema se declaran en `Depends` del `.deb`
+(`libxcb-cursor0`, `libegl1`, `libgl1`, `libfontconfig1`). Antes de publicar conviene pasar
+`lintian` al paquete y revisar su contenido:
 
 ```bash
 lintian dist/luciotech-service-manager_0.1.0_amd64.deb
 dpkg-deb -c dist/luciotech-service-manager_0.1.0_amd64.deb | head
-```
-
-## AppImage
-
-```bash
-# appimagetool: https://github.com/AppImage/appimagetool/releases
-APPIMAGETOOL=/ruta/appimagetool ./packaging/build-appimage.sh
-chmod +x dist/luciotech-service-manager-0.1.0-x86_64.AppImage
-./dist/luciotech-service-manager-0.1.0-x86_64.AppImage
 ```
 
 ## Windows: Nuitka + NSIS
@@ -87,7 +83,7 @@ justamente el patrón que más falsos positivos genera.
 ### Compilar
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r packaging\requirements-windows.txt
+.\.venv\Scripts\python.exe -m pip install -r packaging\requirements-build.txt
 .\packaging\build-windows.ps1
 ```
 
@@ -125,10 +121,15 @@ Como el `.exe` se compila sin consola, el resultado se escribe también en
 
 ### Por qué las migraciones van como datos
 
-Alembic no importa los archivos de `versions/`: los lee del disco. Dentro de un ejecutable de
-Nuitka esos `.py` no existen como archivos, así que el script los copia con
-`--include-data-dir` a `luciotech\database\migrations`. Sin eso, la aplicación instalada
-arrancaría pero no podría crear su base de datos.
+Alembic no importa los archivos de `versions/`: los lee del disco. Con `--include-data-dir`,
+Nuitka se salta los `.py` porque los considera código de programa y solo copia el
+`script.py.mako` (confirmado en el primer run de la CI). Los scripts usan
+`--include-raw-dir` para copiar la carpeta **completa** en `luciotech\database\migrations`.
+Sin eso, la aplicación instalada arranca pero no puede crear ni actualizar su base de datos.
+
+Los iconos y los `.qm` se buscan desde el paquete (`luciotech.utils.paths.package_dir`) y no
+desde `main.py`: al compilar, Nuitka convierte ese módulo en el ejecutable y su `__file__` cae
+en la raíz de la distribución. Era la otra causa del fallo de arranque del primer run.
 
 ### Probar el paquete a mano
 
@@ -161,7 +162,7 @@ etiqueta `v*`:
 | `tests` | Suite completa en Python 3.10, 3.11, 3.12, 3.13 y 3.14 |
 | `windows` | Nuitka + NSIS → instalador y ZIP portable |
 | `windows-smoke` | Instala en silencio, arranca el programa y prueba el ZIP |
-| `linux` | `.deb` y AppImage |
+| `linux` | Nuitka → `.deb` y AppImage |
 | `linux-smoke` | Arranca el AppImage y el `.deb` instalado |
 | `release` | Aplana los artefactos, escribe un único `SHA256SUMS.txt` y publica |
 
@@ -195,13 +196,20 @@ falla si alguien vuelve a añadir un checksum por plataforma o cambia esas líne
 Los metadatos, el instalador y los scripts se validan con pruebas automáticas
 (`tests/test_packaging.py` y `tests/test_smoke_test.py`).
 
-**La compilación completa no se ha ejecutado en el equipo de desarrollo.** El 2026-12-01 se
-instalaron Nuitka 4.4.1 (en `.venv311`) y NSIS 3.13, y se lanzó el script: Nuitka aceptó todas
-las opciones —incluidos los tres `--include-data-dir`, el icono y los metadatos— y empezó a
-compilar, pero el proceso se detuvo a propósito porque compilar PyQt6 con Nuitka tarda mucho y
-ocupa cientos de MB. No llegó a producirse ningún ejecutable ni quedó nada en `build\`.
+**La compilación completa no se ejecuta en el equipo de desarrollo**, pero GitHub Actions ya
+la ha ejecutado. El primer run (`46782129828`) dejó el `.exe` y el AppImage construidos y
+encontró cuatro problemas que ya están corregidos:
 
-Por eso **la primera compilación real la hace GitHub Actions** en el primer push. Conviene
-revisar los registros de los trabajos `windows` y `linux`; en Linux, pasar además `lintian` al
-`.deb`. Si algún día se quiere compilar en Windows, ya están las herramientas: basta con
-`.\packaging\build-windows.ps1`.
+1. Las pruebas fallaban en Python 3.10–3.14 porque `tests/test_photos.py` usaba Pillow sin
+   declararlo. Ahora genera el JPEG con Qt.
+2. El ejecutable no encontraba el icono: `main.py` lo buscaba junto a su propio `__file__`,
+   que en la distribución compilada cae fuera del paquete.
+3. Alembic no encontraba `env.py`: `--include-data-dir` no copia `.py`.
+4. El AppImage llevaba un `.venv` copiado, no reubicable; ahora se compila con Nuitka.
+
+Además, `install-qt-action` cambió el Python activo a 3.15 y Nuitka compiló con esa versión,
+fuera del rango soportado. El workflow ahora fija 3.12 **después** de instalar Qt y hay una
+prueba que impide volver a invertir el orden.
+
+La compilación local sigue disponible si algún día se quiere hacer: en Windows están Nuitka
+4.4.1 (en `.venv311`) y NSIS 3.13. El camino normal es GitHub Actions.

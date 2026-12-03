@@ -703,7 +703,7 @@ The suite uses a temporary SQLite database for each test and runs the Qt interfa
 
 ### Windows test status
 
-Verified on Windows 11 with **Python 3.10.16, 3.11.9, 3.12.16, 3.13.18 and 3.14.10** (PyQt6 6.9.0, SQLAlchemy 2.0.58): the whole suite passes on all five, **529 of 529** each time (about 3–4 minutes per run); with the packaging tests it is **621 of 621** on Python 3.11, and the CI repeats them on all five versions on every push. On Linux the same suite passes as well with `.venv/bin/python -m pytest` (PyQt6 6.9.0, about 50 seconds).
+Verified on Windows 11 with **Python 3.10.16, 3.11.9, 3.12.16, 3.13.18 and 3.14.10** (PyQt6 6.9.0, SQLAlchemy 2.0.58): the whole suite passes on all five, **529 of 529** each time (about 3–4 minutes per run); with the packaging tests it is **624 of 624** on Python 3.11, and the CI repeats them on all five versions on every push. On Linux the same suite passes as well with `.venv/bin/python -m pytest` (PyQt6 6.9.0, about 50 seconds).
 
 Previously one test failed on Windows only: `tests/test_rich_text_editor.py::test_toolbar_rows_are_compact_and_only_grow_when_scrolling_is_needed`. The cause was not a product bug but a platform-dependent assumption in the test. The test resized the rich-text editor to a fixed 900 px and expected both toolbar rows to fit without horizontal scrolling. On Windows the toolbar font metrics are wider, so the action row needs **976 px** and legitimately scrolls at 900 px — its height (47 px, toolbar plus scrollbar) was therefore correct, and only the format row (657 px) returned to the compact 33 px. On Linux the same row is narrower than 900 px, so the assumption held.
 

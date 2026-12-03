@@ -74,12 +74,6 @@ jobs:
         shell: bash
         run: echo "APP_VERSION=$(cat VERSION)" >> "$GITHUB_ENV"
 
-      - name: Preparar Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          architecture: x64
-
       - name: Instalar NSIS
         run: choco install nsis -y
 
@@ -93,8 +87,17 @@ jobs:
           arch: "win64_msvc2019_64"
           cache: true
 
+      # install-qt-action instala su propio Python (>=3.14) y lo pone primero en PATH.
+      # Hay que fijar 3.12 DESPUÉS: si no, Nuitka compila con 3.15, que está fuera del
+      # rango soportado (3.10-3.14), y el ejecutable puede no arrancar en los equipos.
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          architecture: x64
+
       - name: Instalar dependencias de compilación
-        run: python -m pip install -r packaging/requirements-windows.txt
+        run: python -m pip install -r packaging/requirements-build.txt
 
       - name: Compilar con Nuitka y empaquetar con NSIS
         run: .\packaging\build-windows.ps1
@@ -175,7 +178,12 @@ jobs:
       - name: Dependencias del sistema
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y python3-venv dpkg-dev libegl1 libxcb-cursor0
+          sudo apt-get install -y gcc patchelf dpkg-dev libegl1 libxcb-cursor0 libgl1
+
+      - name: Instalar dependencias de compilación
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r packaging/requirements-build.txt
 
       - name: Descargar appimagetool
         run: |
@@ -185,11 +193,9 @@ jobs:
           cd /tmp && /tmp/appimagetool --appimage-extract >/dev/null
           echo "APPIMAGETOOL=/tmp/squashfs-root/AppRun" >> "$GITHUB_ENV"
 
-      - name: Compilar el .deb
-        run: bash packaging/build-deb.sh
-
-      - name: Compilar el AppImage
-        run: bash packaging/build-appimage.sh
+      # Nuitka compila una sola vez y de esa distribución salen el .deb y el AppImage.
+      - name: Compilar con Nuitka y empaquetar
+        run: bash packaging/build-linux.sh
 
       - name: Subir los paquetes de Linux
         uses: actions/upload-artifact@v4
@@ -212,7 +218,7 @@ jobs:
       - name: Dependencias de ejecución de Qt
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y libegl1 libxcb-cursor0
+          sudo apt-get install -y libegl1 libxcb-cursor0 libgl1 libfontconfig1
 
       - name: Descargar los paquetes
         uses: actions/download-artifact@v4

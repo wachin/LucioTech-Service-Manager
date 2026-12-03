@@ -78,9 +78,7 @@ def test_every_icon_size_exists_and_is_a_png() -> None:
         assert icon.stat().st_size > 100
 
 
-@pytest.mark.parametrize(
-    "script", ["build-deb.sh", "build-appimage.sh", "build-windows.ps1"]
-)
+@pytest.mark.parametrize("script", ["build-linux.sh", "build-windows.ps1"])
 def test_build_scripts_exist_and_are_not_empty(script: str) -> None:
     path = PACKAGING / script
     assert path.is_file()
@@ -95,14 +93,15 @@ def test_the_manual_page_exists() -> None:
 
 
 def test_the_build_scripts_reference_the_project_files() -> None:
-    deb = (PACKAGING / "build-deb.sh").read_text(encoding="utf-8")
-    assert "requirements.txt" in deb
-    assert "luciotech-service-manager.desktop" in deb
-    assert "dpkg-deb" in deb
-
-    appimage = (PACKAGING / "build-appimage.sh").read_text(encoding="utf-8")
-    assert "appimagetool" in appimage
-    assert "AppRun" in appimage
+    linux = (PACKAGING / "build-linux.sh").read_text(encoding="utf-8")
+    assert "dpkg-deb" in linux
+    assert "luciotech-service-manager.desktop" in linux
+    assert "appimagetool" in linux
+    assert "AppRun" in linux
+    # Los metadatos de AppStream deben viajar dentro del AppDir: sin ellos appimagetool
+    # avisa y la aplicación no aparece en las tiendas.
+    assert "luciotech-service-manager.appdata.xml" in linux
+    assert "usr/share/metainfo" in linux
 
 
 # --------------------------------------------------------------------------------------
@@ -118,12 +117,50 @@ def test_the_version_file_matches_config_and_pyproject() -> None:
     assert read_toml(ROOT / "pyproject.toml")["project"]["version"] == version
 
 
-@pytest.mark.parametrize("script", ["build-deb.sh", "build-appimage.sh"])
-def test_the_linux_scripts_read_the_version_file(script: str) -> None:
+@pytest.mark.parametrize("script", ["build-linux.sh", "build-windows.ps1"])
+def test_the_build_scripts_read_the_version_file(script: str) -> None:
     text = (PACKAGING / script).read_text(encoding="utf-8")
     assert "VERSION" in text
     # La versión ya no se extrae con un `sed` sobre config.py.
     assert "config.py" not in text
+
+
+def test_the_linux_build_compiles_with_nuitka_instead_of_copying_a_venv() -> None:
+    """Un entorno virtual copiado no es reubicable: sus binarios guardan la ruta de origen.
+
+    Era el fallo del primer AppImage, que solo arrancaba en la máquina que lo compiló.
+    """
+    text = (PACKAGING / "build-linux.sh").read_text(encoding="utf-8")
+
+    assert "--standalone" in text
+    assert "--enable-plugin=pyqt6" in text
+    assert "--include-package=luciotech" in text
+    assert "--include-raw-dir=src/luciotech/database/migrations" in text
+    assert "-m venv" not in text
+    # La distribución compilada se prueba antes de empaquetarla.
+    assert "--smoke-test" in text
+
+
+# --------------------------------------------------------------------------------------
+# Recursos dentro de la versión instalada
+# --------------------------------------------------------------------------------------
+
+
+def test_the_resources_are_found_from_the_package_not_the_entry_point() -> None:
+    """Nuitka compila `main.py` como programa principal, en la raíz de la distribución.
+
+    Su `__file__` deja de estar dentro del paquete, así que los iconos hay que pedírselos
+    al paquete ya importado. Era el motivo de que el ejecutable instalado no encontrara el
+    icono y fallara la prueba de arranque.
+    """
+    from luciotech import main as entry_point
+    from luciotech.utils.paths import package_dir
+
+    assert entry_point.APP_ICON.is_file()
+    assert package_dir() in entry_point.APP_ICON.parents
+
+    source = (ROOT / "src" / "luciotech" / "main.py").read_text(encoding="utf-8")
+    assert 'Path(__file__).resolve().parent / "ui"' not in source
 
 
 # --------------------------------------------------------------------------------------
@@ -217,10 +254,17 @@ def test_the_windows_build_uses_nuitka_standalone() -> None:
 
 
 def test_the_windows_build_includes_the_alembic_migrations() -> None:
-    """Alembic lee los .py de las migraciones del disco, no del importador."""
+    """Alembic lee los .py de las migraciones del disco, y `--include-data-dir` los salta.
+
+    Nuitka considera los `.py` código y no los copia como datos: la carpeta tal cual solo
+    dejaría el `script.py.mako`. Por eso se usa `--include-raw-dir`, que copia todo.
+    """
     text = (PACKAGING / "build-windows.ps1").read_text(encoding="utf-8")
-    assert r"src\luciotech\database\migrations" in text
+
+    assert r"--include-raw-dir=$(Join-Path $root 'src\luciotech\database\migrations')" in text
     assert r"=luciotech\database\migrations" in text
+    # La variante normal no serviría: se quedaría sin env.py ni las revisiones.
+    assert "include-data-dir=$(Join-Path $root 'src\\luciotech\\database" not in text
 
 
 def test_the_windows_build_produces_installer_and_portable_zip() -> None:
@@ -235,11 +279,11 @@ def test_the_windows_build_produces_installer_and_portable_zip() -> None:
     assert "Start-Process" in text
 
 
-def test_the_windows_requirements_include_the_compiler() -> None:
-    text = (PACKAGING / "requirements-windows.txt").read_text(encoding="utf-8")
+def test_the_build_requirements_include_the_compiler() -> None:
+    text = (PACKAGING / "requirements-build.txt").read_text(encoding="utf-8")
     lowered = text.lower()
 
-    assert "nuitka" in lowered
+    assert "nuitka>=4.4.1" in lowered
     assert "pyqt6" in lowered
     assert "sqlalchemy" in lowered
 
@@ -319,8 +363,33 @@ def test_the_windows_build_job_installs_nsis_and_the_qt_tools() -> None:
 
     assert "choco install nsis" in windows
     assert "install-qt-action" in windows
-    assert "packaging/requirements-windows.txt" in windows
+    assert "packaging/requirements-build.txt" in windows
     assert "build-windows.ps1" in windows
+
+
+def test_python_is_pinned_after_install_qt_action() -> None:
+    """install-qt-action cambia el Python activo a 3.15; hay que volver a fijar 3.12.
+
+    En el primer run Nuitka compiló con 3.15 aunque el workflow pedía 3.12, porque el
+    action de Qt se ejecutaba después del `setup-python`.
+    """
+    windows = _workflow_jobs()["windows"]
+
+    qt_step = windows.index("install-qt-action")
+    python_step = windows.index("python-version: ${{ env.PYTHON_VERSION }}")
+    build_step = windows.index("packaging\\build-windows.ps1")
+
+    assert qt_step < python_step < build_step
+
+
+def test_the_linux_build_job_compiles_with_nuitka() -> None:
+    linux = _workflow_jobs()["linux"]
+
+    assert "packaging/requirements-build.txt" in linux
+    assert "build-linux.sh" in linux
+    # patchelf es obligatorio para que Nuitka deje una distribución reubicable.
+    assert "patchelf" in linux
+    assert "dist/*.deb" in linux and "dist/*.AppImage" in linux
 
 
 def test_the_windows_smoke_test_runs_the_packaged_program() -> None:
