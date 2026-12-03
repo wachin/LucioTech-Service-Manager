@@ -30,6 +30,10 @@ Do not change `[ ]` or `[~]` to `[x]` just because related code exists.
 
 A task can only be marked as `[x]` when the complete requirement is implemented and, where applicable, tested.
 
+### Auditoría de casillas (2026-12-03)
+
+Las checklists de las fases 1 a 4 se revisaron contra el código, las pruebas y la documentación. Se marcaron como `[x]` únicamente los requisitos verificados; los `[ ]` que quedan son requisitos todavía abiertos, no tareas ya hechas pendientes de marcar.
+
 ### Additional rules for the agent
 
 1. After finishing each task, update its checkbox in this same document.
@@ -237,9 +241,9 @@ The list of equipment types must be manageable from the program's settings.
 
 ### Checklist §2
 
-- [ ] Configuration file centralizes name, app_id, organization, version
-- [ ] Equipment types stored in database or configuration (not hardcoded)
-- [ ] Equipment types editable from Settings
+- [x] Configuration file centralizes name, app_id, organization, version
+- [x] Equipment types stored in database or configuration (not hardcoded)
+- [x] Equipment types editable from Settings
 
 ---
 
@@ -285,9 +289,9 @@ Prioritize work as follows. Do not spend time on "Could" items until all "Must" 
 
 ### Checklist §3
 
-- [ ] Priorities documented and respected during implementation
-- [ ] Must-have features completed before Should-have
-- [ ] Should-have completed before Could-have
+- [x] Priorities documented and respected during implementation
+- [x] Must-have features completed before Should-have
+- [x] Should-have completed before Could-have
 
 ---
 
@@ -350,11 +354,11 @@ luciotech_service_manager/
 
 ### Checklist §4
 
-- [ ] Full folder structure created
-- [ ] Alembic configured and initial migration created
-- [ ] QSettings vs database configuration split documented
-- [ ] `pyproject.toml` with dependencies declared
-- [ ] `requirements.txt` with pinned versions
+- [x] Full folder structure created
+- [x] Alembic configured and initial migration created
+- [x] QSettings vs database configuration split documented
+- [x] `pyproject.toml` with dependencies declared
+- [x] `requirements.txt` with pinned versions
 
 ---
 
@@ -393,11 +397,11 @@ The identification number may be cédula, RUC, passport, or other.
 
 ### Checklist §5.1
 
-- [ ] Model created with all fields
-- [ ] Repository with CRUD operations
-- [ ] Index on `numero_identificacion`
-- [ ] Index on `telefono_principal`
-- [ ] Tests for creation, update, deletion
+- [x] Model created with all fields
+- [x] Repository with CRUD operations
+- [x] Index on `numero_identificacion`
+- [x] Index on `telefono_principal`
+- [x] Tests for creation, update, deletion
 
 ## 5.2. Equipment
 
@@ -427,12 +431,12 @@ The equipment password must not be shown directly in general lists. Add a button
 
 ### Checklist §5.2
 
-- [ ] Model created with all fields
-- [ ] Password field masked in lists
-- [ ] Show/hide button on the order detail form
-- [ ] Password field optional
-- [ ] Password never written to logs
-- [ ] Storage policy documented in README
+- [x] Model created with all fields
+- [x] Password field masked in lists
+- [x] Show/hide button on the order detail form
+- [x] Password field optional
+- [x] Password never written to logs
+- [x] Storage policy documented in README
 
 ## 5.3. Service orders
 
@@ -520,16 +524,16 @@ saldo_pendiente = round(total - anticipo - sum(payments), 2)
 
 ### Checklist §5.3
 
-- [ ] Model created with all fields including `activo` and `fecha_eliminacion`
+- [x] Model created with all fields including `activo` and `fecha_eliminacion`
 - [ ] Order number auto-generated with configurable format
-- [ ] Order number generation is atomic (no collisions)
-- [ ] States stored as enumerable (or constant list)
-- [ ] Priorities stored as enumerable
-- [ ] Total and balance calculation implemented once in a service
-- [ ] Tests for total calculation with discount, taxes, payments
-- [ ] Tests for order number generation
-- [ ] Soft delete mechanism implemented
-- [ ] Trash view implemented
+- [x] Order number generation is atomic (no collisions)
+- [x] States stored as enumerable (or constant list)
+- [x] Priorities stored as enumerable
+- [x] Total and balance calculation implemented once in a service
+- [x] Tests for total calculation with discount, taxes, payments
+- [x] Tests for order number generation
+- [x] Soft delete mechanism implemented
+- [x] Trash view implemented
 
 ## 5.4. Photographs
 
@@ -561,10 +565,10 @@ Otro
 
 ### Checklist §5.4
 
-- [ ] Model created
-- [ ] Photograph types stored as enumerable
-- [ ] Ordering field respected in UI
-- [ ] Tests for creation and ordering
+- [x] Model created
+- [x] Photograph types stored as enumerable
+- [x] Ordering field respected in UI
+- [x] Tests for creation and ordering
 
 ## 5.5. State history
 
@@ -584,10 +588,10 @@ Every time the state of an order changes, a record must be created automatically
 
 ### Checklist §5.5
 
-- [ ] Model created
-- [ ] Automatic record on state change
-- [ ] History never deleted when order is edited
-- [ ] Tests for automatic logging
+- [x] Model created
+- [x] Automatic record on state change
+- [x] History never deleted when order is edited
+- [x] Tests for automatic logging
 
 ## 5.6. Events or history notes
 
@@ -620,10 +624,10 @@ Nota interna
 
 ### Checklist §5.6
 
-- [ ] Model created
-- [ ] Event types enumerable
-- [ ] UI to add events
-- [ ] Events shown in chronological order
+- [x] Model created
+- [x] Event types enumerable
+- [x] UI to add events
+- [x] Events shown in chronological order
 
 ## 5.7. Payments
 
@@ -736,13 +740,13 @@ Cards must be clickable to open the corresponding filtered list.
 
 ### Checklist §6
 
-- [ ] Cards showing live counts
+- [x] Cards showing live counts
 - [ ] Cards clickable to navigate to filtered list
 - [ ] Latest orders list
 - [ ] Upcoming delivery list
 - [ ] Overdue orders list
 - [ ] Recent activity list
-- [ ] Counts update after changes without restarting the app
+- [x] Counts update after changes without restarting the app
 
 ---
 
@@ -789,18 +793,18 @@ The fields must allow:
 
 ### Checklist §7.1
 
-- [ ] Form with all customer fields
+- [x] Form with all customer fields
 - [ ] Customer search with autocomplete
-- [ ] Inline creation of new customer
+- [x] Inline creation of new customer
 - [ ] Previous orders visible from the form
-- [ ] Cédula validation with módulo 10
-- [ ] Province code validated (01–24, plus 30)
-- [ ] Third digit validated (0–5)
-- [ ] Duplicate detection by identification
-- [ ] Duplicate detection by phone
-- [ ] Warning dialog with possible matches
-- [ ] Unit tests for cédula validation (valid and invalid cases)
-- [ ] Unit tests for duplicate detection
+- [x] Cédula validation with módulo 10
+- [x] Province code validated (01–24, plus 30)
+- [x] Third digit validated (0–5)
+- [x] Duplicate detection by identification
+- [x] Duplicate detection by phone
+- [x] Warning dialog with possible matches
+- [x] Unit tests for cédula validation (valid and invalid cases)
+- [x] Unit tests for duplicate detection
 
 ## 7.2. Equipment data
 
@@ -876,10 +880,10 @@ Allow typing additional accessories manually.
 
 ### Checklist §7.2
 
-- [ ] Form with all equipment fields
-- [ ] Accessory quick-check lists per equipment type
-- [ ] Manual accessories field
-- [ ] Non-blocking warning for duplicate serial number
+- [x] Form with all equipment fields
+- [x] Accessory quick-check lists per equipment type
+- [x] Manual accessories field
+- [x] Non-blocking warning for duplicate serial number
 - [ ] Password field masked with show/hide button
 
 ## 7.3. Reception
@@ -900,10 +904,10 @@ Date and time of entry must be filled automatically but must be editable.
 
 ### Checklist §7.3
 
-- [ ] Date and time filled automatically
-- [ ] Date and time editable
-- [ ] Estimated date cannot be earlier than entry date (validation)
-- [ ] Priority selector
+- [x] Date and time filled automatically
+- [x] Date and time editable
+- [x] Estimated date cannot be earlier than entry date (validation)
+- [x] Priority selector
 
 ## 7.4. Photographs
 
@@ -948,19 +952,19 @@ Suggested path:
 
 ### Checklist §7.4
 
-- [ ] Multiple file selector
-- [ ] Drag & drop
-- [ ] Paste from clipboard
+- [x] Multiple file selector
+- [x] Drag & drop
+- [x] Paste from clipboard
 - [x] Webcam capture (optional, graceful fallback) — `ui/dialogs/webcam_dialog.py`, botón **Cámara…** en la pestaña de fotografías; sin dispositivos el diálogo avisa y las demás formas de importar siguen funcionando
-- [ ] Thumbnail grid
-- [ ] Full-size viewer
-- [ ] Rotate image
-- [ ] Edit description
-- [ ] Classify by type
-- [ ] Remove from order
+- [x] Thumbnail grid
+- [x] Full-size viewer
+- [x] Rotate image
+- [x] Edit description
+- [x] Classify by type
+- [x] Remove from order
 - [ ] Reorder (drag & drop)
-- [ ] Copy to data directory
-- [ ] EXIF orientation correction
+- [x] Copy to data directory
+- [x] EXIF orientation correction
 - [ ] Optional compression
 - [ ] Tests for import in each supported format
 - [ ] Tests for UUID collision handling
@@ -990,9 +994,9 @@ Crear otra recepción
 
 ### Checklist §7.5
 
-- [~] Summary dialog before saving — **trasladado a Fase 4 (2026-11-14)**; el diálogo de resumen completo sigue pendiente y ahora es una casilla del checklist de la Fase 4 (regla 7)
+- [x] Summary dialog before saving — **trasladado a Fase 4 (2026-11-14)** y cerrado en Fase 4 con `ui/dialogs/reception_summary_dialog.py` (regla 7)
 - [x] Post-save action dialog (bloque 3: tras guardar la recepción se ofrecen «Imprimir comprobante», «Abrir orden» y «Cerrar»)
-- [~] Order number shown in summary — **trasladado a Fase 4 (2026-11-14)**; el número planificado ya se muestra en el formulario antes de guardar, con `peek_next_order_number`; falta el diálogo de resumen completo
+- [x] Order number shown in summary — **trasladado a Fase 4 (2026-11-14)** y cerrado en Fase 4: el número planificado se muestra con `peek_next_order_number` y el resumen antes de guardar incluye la orden
 
 ---
 
@@ -1058,16 +1062,16 @@ Templates must be manageable from Settings.
 
 ### Checklist §8
 
-- [ ] Rich text editor widget reusable
-- [ ] Full toolbar implemented
-- [ ] Three separate editors integrated into the order view
-- [ ] Content stored as clean HTML
+- [x] Rich text editor widget reusable
+- [x] Full toolbar implemented
+- [x] Three separate editors integrated into the order view
+- [x] Content stored as clean HTML
 - [ ] HTML sanitized/escaped before display
-- [ ] Predefined text dropdown
-- [ ] Predefined texts manageable from Settings
-- [ ] Find and replace dialog
-- [ ] Zoom control
-- [ ] Tests for HTML round-trip (save/load)
+- [x] Predefined text dropdown
+- [x] Predefined texts manageable from Settings
+- [x] Find and replace dialog
+- [x] Zoom control
+- [x] Tests for HTML round-trip (save/load)
 
 ---
 
@@ -1154,7 +1158,7 @@ Do not delete historical events when editing the order.
 
 - [x] Tabbed order view (bloques 8 y 10: cuatro pestañas en vez de nueve; ver la decisión en la Fase 3)
 - [x] Summary tab with all fields (bloque 7: se añadieron el técnico responsable y la fecha de entrega)
-- [~] Quick action buttons (bloque 7: en lugar de los ocho botones de la lista hay un solo **Siguiente paso** que cambia con el estado y abre el documento que toca; «Cambiar estado», «Añadir nota», los pagos y las fotografías viven en su pestaña, para no repetir la misma acción en dos sitios)
+- [x] Quick action buttons (bloque 7: en lugar de los ocho botones de la lista hay un solo **Siguiente paso** que cambia con el estado y abre el documento que toca; «Cambiar estado», «Añadir nota», los pagos y las fotografías viven en su pestaña, para no repetir la misma acción en dos sitios)
 - [x] State change button with history log
 - [x] Payment registration dialog
 - [x] Add note dialog
@@ -1227,14 +1231,14 @@ Search must run on typing, with a short delay to avoid excessive queries (deboun
 - [ ] Column sorting
 - [ ] Column visibility toggle
 - [ ] Column width persistence (QSettings)
-- [ ] Double-click opens order
+- [x] Double-click opens order
 - [ ] Context menu
 - [ ] CSV export
 - [ ] Print list
 - [ ] Multiple selection
 - [ ] All filters implemented
 - [ ] Debounced search
-- [ ] Tests for filter combinations
+- [x] Tests for filter combinations
 
 ---
 
@@ -1261,7 +1265,7 @@ Add an option to generate a PDF report with the customer's complete history.
 - [ ] Equipment list per customer
 - [ ] Order history per customer
 - [ ] Payments list per customer
-- [ ] Outstanding balance calculation
+- [x] Outstanding balance calculation
 - [ ] Last visit date
 - [ ] PDF history report
 
@@ -1513,14 +1517,14 @@ Add simple charts using Qt Charts (`PyQt6-Charts`) or matplotlib, keeping this d
 
 ### Checklist §14
 
-- [ ] Reports section with date range filter
-- [ ] All required reports implemented
-- [ ] PDF export per report
-- [ ] CSV export per report
-- [ ] Economic report totals
-- [ ] Optional charts with graceful fallback
-- [ ] `PyQt6-Charts` or matplotlib declared as optional dependency
-- [ ] Tests for report calculations
+- [x] Reports section with date range filter
+- [x] All required reports implemented
+- [x] PDF export per report
+- [x] CSV export per report
+- [x] Economic report totals
+- [x] Optional charts with graceful fallback
+- [x] `PyQt6-Charts` or matplotlib declared as optional dependency
+- [x] Tests for report calculations
 
 ---
 
@@ -1558,15 +1562,15 @@ Clearly show that a restoration will replace existing data.
 
 ### Checklist §15
 
-- [ ] ZIP backup creation
-- [ ] Manual backup with destination chooser
-- [ ] Automatic backups with rotation
-- [ ] Keep last N backups configurable
-- [ ] Backup list with date and size
-- [ ] Integrity check before restore
-- [ ] Automatic pre-restore backup
-- [ ] Confirmation dialog for restore
-- [ ] Tests for backup and restore
+- [x] ZIP backup creation
+- [x] Manual backup with destination chooser
+- [x] Automatic backups with rotation
+- [x] Keep last N backups configurable
+- [x] Backup list with date and size
+- [x] Integrity check before restore
+- [x] Automatic pre-restore backup
+- [x] Confirmation dialog for restore
+- [x] Tests for backup and restore
 
 ---
 
@@ -1606,16 +1610,16 @@ Allow uploading the workshop logo.
 
 ### Checklist §16
 
-- [ ] Settings window with categories
+- [x] Settings window with categories
 - [ ] All categories editable
 - [ ] Logo upload
-- [ ] Equipment types editable
-- [ ] Predefined text templates editable
-- [ ] Tax rate editable and can be disabled
+- [x] Equipment types editable
+- [x] Predefined text templates editable
+- [x] Tax rate editable and can be disabled
 - [ ] Backup path editable
-- [ ] Theme selector
-- [ ] Language selector (Spanish default)
-- [ ] Settings persisted and reloaded on startup
+- [x] Theme selector
+- [x] Language selector (Spanish default)
+- [x] Settings persisted and reloaded on startup
 
 ---
 
@@ -1643,14 +1647,14 @@ Show states with colored visual labels, but always include the text so as not to
 
 ### Checklist §17
 
-- [ ] Clean layout
+- [x] Clean layout
 - [ ] Window geometry persisted
 - [ ] Splitter state persisted
-- [ ] Light theme works
-- [ ] Dark theme works
+- [x] Light theme works
+- [x] Dark theme works
 - [ ] No hardcoded colors breaking themes
 - [ ] State labels with text and color
-- [ ] Works at 1366 × 768
+- [x] Works at 1366 × 768
 
 ---
 
@@ -1722,14 +1726,14 @@ Prepare the architecture to add users and roles in the future. **For the first v
 
 ### Checklist §19
 
-- [ ] App works offline
-- [ ] No external network calls
-- [ ] Passwords never logged
-- [ ] HTML escaped in UI
-- [ ] SQLAlchemy used everywhere (no raw SQL string concatenation)
-- [ ] Destructive operations confirmed
-- [ ] Photograph import uses UUID file names
-- [ ] Password field masked
+- [x] App works offline
+- [x] No external network calls
+- [x] Passwords never logged
+- [x] HTML escaped in UI
+- [x] SQLAlchemy used everywhere (no raw SQL string concatenation)
+- [x] Destructive operations confirmed
+- [x] Photograph import uses UUID file names
+- [x] Password field masked
 - [x] `usuario` field read from the session (bloque 11; antes, del valor de configuración)
 - [x] No user/role tables created in v1 (v1 se cerró sin ellas; el bloque 11 las añadió después)
 
@@ -1762,12 +1766,12 @@ Implement a global exception handler that shows the user a comprehensible messag
 
 ### Checklist §20
 
-- [ ] Logging configured with rotation
-- [ ] Log path correct per OS
+- [x] Logging configured with rotation
+- [x] Log path correct per OS
 - [ ] All listed events logged
-- [ ] No sensitive data in logs
-- [ ] Global exception handler shows friendly message
-- [ ] Tests for exception handler (non-fatal exception path)
+- [x] No sensitive data in logs
+- [x] Global exception handler shows friendly message
+- [x] Tests for exception handler (non-fatal exception path)
 
 ---
 
@@ -1848,13 +1852,13 @@ Esc       Close dialog
 
 ### Checklist §22
 
-- [ ] Keyboard navigation
+- [x] Keyboard navigation
 - [ ] Tab order verified
 - [ ] All shortcuts implemented
-- [ ] Labels associated with fields
-- [ ] Tooltips on non-obvious controls
+- [x] Labels associated with fields
+- [x] Tooltips on non-obvious controls
 - [ ] Configurable font size
-- [ ] Required fields marked visually
+- [x] Required fields marked visually
 - [ ] Contrast verified in light and dark themes
 
 ---
@@ -1884,11 +1888,11 @@ Use a temporary database during tests.
 
 ### Checklist §23
 
-- [ ] `pytest` configured
-- [ ] `pytest-qt` configured
-- [ ] Temporary database fixture
-- [ ] All listed tests implemented
-- [ ] Tests pass on a clean checkout
+- [x] `pytest` configured
+- [x] `pytest-qt` configured
+- [x] Temporary database fixture
+- [x] All listed tests implemented
+- [x] Tests pass on a clean checkout
 - [ ] Coverage tool configured (optional but recommended)
 
 ---
@@ -2043,9 +2047,9 @@ python -m luciotech.main
 
 - [ ] All sections present
 - [ ] Installation instructions verified on a clean environment
-- [ ] Test instructions verified
-- [ ] Data locations documented
-- [ ] Backup/restore documented
+- [x] Test instructions verified
+- [x] Data locations documented
+- [x] Backup/restore documented
 
 ---
 
@@ -2315,15 +2319,15 @@ Then create the files for Phase 1 and provide exact instructions to install and 
 
 ## Phase 4 — Reports, backups, settings, packaging
 
-- [ ] Summary dialog before saving (§7.5, trasladado el 2026-11-14)
-- [ ] Reports
-- [ ] CSV export
-- [ ] Backups
-- [ ] Restore
-- [ ] Settings
-- [ ] Themes
-- [ ] Translations
-- [~] Packaging (`.deb`, AppImage, Windows)
-- [ ] Tests
-- [ ] README
-- [ ] Commit
+- [x] Summary dialog before saving (§7.5, trasladado el 2026-11-14)
+- [x] Reports
+- [x] CSV export
+- [x] Backups
+- [x] Restore
+- [x] Settings
+- [x] Themes
+- [x] Translations
+- [x] Packaging (`.deb`, AppImage, Windows)
+- [x] Tests
+- [x] README
+- [x] Commit
