@@ -44,10 +44,10 @@ Un solo script compila con Nuitka y saca los cuatro paquetes de la misma distrib
 sudo apt install gcc patchelf dpkg-dev libegl1 libxcb-cursor0
 python3 -m pip install -r packaging/requirements-build.txt
 ./packaging/build-linux.sh
-sudo apt install ./dist/luciotech-service-manager_0.1.1_amd64.deb
-sudo dnf install ./dist/luciotech-service-manager-0.1.1-x86_64.rpm
-tar -xzf dist/luciotech-service-manager-0.1.1-linux-x86_64.tar.gz
-./dist/luciotech-service-manager-0.1.1-x86_64.AppImage
+sudo apt install ./dist/luciotech-service-manager_0.1.2_amd64.deb
+sudo dnf install ./dist/luciotech-service-manager-0.1.2-x86_64.rpm
+tar -xzf dist/luciotech-service-manager-0.1.2-linux-x86_64.tar.gz
+./dist/luciotech-service-manager-0.1.2-x86_64.AppImage
 ```
 
 `appimagetool` y `nfpm` se descargan solos, con versión y SHA256 fijos, si no están en
@@ -63,8 +63,8 @@ Las dependencias de Qt que sí son del sistema se declaran en `Depends` del `.de
 `lintian` al paquete y revisar su contenido:
 
 ```bash
-lintian dist/luciotech-service-manager_0.1.1_amd64.deb
-dpkg-deb -c dist/luciotech-service-manager_0.1.1_amd64.deb | head
+lintian dist/luciotech-service-manager_0.1.2_amd64.deb
+dpkg-deb -c dist/luciotech-service-manager_0.1.2_amd64.deb | head
 ```
 
 ## macOS: `.app` + `.dmg`
