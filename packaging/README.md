@@ -285,6 +285,15 @@ descargar. `sha256sum -c SHA256SUMS.txt` funciona entonces sin tocar nada.
 Una prueba de regresión (`test_the_release_job_flattens_and_writes_a_single_checksum_file`)
 falla si alguien vuelve a añadir un checksum por plataforma o cambia esas líneas.
 
+### Revisar los artefactos en VirusTotal
+
+Antes de anunciar una versión, sube el MSI y el ZIP portable a VirusTotal y anota el
+resultado en el README (tabla de la sección Windows) con la fecha, el SHA-256 y el
+enlace al informe. La página puede mostrar reglas comunitarias (YARA de importaciones
+de la API de Windows, Sigma de creación de ejecutables) que **no son detecciones**:
+explícalas en la nota para que nadie las confunda con un positivo. En la 0.1.1 el MSI
+salió 0/60 y el ZIP 0/65 el 2026-12-04.
+
 ## Estado
 
 Los metadatos, el instalador y los scripts se validan con pruebas automáticas

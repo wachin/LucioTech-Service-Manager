@@ -701,6 +701,15 @@ La versión portable no instala nada: descomprime el ZIP y ejecuta `LucioTechSer
 
 Ni el MSI ni el ejecutable están firmados todavía (un certificado de firma de código es de pago), así que Windows puede mostrar el aviso azul de SmartScreen la primera vez: **Más información ▸ Ejecutar de todas formas**. El MSI sustituyó al `.exe` de NSIS en 0.1.1 porque un motor de ML (Trapmine) marcaba ese envoltorio como `Malicious.moderate.ml.score`; los otros 67 motores, y el ZIP portable, estaban limpios. La firma ya está preparada para cuando haya certificado. El programa se compila con Nuitka y no abre conexiones de red.
 
+Los artefactos de Windows de la 0.1.1 se comprobaron en VirusTotal el 2026-12-04 y **ningún fabricante de antivirus los marcó como maliciosos**:
+
+| Archivo | Tamaño | SHA-256 | Informe |
+| --- | --- | --- | --- |
+| `LucioTechServiceManager-0.1.1-windows-x64.msi` | 35,86 MB | `e23b089184a6ef31359ccf8e5e505a378760b6f7f6b2e3252e97ab9e45bbd58e` | 0/60, [informe](https://www.virustotal.com/gui/file/e23b089184a6ef31359ccf8e5e505a378760b6f7f6b2e3252e97ab9e45bbd58e) |
+| `LucioTechServiceManager-0.1.1-Windows-x64-portable.zip` | 48,26 MB | `c516add017ad5c40479c4d4b61b24d750f36e4d76b71c8ef6f4085c7cb671f8e` | 0/65, [informe](https://www.virustotal.com/gui/file/c516add017ad5c40479c4d4b61b24d750f36e4d76b71c8ef6f4085c7cb671f8e) |
+
+La página del MSI muestra además dos entradas comunitarias que **no son detecciones**: una regla YARA sobre importaciones de la API de Windows (`Windows_API_Function`, del conjunto de InQuest Labs) y una regla Sigma genérica (`Sysmon File Executable Creation Detected`) que se dispara cada vez que se crea un archivo PE. Ambas son informativas y normales en un MSI compilado con Nuitka; el ZIP portable no muestra ninguna.
+
 ### Linux
 
 ```bash
