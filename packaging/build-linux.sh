@@ -176,13 +176,20 @@ if [[ -z "$nfpm" ]]; then
         nfpm="$(command -v nfpm)"
     else
         nfpm_version=2.49.0
+        # nfpm llama arm64 a la arquitectura que Debian llama arm64 y uname aarch64.
         case "$arch" in
-            x86_64) nfpm_sha=2afaa5ffb5e3493402e31e7c67a5a1fb42133e3f66fc315ca0051934125561c7 ;;
-            aarch64) nfpm_sha=d4eee71839e92c68cbd3b101640bad32d2856fc551acae0635be9118e48c9d9c ;;
+            x86_64)
+                nfpm_arch=x86_64
+                nfpm_sha=2afaa5ffb5e3493402e31e7c67a5a1fb42133e3f66fc315ca0051934125561c7
+                ;;
+            aarch64)
+                nfpm_arch=arm64
+                nfpm_sha=d4eee71839e92c68cbd3b101640bad32d2856fc551acae0635be9118e48c9d9c
+                ;;
         esac
-        nfpm_tar="$tools_dir/nfpm_${nfpm_version}_Linux_${arch}.tar.gz"
+        nfpm_tar="$tools_dir/nfpm_${nfpm_version}_Linux_${nfpm_arch}.tar.gz"
         fetch_verified \
-            "https://github.com/goreleaser/nfpm/releases/download/v${nfpm_version}/nfpm_${nfpm_version}_Linux_${arch}.tar.gz" \
+            "https://github.com/goreleaser/nfpm/releases/download/v${nfpm_version}/nfpm_${nfpm_version}_Linux_${nfpm_arch}.tar.gz" \
             "$nfpm_sha" "$nfpm_tar"
         nfpm_dir="$tools_dir/nfpm-$nfpm_version-$arch"
         rm -rf "$nfpm_dir"

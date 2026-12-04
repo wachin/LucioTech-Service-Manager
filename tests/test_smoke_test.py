@@ -49,6 +49,23 @@ def _run_smoke_test(tmp_path: Path, *extra: str) -> subprocess.CompletedProcess[
     )
 
 
+def test_the_smoke_test_uses_the_minimal_platform_on_macos(monkeypatch) -> None:
+    """El plugin offscreen de Qt 6.9 hace SIGSEGV en macOS; minimal no necesita ventana."""
+    from luciotech import main
+
+    before = dict(os.environ)
+    try:
+        monkeypatch.delenv("QT_QPA_PLATFORM", raising=False)
+        monkeypatch.delenv("LUCIOTECH_DATABASE_URL", raising=False)
+        monkeypatch.setattr(main.sys, "platform", "darwin")
+        main._prepare_smoke_test()
+
+        assert os.environ["QT_QPA_PLATFORM"] == "minimal"
+    finally:
+        os.environ.clear()
+        os.environ.update(before)
+
+
 def test_the_smoke_test_passes_on_the_source_tree(tmp_path: Path) -> None:
     result = _run_smoke_test(tmp_path)
 

@@ -99,7 +99,7 @@ echo "Probando el arranque ..."
 smoke_data="$build_dir/smoke-data"
 rm -rf "$smoke_data"
 mkdir -p "$smoke_data/data" "$smoke_data/state"
-QT_QPA_PLATFORM=offscreen \
+QT_QPA_PLATFORM=minimal \
     XDG_DATA_HOME="$smoke_data/data" \
     XDG_STATE_HOME="$smoke_data/state" \
     "$app_exe" --smoke-test

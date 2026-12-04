@@ -60,7 +60,10 @@ def _prepare_smoke_test() -> None:
     La base de datos se crea en una carpeta temporal, así el ejecutable recién empaquetado
     se puede probar en un servidor de integración sin ensuciar el perfil de nadie.
     """
-    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    # En macOS el plugin "offscreen" de Qt 6.9 provoca un SIGSEGV al crear la
+    # QApplication; "minimal" hace la misma función sin ventana y sí arranca.
+    platform = "minimal" if sys.platform == "darwin" else "offscreen"
+    os.environ.setdefault("QT_QPA_PLATFORM", platform)
     if not os.environ.get(DATABASE_URL_ENV):
         folder = Path(tempfile.mkdtemp(prefix="luciotech-smoke-"))
         atexit.register(shutil.rmtree, folder, True)

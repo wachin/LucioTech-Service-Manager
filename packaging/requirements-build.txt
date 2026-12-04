@@ -15,4 +15,5 @@ alembic==1.13.2
 # --include-raw-dir (necesario para que Alembic encuentre las migraciones).
 nuitka>=4.4.1
 ordered-set>=4.1.0
-zstandard>=0.23.0
+# zstandard acelera --onefile, que no se usa; en Windows ARM64 no hay wheel y
+# obligaría a compilar la extensión C. Se omite para que el build ARM sea ligero.

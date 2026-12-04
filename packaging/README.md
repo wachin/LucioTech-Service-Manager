@@ -138,6 +138,32 @@ LucioTechServiceManager-<versión>-Windows-x64-portable.zip
 El script, antes de empaquetar, arranca el `.exe` recién compilado con `--smoke-test`. Si el
 programa no arranca, la compilación falla en ese punto y no se publica nada roto.
 
+### Firma Authenticode (opcional, pero recomendada)
+
+Un certificado de firma de código es una identidad digital emitida por una CA pública
+(DigiCert, Sectigo, GlobalSign, Certum, SSL.com…). `signtool` firma el `.exe` y el `.msi`, y
+Windows puede comprobar quién los publicó. No es un antivirus: es un **ancla de reputación**
+para SmartScreen y para los motores que puntúan binarios desconocidos. Un certificado
+**autofirmado no sirve** para esto.
+
+Opciones habituales:
+
+| Opción | Coste aproximado | Cómo se usa |
+|---|---|---|
+| Certificado OV (`.pfx`) | 100–300 USD/año | Se sube en base64 a `WINDOWS_CERTIFICATE` y la contraseña a `WINDOWS_CERTIFICATE_PASSWORD` |
+| Certificado EV | 300–600 USD/año | Suele venir en token/HSM; para CI se usa Azure Trusted Signing o un HSM |
+| Azure Trusted Signing | ~10 USD/mes | Se configuran `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_SIGNING_ENDPOINT`, `AZURE_SIGNING_ACCOUNT` y `AZURE_CERT_PROFILE` |
+
+Para el `.pfx`, en PowerShell:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("certificado.pfx")) | Set-Clipboard
+```
+
+y se pega como secreto del repositorio. **Nunca** se commitea el `.pfx` ni la contraseña.
+Sin secretos, `sign-windows.ps1` avisa y genera los paquetes sin firmar; la compilación no
+falla. Cuando el certificado esté configurado, se puede exigir firma válida con `-Required`.
+
 ### Qué es `--smoke-test`
 
 Es una comprobación de cuatro cosas que suelen romperse al empaquetar: que el icono esté, que

@@ -79,6 +79,10 @@ Write-Output "Compilando con Nuitka $version ..."
 # Compilador de C. Se prefiere MSVC (es el que hay en la CI); si la maquina no tiene las
 # Build Tools con la carga de trabajo de C++, se usa MinGW64, que Nuitka descarga solo.
 $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+if (-not (Test-Path $vswhere)) {
+    # En Windows ARM64 puede no existir la carpeta (x86); vswhere vive en Program Files.
+    $vswhere = Join-Path $env:ProgramFiles "Microsoft Visual Studio\Installer\vswhere.exe"
+}
 $vcComponent = if ($Arch -eq "arm64") {
     "Microsoft.VisualStudio.Component.VC.Tools.ARM64"
 }
