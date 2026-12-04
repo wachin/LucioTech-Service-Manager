@@ -2023,11 +2023,26 @@ por plataforma.
 - [x] License included (paso 21, `de8bfc4`; `.deb`, AppImage, instalador y ZIP portable copian
       `LICENSE`)
 - [x] Basic manual included (paso 19, `98904f2`)
-- [ ] `.rpm` and `.tar.gz` built from the same Nuitka tree
-- [ ] macOS `.dmg` (arm64 and Intel) with app bundle and smoke test
-- [ ] Linux aarch64 packages (`.deb`, `.rpm`, `.tar.gz`, AppImage)
-- [ ] Windows arm64 MSI and portable ZIP
-- [ ] Authenticode signing hook for the MSI and the executable
+- [x] `.rpm` and `.tar.gz` built from the same Nuitka tree (paso 21; `nfpm` con `ARCH`
+      parametrizado y comprobaciones de `rpm -qip` y `rpm2cpio` en la CI)
+- [x] macOS `.dmg` (arm64 and Intel) with app bundle and smoke test (paso 21,
+      `packaging/build-macos.sh`: `.icns` con `sips`/`iconutil`, `--macos-create-app-bundle`,
+      `hdiutil -format UDZO` y prueba de arranque con `QT_QPA_PLATFORM=minimal`, porque el
+      plugin `offscreen` de Qt 6.9 provoca un SIGSEGV en macOS arm64)
+- [x] Linux aarch64 packages (`.deb`, `.rpm`, `.tar.gz`, AppImage) (paso 21, runner
+      `ubuntu-24.04-arm`)
+- [x] Windows arm64 MSI and portable ZIP (paso 21, runner `windows-11-arm` con
+      `actions/setup-python` en `architecture: arm64`; `zstandard` se quitó de
+      `requirements-build.txt` porque no publica rueda `win_arm64` y no hace falta sin
+      `--onefile`)
+- [x] Authenticode signing hook for the MSI and the executable (paso 21,
+      `packaging/sign-windows.ps1`: `.pfx` en base64 o Azure Artifact Signing, con `-Required`
+      para exigir firma; se llama antes de comprimir el ZIP y antes de sellar el MSI)
+- [ ] Comprar el certificado de firma y configurar los secretos. Investigado en el paso 21:
+      Azure Artifact Signing (9,99 USD/mes) solo valida identidades individuales en EE. UU. y
+      Canadá, así que no sirve desde Ecuador; la opción viable es **Certum Open Source Code
+      Signing en la nube, 49 €/año**, que encaja con que el proyecto sea GPL-3.0. Falta la
+      compra y adaptar la firma a SimplySign, que hoy no está integrado en el script.
 - [x] Build tested on a clean machine or VM (paso 20, `1f9d297`; los runners limpios de GitHub
       Actions construyeron los cuatro paquetes y ejecutaron `--smoke-test` sobre el `.deb`
       instalado, el AppImage, el instalador de Windows y el ZIP portable)

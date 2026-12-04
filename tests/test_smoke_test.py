@@ -19,7 +19,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
 
 
-def _run_smoke_test(tmp_path: Path, *extra: str) -> subprocess.CompletedProcess[str]:
+def _run_smoke_test(
+    tmp_path: Path, *extra: str, flag: str = "--smoke-test"
+) -> subprocess.CompletedProcess[str]:
     """Ejecuta el punto de entrada real como lo haría el ejecutable empaquetado."""
     environment = dict(os.environ)
     # Un entorno limpio: ni la base de datos de las pruebas ni la del usuario.
@@ -37,7 +39,7 @@ def _run_smoke_test(tmp_path: Path, *extra: str) -> subprocess.CompletedProcess[
     environment["XDG_STATE_HOME"] = str(tmp_path / "xdg-state")
 
     return subprocess.run(
-        [sys.executable, "-m", "luciotech.main", "--smoke-test", *extra],
+        [sys.executable, "-m", "luciotech.main", flag, *extra],
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -50,7 +52,7 @@ def _run_smoke_test(tmp_path: Path, *extra: str) -> subprocess.CompletedProcess[
 
 
 def test_the_smoke_test_uses_the_minimal_platform_on_macos(monkeypatch) -> None:
-    """El plugin offscreen de Qt 6.9 hace SIGSEGV en macOS; minimal no necesita ventana."""
+    """Con sesión gráfica, `minimal` deja la prueba sin ventana en macOS."""
     from luciotech import main
 
     before = dict(os.environ)
@@ -64,6 +66,37 @@ def test_the_smoke_test_uses_the_minimal_platform_on_macos(monkeypatch) -> None:
     finally:
         os.environ.clear()
         os.environ.update(before)
+
+
+def test_the_headless_smoke_test_never_creates_a_qapplication(monkeypatch) -> None:
+    """En macOS sin sesión gráfica, crear la QApplication hace SIGSEGV.
+
+    La variante sin Qt tiene que terminar antes de tocar Qt: si alguien mueve la salida
+    detrás de la construcción de la `QApplication`, esta prueba lo delata porque el
+    doble de `QApplication` anota que se llamó.
+    """
+    from luciotech import main
+
+    calls: list[list[str]] = []
+
+    class _ExplosiveApplication:
+        def __init__(self, *arguments: object) -> None:
+            calls.append(list(arguments))
+            raise AssertionError("la prueba sin Qt no debe crear la QApplication")
+
+    monkeypatch.setattr(main, "QApplication", _ExplosiveApplication)
+
+    exit_code = main.main([main.SMOKE_TEST_HEADLESS_FLAG])
+
+    assert calls == []
+    assert exit_code == 0
+
+
+def test_the_headless_smoke_test_passes_on_the_source_tree(tmp_path: Path) -> None:
+    result = _run_smoke_test(tmp_path, flag="--smoke-test-headless")
+
+    assert result.returncode == 0, result.stderr
+    assert "Prueba de arranque correcta" in result.stdout
 
 
 def test_the_smoke_test_passes_on_the_source_tree(tmp_path: Path) -> None:

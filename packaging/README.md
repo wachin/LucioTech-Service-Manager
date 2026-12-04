@@ -144,15 +144,50 @@ Un certificado de firma de código es una identidad digital emitida por una CA p
 (DigiCert, Sectigo, GlobalSign, Certum, SSL.com…). `signtool` firma el `.exe` y el `.msi`, y
 Windows puede comprobar quién los publicó. No es un antivirus: es un **ancla de reputación**
 para SmartScreen y para los motores que puntúan binarios desconocidos. Un certificado
-**autofirmado no sirve** para esto.
+**autofirmado no sirve** para esto: Windows lo trata igual que un archivo sin firmar.
 
-Opciones habituales:
+Qué cambia con la firma y qué no:
 
-| Opción | Coste aproximado | Cómo se usa |
-|---|---|---|
-| Certificado OV (`.pfx`) | 100–300 USD/año | Se sube en base64 a `WINDOWS_CERTIFICATE` y la contraseña a `WINDOWS_CERTIFICATE_PASSWORD` |
-| Certificado EV | 300–600 USD/año | Suele venir en token/HSM; para CI se usa Azure Trusted Signing o un HSM |
-| Azure Trusted Signing | ~10 USD/mes | Se configuran `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_SIGNING_ENDPOINT`, `AZURE_SIGNING_ACCOUNT` y `AZURE_CERT_PROFILE` |
+- **Sí** desaparece el «Editor desconocido» del aviso de SmartScreen y del diálogo de UAC.
+- **Sí** se puede construir reputación de SmartScreen con descargas sostenidas; el aviso azul
+  se va retirando solo.
+- **No** garantiza cero detecciones en VirusTotal. Un binario firmado con un certificado
+  nuevo puede seguir puntuando raro hasta que acumule reputación.
+
+Desde junio de 2023 el foro CA/B obliga a que la clave privada de un certificado OV/EV viva en
+un **token FIPS 140-2 o un HSM en la nube**. Ya no se descarga un `.pfx` suelto: o llega en un
+USB que hay que conectar, o se firma contra la nube de la CA. Esto es lo que decide la
+viabilidad en CI, porque un runner de GitHub no tiene el USB enchufado.
+
+| Opción | Coste | Firma en CI | Comentario |
+|---|---|---|---|
+| Certum Open Source (nube) | **49 €/año** | Sí, con SimplySign | La más barata; pensada para proyectos de código abierto como este |
+| Certum Open Source (token) | 69 €/año | No, hay que firmar a mano | Mismo certificado, pero con USB |
+| Certum Standard OV (nube) | desde 209 €/año | Sí | Uso comercial, no exige que el proyecto sea abierto |
+| Certum EV (nube) | desde 379 €/año | Sí | Reputación SmartScreen inmediata |
+| Otras CA (Sectigo, DigiCert, SSL.com) | 230–600 USD/año | Depende | Suelen ser más caras para un particular |
+| Azure Artifact Signing | 9,99 USD/mes (5.000 firmas) | Sí | **No disponible desde Ecuador**, ver abajo |
+
+**Azure Artifact Signing** (antes *Trusted Signing*) es la opción más cómoda en CI, pero tiene
+restricción geográfica: las validaciones de identidad **individual** solo se aceptan en
+**Estados Unidos y Canadá**, y las de **organización** solo en EE. UU., Canadá, Unión Europea,
+Reino Unido, Australia, Nueva Zelanda, Japón, Corea del Sur, Singapur, Suiza, Noruega e Israel.
+Ecuador no está en ninguna de las dos listas, así que para este proyecto queda descartada
+salvo que se constituya una empresa en uno de esos países.
+
+**Recomendación para este repositorio:** el proyecto es GPL-3.0 y se publica gratis, que es
+exactamente el supuesto del certificado *Open Source* de Certum. Por 49 €/año en la nube se
+firma el `.exe` y el MSI desde el propio equipo o desde un flujo aparte, sin comprar hardware.
+
+Cómo se conecta cada opción con lo que ya hay:
+
+- **`.pfx`** (certificados antiguos o exportables): se sube en base64 a `WINDOWS_CERTIFICATE` y
+  la contraseña a `WINDOWS_CERTIFICATE_PASSWORD`. `sign-windows.ps1` lo importa y firma.
+- **Azure Artifact Signing**: se configuran `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`,
+  `AZURE_CLIENT_SECRET`, `AZURE_SIGNING_ENDPOINT`, `AZURE_SIGNING_ACCOUNT` y `AZURE_CERT_PROFILE`.
+- **Certum SimplySign**: no está integrado en `sign-windows.ps1`; se firma con su propia
+  herramienta (`SimplySign Desktop` o su CLI) después de compilar, o se firma el MSI a mano y
+  se sube a la release. Para un proyecto que publica cada varias semanas es suficiente.
 
 Para el `.pfx`, en PowerShell:
 

@@ -50,6 +50,11 @@ APP_ICON = package_dir() / "ui" / "resources" / "icons" / "app-icon.svg"
 
 # Argumento que usan los paquetes recién construidos para comprobar que arrancan (§24).
 SMOKE_TEST_FLAG = "--smoke-test"
+# Variante que no crea la QApplication. En macOS, un runner de integración no tiene sesión
+# gráfica y crear la aplicación revienta con SIGSEGV aunque se pida un plugin sin ventana
+# (`offscreen` y `minimal` fallan igual), así que allí se comprueba el contenido del
+# paquete y las migraciones sin levantar Qt.
+SMOKE_TEST_HEADLESS_FLAG = "--smoke-test-headless"
 # El ejecutable de Windows se compila sin consola, así que el informe también va a un archivo.
 SMOKE_TEST_REPORT = "luciotech-smoke-test.txt"
 
@@ -61,7 +66,8 @@ def _prepare_smoke_test() -> None:
     se puede probar en un servidor de integración sin ensuciar el perfil de nadie.
     """
     # En macOS el plugin "offscreen" de Qt 6.9 provoca un SIGSEGV al crear la
-    # QApplication; "minimal" hace la misma función sin ventana y sí arranca.
+    # QApplication. "minimal" evita abrir ventana cuando hay sesión gráfica, pero en un
+    # runner sin sesión también revienta: por eso macOS usa `--smoke-test-headless`.
     platform = "minimal" if sys.platform == "darwin" else "offscreen"
     os.environ.setdefault("QT_QPA_PLATFORM", platform)
     if not os.environ.get(DATABASE_URL_ENV):
@@ -70,32 +76,43 @@ def _prepare_smoke_test() -> None:
         os.environ[DATABASE_URL_ENV] = sqlite_url(folder / "smoke.sqlite3")
 
 
-def _smoke_test(app: QApplication) -> int:
+def _smoke_problems(app: QApplication | None) -> list[str]:
     """Comprueba las cuatro cosas que suelen romperse al empaquetar (§24).
 
     El icono, las traducciones compiladas, las migraciones de Alembic y la base de datos
-    que queda después de migrar. Devuelve 0 si todo está en su sitio; si algo falla, lo
-    enumera y devuelve 1 para que el trabajo de integración se marque en rojo.
-
-    El informe se escribe además en un archivo temporal: el ejecutable de Windows se compila
-    sin consola y, cuando falla, ese archivo es lo único que se puede leer.
+    que queda después de migrar. Con `app` en `None` no se toca Qt: basta con que los
+    archivos estén dentro del paquete, que es el fallo real de empaquetado, y con que las
+    migraciones corran.
     """
     problems: list[str] = []
 
     if not APP_ICON.is_file():
         problems.append(f"falta el icono: {APP_ICON}")
-    elif QIcon(str(APP_ICON)).isNull():
+    elif app is not None and QIcon(str(APP_ICON)).isNull():
         problems.append(f"el icono no se pudo cargar: {APP_ICON}")
 
-    translator = QTranslator(app)
-    if not translator.load("luciotech_es", str(TRANSLATIONS_DIR)):
-        problems.append(f"no se pudo cargar luciotech_es.qm desde {TRANSLATIONS_DIR}")
+    compiled_translation = TRANSLATIONS_DIR / "luciotech_es.qm"
+    if not compiled_translation.is_file():
+        problems.append(f"falta la traducción compilada: {compiled_translation}")
+    elif app is not None:
+        translator = QTranslator(app)
+        if not translator.load("luciotech_es", str(TRANSLATIONS_DIR)):
+            problems.append(f"no se pudo cargar luciotech_es.qm desde {TRANSLATIONS_DIR}")
 
     try:
         upgrade_database(resolve_database_url())
     except Exception as error:  # noqa: BLE001 - el informe debe salir completo
         problems.append(f"fallaron las migraciones: {error}")
 
+    return problems
+
+
+def _finish_smoke_test(problems: list[str]) -> int:
+    """Escribe el informe y devuelve 0 si todo está en su sitio, 1 si algo falló.
+
+    El informe se escribe además en un archivo temporal: el ejecutable de Windows se compila
+    sin consola y, cuando falla, ese archivo es lo único que se puede leer.
+    """
     report = Path(tempfile.gettempdir()) / SMOKE_TEST_REPORT
     if problems:
         lines = ["Prueba de arranque FALLIDA:", *(f"  - {problem}" for problem in problems)]
@@ -114,11 +131,26 @@ def _smoke_test(app: QApplication) -> int:
     return exit_code
 
 
+def _smoke_test(app: QApplication) -> int:
+    """Prueba de arranque completa: Qt ya está levantada."""
+    return _finish_smoke_test(_smoke_problems(app))
+
+
+def _smoke_test_headless() -> int:
+    """Prueba de arranque sin Qt, para los runners de macOS sin sesión gráfica."""
+    return _finish_smoke_test(_smoke_problems(None))
+
+
 def main(argv: list[str] | None = None) -> int:
     arguments = list(sys.argv if argv is None else argv)
     smoke_test = SMOKE_TEST_FLAG in arguments
-    if smoke_test:
+    headless_smoke_test = SMOKE_TEST_HEADLESS_FLAG in arguments
+    if smoke_test or headless_smoke_test:
         _prepare_smoke_test()
+    # En macOS la QApplication no se puede crear sin sesión gráfica, así que la prueba de
+    # arranque de ese sistema termina aquí, antes de tocar Qt.
+    if headless_smoke_test:
+        return _smoke_test_headless()
     # En Linux, permitir que el usuario configure el tema (claro/oscuro) y el tema
     # de iconos con Qt6Ct/Kvantum. La variable debe estar definida antes de crear
     # la QApplication para que el plugin de plataforma la lea. La prueba de arranque

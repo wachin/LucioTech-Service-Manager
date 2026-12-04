@@ -168,10 +168,25 @@ def test_the_macos_build_creates_a_notarizable_app_bundle() -> None:
     assert "--include-raw-dir=src/luciotech/database/migrations" in text
     assert "iconutil" in text and "sips" in text
     assert "hdiutil create" in text
-    assert "--smoke-test" in text
+    # La prueba de arranque de macOS va sin Qt: en el runner no hay sesión gráfica y
+    # crear la QApplication revienta con SIGSEGV (fallan igual offscreen y minimal).
+    assert "--smoke-test-headless" in text
+    assert "--smoke-test " not in text
     # La prueba usa datos temporales: no debe tocar ~/Library del runner.
     assert 'XDG_DATA_HOME="$smoke_data/data"' in text
     assert 'XDG_STATE_HOME="$smoke_data/state"' in text
+
+
+def test_the_macos_bundle_is_checked_structurally() -> None:
+    """Sin poder arrancar la GUI, la estructura del .app es lo que se puede verificar."""
+    text = (PACKAGING / "build-macos.sh").read_text(encoding="utf-8")
+
+    assert "Contents/Info.plist" in text
+    assert "plutil -extract CFBundleIdentifier" in text
+    assert "plutil -extract CFBundleShortVersionString" in text
+    # Un @rpath roto deja el .app sin abrir y no se nota hasta que un usuario lo prueba.
+    assert 'otool -L "$app_exe" | grep -q "not found"' in text
+    assert "*.icns" in text
 
 
 def test_the_linux_build_compiles_with_nuitka_instead_of_copying_a_venv() -> None:
