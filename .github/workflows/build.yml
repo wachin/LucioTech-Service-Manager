@@ -199,6 +199,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Sin este paso, `env.APP_VERSION` queda vacío y el MSI se llama
+      # `LucioTechServiceManager--windows-arm64.msi`, que es lo que pasó en la primera
+      # ejecución de este trabajo: el artefacto no se encontraba al subirlo.
+      - name: Leer la versión
+        shell: bash
+        run: echo "APP_VERSION=$(cat VERSION)" >> "$GITHUB_ENV"
+
       - name: Preparar Python
         uses: actions/setup-python@v5
         with:
@@ -253,6 +260,13 @@ jobs:
     needs: windows-arm64
     runs-on: windows-11-arm
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Leer la versión
+        shell: bash
+        run: echo "APP_VERSION=$(cat VERSION)" >> "$GITHUB_ENV"
+
       - name: Descargar los paquetes
         uses: actions/download-artifact@v4
         with:

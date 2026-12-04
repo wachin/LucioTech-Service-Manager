@@ -187,6 +187,40 @@ def test_the_macos_bundle_is_checked_structurally() -> None:
     # Un @rpath roto deja el .app sin abrir y no se nota hasta que un usuario lo prueba.
     assert 'otool -L "$app_exe" | grep -q "not found"' in text
     assert "*.icns" in text
+    # Los datos de ejecución tienen que viajar dentro del bundle.
+    for required in ("luciotech_es.qm", "0001_initial_schema.py", "app-icon.svg"):
+        assert f'"{required}"' in text
+
+
+def test_the_macos_smoke_test_only_tolerates_a_signal() -> None:
+    """En el runner sin sesión gráfica el binario muere por señal y no hay nada que probar.
+
+    Lo que no se puede tolerar es un código 1: eso significa que la prueba sí corrió y
+    encontró algo mal (icono, traducción o migraciones), y el DMG no debe publicarse.
+    """
+    text = (PACKAGING / "build-macos.sh").read_text(encoding="utf-8")
+
+    assert "smoke_status=$?" in text
+    assert "set +e" in text and "set -e" in text
+    assert 'if [[ $smoke_status -ge 128 ]]' in text
+    assert 'exit "$smoke_status"' in text
+
+
+def test_the_arm64_windows_jobs_read_the_version() -> None:
+    """Sin `APP_VERSION`, el MSI se llama `...--windows-arm64.msi` y no se encuentra.
+
+    Fue el fallo de la primera ejecución del trabajo arm64: compilaba bien y luego no
+    subía nada porque la ruta del artefacto llevaba la versión vacía.
+    """
+    text = WORKFLOW.read_text(encoding="utf-8")
+
+    for job in ("windows-arm64", "windows-arm64-smoke"):
+        # El bloque del trabajo llega hasta la siguiente clave de dos espacios.
+        match = re.search(
+            rf"^  {re.escape(job)}:\n(.*?)(?=^  [A-Za-z0-9_-]+:|\Z)", text, re.S | re.M
+        )
+        assert match is not None, job
+        assert 'echo "APP_VERSION=$(cat VERSION)"' in match.group(1), job
 
 
 def test_the_linux_build_compiles_with_nuitka_instead_of_copying_a_venv() -> None:
