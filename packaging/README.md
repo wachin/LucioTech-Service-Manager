@@ -294,6 +294,40 @@ de la API de Windows, Sigma de creación de ejecutables) que **no son deteccione
 explícalas en la nota para que nadie las confunda con un positivo. En la 0.1.1 el MSI
 salió 0/60 y el ZIP 0/65 el 2026-12-04.
 
+#### Reading a VirusTotal report (including the results that arrive late)
+
+A VirusTotal report has two independent layers, and only the first one is the verdict:
+
+| Layer | What it is | Counts toward the detection ratio? |
+|---|---|---|
+| Antivirus engines | Vendor signatures and ML models | Yes — this is the `x/60` figure |
+| Crowdsourced YARA / Sigma | Community rules | No |
+
+VirusTotal finishes the engine scan first and applies the community rules afterwards. The
+YARA and Sigma tabs can therefore stay empty for minutes or hours and then fill in on a
+report you already read. That is why a file can keep saying "No security vendors flagged this
+file as malicious" while showing community-rule hits further down the page.
+
+These were the two delayed rules on the 0.1.1 MSI:
+
+- **Crowdsourced YARA — `Windows_API_Function` (InQuest Labs).** Flags imports of Windows API
+  functions in an embedded executable. An MSI embeds the application's `.exe` and DLLs by
+  definition, so a hit is expected. The rule's own description states that "when this
+  signature alerts on an executable, it is not an indication of malicious behavior".
+- **Crowdsourced Sigma — `Sysmon File Executable Creation Detected` (frack113), MEDIUM 1.**
+  Matches a Sysmon event in which a PE file is written to disk — exactly what an installer
+  does when it copies the app into `%LOCALAPPDATA%\Programs\LucioTechServiceManager`. The rule
+  notes that hits on legitimate software mean the Sysmon configuration is too broad, not that
+  the file is malicious.
+
+Neither hit is actionable for a packaged application and neither changes the 0/60 result.
+There is nothing to "clean up" in the build: both rules describe normal installer behaviour.
+
+Before recording any report, compare its SHA-256 with `SHA256SUMS.txt`: a hash that is not in
+that file is a local build, not the published release. Then note the date, the engine ratio,
+the SHA-256 and the report link, and mention delayed community rules only so that the next
+reader does not mistake them for a detection.
+
 ## Estado
 
 Los metadatos, el instalador y los scripts se validan con pruebas automáticas
@@ -321,5 +355,7 @@ Además, `install-qt-action` cambió el Python activo a 3.15 y Nuitka compiló c
 fuera del rango soportado. El workflow ahora fija 3.12 **después** de instalar Qt y hay una
 prueba que impide volver a invertir el orden.
 
-La compilación local sigue disponible si algún día se quiere hacer: en Windows están Nuitka
-4.4.1 (en `.venv311`) y NSIS 3.13. El camino normal es GitHub Actions.
+La compilación local sigue disponible si algún día se quiere hacer: en Windows está Nuitka
+4.4.1 (en `.venv311`). El MSI se genera con WiX v5, que se instala como herramienta global de
+.NET en la integración continua (`wix` no está instalado en este equipo). El camino normal es
+GitHub Actions.
