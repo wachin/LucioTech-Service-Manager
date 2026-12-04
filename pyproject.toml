@@ -41,6 +41,10 @@ where = ["src"]
     "resources/icons/CREDITS.md",
     "translations/*.qm",
 ]
+"luciotech.demo" = [
+    "photos/*.jpg",
+    "photos/CREDITS.md",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -12,6 +12,7 @@ from pathlib import Path
 from PyQt6.QtCore import QTranslator
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication
+from sqlalchemy.orm import Session, sessionmaker
 
 from luciotech.config import APP_CONFIG, APP_VERSION
 from luciotech.database.connection import (
@@ -22,6 +23,7 @@ from luciotech.database.connection import (
     sqlite_url,
 )
 from luciotech.database.migrate import upgrade_database
+from luciotech.demo_data import demo_user, ensure_demo_data
 from luciotech.services.backup_service import BackupError, maybe_automatic_backup
 from luciotech.services.equipment_service import encrypt_legacy_passwords
 from luciotech.services.settings_service import (
@@ -41,7 +43,7 @@ from luciotech.utils.logging_setup import (
     log_failure,
     register_shutdown_log,
 )
-from luciotech.utils.paths import package_dir
+from luciotech.utils.paths import demo_mode_enabled, package_dir, set_demo_mode
 
 # Icono de la aplicación y de cada ventana que no fije el suyo. Se resuelve desde el paquete
 # y no desde este archivo: en la versión compilada este módulo es el programa principal y su
@@ -55,6 +57,8 @@ SMOKE_TEST_FLAG = "--smoke-test"
 # (`offscreen` y `minimal` fallan igual), así que allí se comprueba el contenido del
 # paquete y las migraciones sin levantar Qt.
 SMOKE_TEST_HEADLESS_FLAG = "--smoke-test-headless"
+# Abre directamente el juego de datos ficticios, sin pedir acceso (§25).
+DEMO_FLAG = "--demo"
 # El ejecutable de Windows se compila sin consola, así que el informe también va a un archivo.
 SMOKE_TEST_REPORT = "luciotech-smoke-test.txt"
 
@@ -141,6 +145,36 @@ def _smoke_test_headless() -> int:
     return _finish_smoke_test(_smoke_problems(None))
 
 
+def _prepare_database() -> tuple[sessionmaker[Session], str]:
+    """Abre la base que toque (real o demo), migra y devuelve también el idioma elegido."""
+    url = resolve_database_url()
+    try:
+        upgrade_database(url)
+    except Exception as error:  # noqa: BLE001 - se registra y se deja fallar igual
+        log_failure("aplicar las migraciones", error)
+        raise
+    engine = create_db_engine(url)
+    session_factory = create_session_factory(engine)
+    with session_factory() as session:
+        chosen_language = language(session)
+        recalculate_stored_totals(session, tax_settings(session))
+        # Las contraseñas de equipos anteriores a este bloque estaban en claro.
+        encrypt_legacy_passwords(session)
+        # Se confirma siempre: aunque no cambie ninguna orden, hay que persistir el
+        # fingerprint para que el próximo arranque no vuelva a recorrer la tabla.
+        session.commit()
+        # Respaldo automático (§15): si falla, el programa arranca igual y lo avisa el
+        # diálogo de respaldos, pero no se impide trabajar. En modo demo el respaldo
+        # también va a la carpeta aislada, porque `backup_service` usa `data_dir()`.
+        try:
+            maybe_automatic_backup(
+                days=backup_days(session), keep=backups_to_keep(session)
+            )
+        except (BackupError, OSError) as error:
+            log_failure("crear el respaldo automático", error)
+    return session_factory, chosen_language
+
+
 def main(argv: list[str] | None = None) -> int:
     arguments = list(sys.argv if argv is None else argv)
     smoke_test = SMOKE_TEST_FLAG in arguments
@@ -161,7 +195,15 @@ def main(argv: list[str] | None = None) -> int:
         and "QT_QPA_PLATFORMTHEME" not in os.environ
     ):
         os.environ["QT_QPA_PLATFORMTHEME"] = "qt6ct"
-    app = QApplication([argument for argument in arguments if argument != SMOKE_TEST_FLAG])
+    if DEMO_FLAG in arguments:
+        set_demo_mode(True)
+    app = QApplication(
+        [
+            argument
+            for argument in arguments
+            if argument not in (SMOKE_TEST_FLAG, SMOKE_TEST_HEADLESS_FLAG, DEMO_FLAG)
+        ]
+    )
     app.setApplicationName(APP_CONFIG.app_name)
     app.setApplicationVersion(APP_VERSION)
     app.setOrganizationName(APP_CONFIG.organization_name)
@@ -179,43 +221,32 @@ def main(argv: list[str] | None = None) -> int:
     saved_theme = QSettings().value("theme", "system")
     apply_theme(str(saved_theme) if saved_theme else "system")
 
-    url = resolve_database_url()
-    try:
-        upgrade_database(url)
-    except Exception as error:  # noqa: BLE001 - se registra y se deja fallar igual
-        log_failure("aplicar las migraciones", error)
-        raise
-    engine = create_db_engine(url)
-    session_factory = create_session_factory(engine)
-    with session_factory() as session:
-        chosen_language = language(session)
-        recalculate_stored_totals(session, tax_settings(session))
-        # Las contraseñas de equipos anteriores a este bloque estaban en claro.
-        encrypt_legacy_passwords(session)
-        # Se confirma siempre: aunque no cambie ninguna orden, hay que persistir el
-        # fingerprint para que el próximo arranque no vuelva a recorrer la tabla.
-        session.commit()
-        # Respaldo automático (§15): si falla, el programa arranca igual y lo avisa el
-        # diálogo de respaldos, pero no se impide trabajar.
-        try:
-            maybe_automatic_backup(
-                days=backup_days(session), keep=backups_to_keep(session)
-            )
-        except (BackupError, OSError) as error:
-            log_failure("crear el respaldo automático", error)
-    # Los traductores se instalan antes de abrir el acceso para que la primera ventana ya
-    # salga en el idioma elegido. Se guardan en `_translators` para que no los recoja el GC.
-    _translators = install_translations(app, chosen_language)
-
-    # Cada vuelta es una sesión: al cerrar sesión la ventana se cierra y se pide el acceso
-    # otra vez, sin reiniciar el programa.
+    # Cada vuelta es una sesión: al cerrar sesión o cambiar de modo se cierra la ventana
+    # y se abre otra contra la base correspondiente, sin reiniciar el programa.
+    translators: list[QTranslator] = []
     while True:
-        user = login_user(session_factory)
+        demo = demo_mode_enabled()
+        session_factory, chosen_language = _prepare_database()
+        # Los traductores se instalan antes de abrir el acceso para que la primera ventana
+        # ya salga en el idioma elegido. Al cambiar de sesión se retiran los anteriores
+        # para no acumular traducciones duplicadas en la aplicación.
+        for previous in translators:
+            app.removeTranslator(previous)
+        translators = install_translations(app, chosen_language)
+        if demo:
+            ensure_demo_data(session_factory)
+            user = demo_user()
+        else:
+            user = login_user(session_factory)
         if user is None:
             return 0
-        window = MainWindow(session_factory, user)
+        window = MainWindow(session_factory, user, demo_mode=demo)
         window.show()
         app.exec()
+        if window.demo_toggle_requested:
+            set_demo_mode(window.demo_toggle_enabled)
+            window.deleteLater()
+            continue
         if not window.logout_requested:
             return 0
         window.deleteLater()

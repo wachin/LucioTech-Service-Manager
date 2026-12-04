@@ -469,6 +469,22 @@ The main window opens maximized and adapts to the screen size. If you make it sm
 
 ## Trying the interface
 
+### Demo data (fictional orders)
+
+For learning the workflow without creating anything real, open **File ▸ Try demo data…**.
+The program opens a separate database with five fictional customers and work orders at
+different stages: a finished and delivered laptop, one being repaired, one waiting for a
+part, one just received and one in the trash. They include budgets, payments, notes, state
+history, clinical texts and two example photographs. No password is requested in demo mode.
+
+The title bar and the status bar are marked as demo. Demo data lives in a `demo/`
+subdirectory of the application data folder, so it never mixes with your own database,
+attachments or backups. To go back, use **File ▸ Return to my data**; any changes made to
+the fictional orders stay in the demo database. You can also start directly with
+`luciotech-service-manager --demo`. Delete the `demo/` subdirectory to reset it.
+
+The two photographs are credited in `src/luciotech/demo/photos/CREDITS.md`.
+
 ### Use a temporary database
 
 To keep test data apart from real data, start the application with a temporary database.

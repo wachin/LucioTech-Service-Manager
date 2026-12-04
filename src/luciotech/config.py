@@ -30,6 +30,12 @@ APP_CONFIG = AppConfig(
 
 APP_VERSION: str = APP_CONFIG.application_version
 
+# Modo de demostración (§25): una variable de entorno del proceso conmuta la interfaz entre
+# los datos reales y un juego de datos ficticios. Nada se escribe en QSettings: cerrar el
+# programa siempre vuelve a la base real, para que nadie trabaje por error sobre la demo.
+DEMO_MODE_ENV = "LUCIOTECH_DEMO_MODE"
+DEMO_SUBDIR = "demo"
+
 # Idioma con el que arranca la aplicación: el español del taller. El inglés es el idioma
 # fuente del código; cada traducción vive en su archivo `.ts`/`.qm` (§21).
 DEFAULT_LANGUAGE = "es"

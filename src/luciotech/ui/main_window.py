@@ -15,6 +15,7 @@ from PyQt6.QtWidgets import (
     QDialog,
     QLabel,
     QMainWindow,
+    QMessageBox,
     QTabWidget,
     QWidget,
 )
@@ -63,12 +64,22 @@ class MainWindow(QMainWindow):
         session_factory: sessionmaker[Session],
         user: CurrentUser | None = None,
         parent: QWidget | None = None,
+        *,
+        demo_mode: bool = False,
     ) -> None:
         super().__init__(parent)
         self._session_factory = session_factory
         self._user = user or DEFAULT_CURRENT_USER
         self.logout_requested = False
-        self.setWindowTitle(APP_CONFIG.app_name)
+        self.demo_mode = demo_mode
+        # La ventana solo pide el cambio; `main` decide cuándo soltar la base anterior.
+        self.demo_toggle_requested = False
+        self.demo_toggle_enabled = False
+        self.setWindowTitle(
+            f"{APP_CONFIG.app_name} — {self.tr('Demo data')}"
+            if demo_mode
+            else APP_CONFIG.app_name
+        )
         self.setMinimumSize(MIN_WIDTH, MIN_HEIGHT)
         self.setWindowState(self.windowState() | Qt.WindowState.WindowMaximized)
 
@@ -160,6 +171,10 @@ class MainWindow(QMainWindow):
             )
         )
         self.statusBar().addPermanentWidget(label)
+        if self.demo_mode:
+            banner = QLabel(self.tr("Demo data: changes stay out of your real data."))
+            banner.setObjectName("demoBanner")
+            self.statusBar().addPermanentWidget(banner)
 
     def _build_menu(self) -> None:
         file_menu = self.menuBar().addMenu(self.tr("&File"))
@@ -182,6 +197,13 @@ class MainWindow(QMainWindow):
             logout_action = QAction(self.tr("&Sign out"), self)
             logout_action.triggered.connect(self._logout)
             file_menu.addAction(logout_action)
+        demo_action = QAction(
+            self.tr("Return to &my data") if self.demo_mode else self.tr("Try &demo data…"),
+            self,
+        )
+        demo_action.setObjectName("demoDataAction")
+        demo_action.triggered.connect(self._leave_demo if self.demo_mode else self._enter_demo)
+        file_menu.addAction(demo_action)
         file_menu.addSeparator()
         quit_action = QAction(self.tr("&Quit"), self)
         quit_action.setShortcut(QKeySequence("Ctrl+Q"))
@@ -250,6 +272,42 @@ class MainWindow(QMainWindow):
         if self._user.id is None:
             return
         ChangePasswordDialog(self._session_factory, self._user.id, parent=self).exec()
+
+    def _enter_demo(self) -> None:
+        """Pide confirmación y abre la base ficticia en otra ventana."""
+        answer = QMessageBox.question(
+            self,
+            self.tr("Try demo data?"),
+            self.tr(
+                "A separate database with fictional customers and orders will open. "
+                "Your own data stays untouched and you can return to it at any time."
+            ),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        self.demo_toggle_requested = True
+        self.demo_toggle_enabled = True
+        self.close()
+
+    def _leave_demo(self) -> None:
+        """Vuelve a los datos reales; lo hecho en la demo se queda en su base."""
+        answer = QMessageBox.question(
+            self,
+            self.tr("Return to your data?"),
+            self.tr(
+                "Changes made while trying the demo stay in the demo database. "
+                "Your own data was never changed."
+            ),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        self.demo_toggle_requested = True
+        self.demo_toggle_enabled = False
+        self.close()
 
     def _logout(self) -> None:
         self.logout_requested = True

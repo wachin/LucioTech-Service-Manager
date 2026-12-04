@@ -133,9 +133,13 @@ def test_the_smoke_test_flag_is_ignored_by_the_normal_startup() -> None:
     from luciotech.main import SMOKE_TEST_FLAG
 
     assert SMOKE_TEST_FLAG == "--smoke-test"
-    # Se descarta antes de construir la QApplication (ver main()).
+    # Se descarta antes de construir la QApplication, igual que los otros argumentos
+    # internos (`--smoke-test-headless` y `--demo`).
     source = (SRC / "luciotech" / "main.py").read_text(encoding="utf-8")
-    assert "if argument != SMOKE_TEST_FLAG" in source
+    assert (
+        "if argument not in (SMOKE_TEST_FLAG, SMOKE_TEST_HEADLESS_FLAG, DEMO_FLAG)"
+        in source
+    )
 
 
 def _run_check_in_process(qapp, tmp_path: Path, monkeypatch, **patches) -> tuple[int, str]:

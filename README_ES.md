@@ -485,6 +485,23 @@ La ventana principal se abre maximizada y se adapta al tamaño de la pantalla. S
 
 ## Probar la interfaz
 
+### Datos de demostración (órdenes ficticias)
+
+Para aprender el flujo de trabajo sin crear nada real, abre **Archivo ▸ Probar datos de demostración…**.
+El programa abre una base independiente con cinco clientes y órdenes ficticios en distintos
+estados: un portátil terminado y entregado, otro en reparación, otro esperando un repuesto,
+uno recién recibido y uno en la papelera. Incluyen presupuestos, pagos, notas, historial de
+estados, textos clínicos y dos fotografías de ejemplo. En modo demo no se pide contraseña.
+
+El título y la barra de estado indican que estás en la demo. Sus datos viven en un
+subdirectorio `demo/` de la carpeta de datos de la aplicación, así que nunca se mezclan con
+tu base real, sus adjuntos ni sus copias de seguridad. Para volver, usa
+**Archivo ▸ Volver a mis datos**; los cambios hechos en las órdenes ficticias se quedan en la
+base de demostración. También se puede arrancar directamente con
+`luciotech-service-manager --demo`. Borra el subdirectorio `demo/` para empezar de cero.
+
+Las dos fotografías están acreditadas en `src/luciotech/demo/photos/CREDITS.md`.
+
 ### Usar una base de datos temporal
 
 Para mantener los datos de prueba aparte de los reales, inicia la aplicación con una base de datos temporal.

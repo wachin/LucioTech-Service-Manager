@@ -2394,6 +2394,46 @@ Do you want to save anyway?</source>
         <source>&amp;About…</source>
         <translation type="unfinished">&amp;Acerca de…</translation>
     </message>
+    <message>
+        <location filename="../src/luciotech/ui/main_window.py" line="79" />
+        <source>Demo data</source>
+        <translation>Datos de demostración</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/main_window.py" line="175" />
+        <source>Demo data: changes stay out of your real data.</source>
+        <translation>Datos de demostración: los cambios no afectan a tus datos reales.</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/main_window.py" line="201" />
+        <source>Return to &amp;my data</source>
+        <translation>Volver a mis &amp;datos</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/main_window.py" line="201" />
+        <source>Try &amp;demo data…</source>
+        <translation>Probar datos de &amp;demostración…</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/main_window.py" line="280" />
+        <source>Try demo data?</source>
+        <translation>¿Probar datos de demostración?</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/main_window.py" line="282" />
+        <source>A separate database with fictional customers and orders will open. Your own data stays untouched and you can return to it at any time.</source>
+        <translation>Se abrirá una base independiente con clientes y órdenes ficticios. Tus propios datos no se tocan y puedes volver a ellos cuando quieras.</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/main_window.py" line="298" />
+        <source>Return to your data?</source>
+        <translation>¿Volver a tus datos?</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/main_window.py" line="300" />
+        <source>Changes made while trying the demo stay in the demo database. Your own data was never changed.</source>
+        <translation>Los cambios hechos en la demostración se quedan en su base de datos. Tus datos reales nunca se modificaron.</translation>
+    </message>
 </context>
 <context>
     <name>NextAction</name>

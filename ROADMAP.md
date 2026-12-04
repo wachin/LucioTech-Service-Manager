@@ -2027,8 +2027,9 @@ por plataforma.
       parametrizado y comprobaciones de `rpm -qip` y `rpm2cpio` en la CI)
 - [x] macOS `.dmg` (arm64 and Intel) with app bundle and smoke test (paso 21,
       `packaging/build-macos.sh`: `.icns` con `sips`/`iconutil`, `--macos-create-app-bundle`,
-      `hdiutil -format UDZO` y prueba de arranque con `QT_QPA_PLATFORM=minimal`, porque el
-      plugin `offscreen` de Qt 6.9 provoca un SIGSEGV en macOS arm64)
+      `hdiutil -format UDZO`; la prueba de arranque usa `--smoke-test-headless` y valida la
+      estructura del `.app`, porque en un runner sin sesión gráfica crear la QApplication
+      hace SIGSEGV tanto con `offscreen` como con `minimal`)
 - [x] Linux aarch64 packages (`.deb`, `.rpm`, `.tar.gz`, AppImage) (paso 21, runner
       `ubuntu-24.04-arm`)
 - [x] Windows arm64 MSI and portable ZIP (paso 21, runner `windows-11-arm` con
@@ -2046,6 +2047,11 @@ por plataforma.
 - [x] Build tested on a clean machine or VM (paso 20, `1f9d297`; los runners limpios de GitHub
       Actions construyeron los cuatro paquetes y ejecutaron `--smoke-test` sobre el `.deb`
       instalado, el AppImage, el instalador de Windows y el ZIP portable)
+- [x] Optional demo data set (paso 22, `src/luciotech/demo_data.py`): cinco órdenes ficticias
+      en distintos estados, con presupuestos, pagos, notas, historial, textos clínicos y dos
+      fotos acreditadas en `src/luciotech/demo/photos/CREDITS.md`. Se abre con
+      **File ▸ Try demo data…** o `--demo`, vive en un subdirectorio `demo/` aislado y se
+      abandona con **File ▸ Return to my data** sin tocar los datos reales
 
 ---
 

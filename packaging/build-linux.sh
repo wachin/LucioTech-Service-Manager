@@ -87,6 +87,7 @@ PYTHONPATH="$project_dir/src" "$python" -m nuitka \
     --include-package=luciotech \
     --include-data-dir=src/luciotech/ui/resources=luciotech/ui/resources \
     --include-data-dir=src/luciotech/ui/translations=luciotech/ui/translations \
+    --include-data-dir=src/luciotech/demo/photos=luciotech/demo/photos \
     --include-raw-dir=src/luciotech/database/migrations=luciotech/database/migrations \
     --output-filename="$app_id" \
     --output-dir="$nuitka_output" \

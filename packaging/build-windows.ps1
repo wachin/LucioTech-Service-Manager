@@ -126,6 +126,7 @@ $nuitkaArgs = @(
     "--include-package=luciotech"
     "--include-data-dir=$(Join-Path $root 'src\luciotech\ui\resources')=luciotech\ui\resources"
     "--include-data-dir=$(Join-Path $root 'src\luciotech\ui\translations')=luciotech\ui\translations"
+    "--include-data-dir=$(Join-Path $root 'src\luciotech\demo\photos')=luciotech\demo\photos"
     # Alembic lee los .py de las migraciones del disco, y --include-data-dir se salta los
     # .py porque los considera codigo: hay que usar la variante "raw", que copia todo. Sin
     # esto la aplicacion instalada arranca pero no puede crear ni actualizar la base.

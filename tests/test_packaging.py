@@ -188,7 +188,12 @@ def test_the_macos_bundle_is_checked_structurally() -> None:
     assert 'otool -L "$app_exe" | grep -q "not found"' in text
     assert "*.icns" in text
     # Los datos de ejecución tienen que viajar dentro del bundle.
-    for required in ("luciotech_es.qm", "0001_initial_schema.py", "app-icon.svg"):
+    for required in (
+        "luciotech_es.qm",
+        "0001_initial_schema.py",
+        "app-icon.svg",
+        "IBM_Thinkpad_R51.jpg",
+    ):
         assert f'"{required}"' in text
 
 

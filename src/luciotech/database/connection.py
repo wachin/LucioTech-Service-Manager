@@ -8,7 +8,7 @@ from pathlib import Path
 from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 
-from luciotech.utils.paths import database_path
+from luciotech.utils.paths import database_path, demo_database_path, demo_mode_enabled
 
 DATABASE_URL_ENV = "LUCIOTECH_DATABASE_URL"
 
@@ -18,7 +18,14 @@ def sqlite_url(path: Path) -> str:
 
 
 def resolve_database_url() -> str:
-    """URL de la base: variable de entorno si existe, o la ruta por defecto."""
+    """URL de la base: variable de entorno si existe, o la ruta por defecto.
+
+    El modo demo gana incluso sobre `LUCIOTECH_DATABASE_URL`: si no fuera así, las
+    pruebas o una instalación con la variable apuntando a otra base mezclarían los
+    datos ficticios con los reales.
+    """
+    if demo_mode_enabled():
+        return sqlite_url(demo_database_path())
     return os.environ.get(DATABASE_URL_ENV) or sqlite_url(database_path())
 
 

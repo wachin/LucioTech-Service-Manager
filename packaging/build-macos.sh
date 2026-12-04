@@ -77,6 +77,7 @@ PYTHONPATH="$project_dir/src" "$python" -m nuitka \
     --include-package=luciotech \
     --include-data-dir=src/luciotech/ui/resources=luciotech/ui/resources \
     --include-data-dir=src/luciotech/ui/translations=luciotech/ui/translations \
+    --include-data-dir=src/luciotech/demo/photos=luciotech/demo/photos \
     --include-raw-dir=src/luciotech/database/migrations=luciotech/database/migrations \
     --output-filename="$app_id" \
     --macos-create-app-bundle \
@@ -146,7 +147,7 @@ if ! find "$app_bundle/Contents/Resources" -maxdepth 1 -name '*.icns' | grep -q 
     exit 1
 fi
 # Los datos que la aplicación necesita en tiempo de ejecución tienen que viajar dentro.
-for required in "luciotech_es.qm" "0001_initial_schema.py" "app-icon.svg"; do
+for required in "luciotech_es.qm" "0001_initial_schema.py" "app-icon.svg" "IBM_Thinkpad_R51.jpg"; do
     if ! find "$app_bundle" -name "$required" | grep -q .; then
         echo "Falta '$required' dentro del bundle" >&2
         exit 1
