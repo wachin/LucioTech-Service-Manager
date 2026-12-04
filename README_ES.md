@@ -502,6 +502,15 @@ base de demostración. También se puede arrancar directamente con
 
 Las dos fotografías están acreditadas en `src/luciotech/demo/photos/CREDITS.md`.
 
+### Encontrar órdenes rápidamente
+
+Las tarjetas del Inicio son clicables: cada una abre la pestaña Órdenes ya filtrada (recibidos
+hoy, un estado concreto, con saldo pendiente, entregados este mes). En la tabla de Órdenes se
+puede ordenar por cualquier columna —fechas e importes se ordenan como tales—, mostrar u
+ocultar columnas desde el menú contextual de la cabecera y cambiar su ancho; la disposición se
+recuerda. Con el botón derecho sobre una fila se abre la orden, se imprime su comprobante o se
+envía a la papelera, y **Exportar CSV** guarda la lista actual con las columnas visibles.
+
 ### Usar una base de datos temporal
 
 Para mantener los datos de prueba aparte de los reales, inicia la aplicación con una base de datos temporal.

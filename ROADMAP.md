@@ -741,7 +741,9 @@ Cards must be clickable to open the corresponding filtered list.
 ### Checklist §6
 
 - [x] Cards showing live counts
-- [ ] Cards clickable to navigate to filtered list
+- [x] Cards clickable to navigate to filtered list (paso 23; cada tarjeta emite un `OrderFilter`
+      y la ventana abre Órdenes con él aplicado, incluidos los períodos «recibidos hoy» y
+      «entregados este mes»)
 - [ ] Latest orders list
 - [ ] Upcoming delivery list
 - [ ] Overdue orders list
@@ -1228,12 +1230,12 @@ Search must run on typing, with a short delay to avoid excessive queries (deboun
 ### Checklist §10
 
 - [ ] Table with all defined columns
-- [ ] Column sorting
-- [ ] Column visibility toggle
-- [ ] Column width persistence (QSettings)
+- [x] Column sorting (paso 23; fechas e importes ordenan por su valor, no por texto)
+- [x] Column visibility toggle (paso 23; menú de la cabecera, siempre queda una columna)
+- [x] Column width persistence (QSettings) (paso 23; anchos y visibilidad se guardan juntos)
 - [x] Double-click opens order
-- [ ] Context menu
-- [ ] CSV export
+- [x] Context menu (paso 23; abrir, imprimir comprobante y enviar a la papelera)
+- [x] CSV export (paso 23; exporta las columnas visibles del listado filtrado)
 - [ ] Print list
 - [ ] Multiple selection
 - [ ] All filters implemented

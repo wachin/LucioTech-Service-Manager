@@ -485,6 +485,15 @@ the fictional orders stay in the demo database. You can also start directly with
 
 The two photographs are credited in `src/luciotech/demo/photos/CREDITS.md`.
 
+### Finding orders quickly
+
+The Home cards are clickable: each one opens the Orders tab already filtered (received today,
+a given status, with an outstanding balance, delivered this month). In the Orders table you
+can sort by any column —dates and amounts sort numerically—, right-click the header to show
+or hide columns, and resize them; the layout is remembered. Right-click a row to open the
+order, print its receipt or move it to the trash, and use **Export CSV** to save the current
+list with the columns you have visible.
+
 ### Use a temporary database
 
 To keep test data apart from real data, start the application with a temporary database.

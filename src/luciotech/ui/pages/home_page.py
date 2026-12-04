@@ -5,16 +5,51 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal
 
+from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QFrame, QGridLayout, QLabel, QVBoxLayout, QWidget
 from sqlalchemy.orm import Session, sessionmaker
 
 from luciotech.config import DEFAULT_CURRENCY
+from luciotech.database.enums import OrderState
 from luciotech.services.dashboard_service import DashboardCounts, dashboard_counts
+from luciotech.services.order_query_service import (
+    PERIOD_DELIVERED_THIS_MONTH,
+    PERIOD_RECEIVED_TODAY,
+    OrderFilter,
+)
 
 CARDS_PER_ROW = 4
 
 
+class _DashboardCard(QFrame):
+    """Tarjeta que se puede pulsar con ratón o teclado (§6 y §22)."""
+
+    clicked = pyqtSignal()
+
+    def __init__(self, caption: str, name: str, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName(name)
+        self.setFrameShape(QFrame.Shape.StyledPanel)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setToolTip(caption)
+
+    def mousePressEvent(self, event) -> None:  # noqa: N802 (nombre de Qt)
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.clicked.emit()
+        super().mousePressEvent(event)
+
+    def keyPressEvent(self, event) -> None:  # noqa: N802 (nombre de Qt)
+        if event.key() in (Qt.Key.Key_Enter, Qt.Key.Key_Return, Qt.Key.Key_Space):
+            self.clicked.emit()
+            return
+        super().keyPressEvent(event)
+
+
 class HomePage(QWidget):
+    filter_requested = pyqtSignal(object)
+    """Pide a la ventana principal que abra Órdenes con el filtro indicado."""
+
     def __init__(
         self, session_factory: sessionmaker[Session], parent: QWidget | None = None
     ) -> None:
@@ -30,7 +65,12 @@ class HomePage(QWidget):
 
         grid = QGridLayout()
         for index, (key, caption) in enumerate(self._card_specs()):
-            card, value = self._make_card(caption)
+            card, value = self._make_card(caption, key)
+            card.clicked.connect(
+                lambda _checked=False, item=key: self.filter_requested.emit(
+                    self._filter_for(item)
+                )
+            )
             self._values[key] = value
             grid.addWidget(card, index // CARDS_PER_ROW, index % CARDS_PER_ROW)
 
@@ -60,9 +100,27 @@ class HomePage(QWidget):
             ("monthly_income", self.tr("Income this month")),
         ]
 
-    def _make_card(self, caption: str) -> tuple[QFrame, QLabel]:
-        card = QFrame()
-        card.setFrameShape(QFrame.Shape.StyledPanel)
+    def _filter_for(self, key: str) -> OrderFilter:
+        """Traduce una tarjeta en el filtro que abre su lista de órdenes."""
+        states = {
+            "pending_diagnosis": OrderState.PENDIENTE_DIAGNOSTICO,
+            "under_repair": OrderState.EN_REPARACION,
+            "awaiting_approval": OrderState.ESPERANDO_APROBACION,
+            "ready_for_delivery": OrderState.LISTO_PARA_ENTREGAR,
+        }
+        if key in states:
+            return OrderFilter(estado=states[key].value)
+        if key == "received_today":
+            return OrderFilter(period=PERIOD_RECEIVED_TODAY)
+        if key in ("delivered_this_month", "monthly_income"):
+            return OrderFilter(period=PERIOD_DELIVERED_THIS_MONTH)
+        if key == "outstanding_balance":
+            return OrderFilter(solo_con_saldo=True)
+        return OrderFilter()
+
+    def _make_card(self, caption: str, key: str) -> tuple[QFrame, QLabel]:
+        card = _DashboardCard(caption, f"dashboardCard_{key}", self)
+        card.setToolTip(self.tr("Show orders: %1").replace("%1", caption))
         caption_label = QLabel(caption)
         caption_label.setWordWrap(True)
         value_label = QLabel("–")

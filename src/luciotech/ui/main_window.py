@@ -22,6 +22,7 @@ from PyQt6.QtWidgets import (
 from sqlalchemy.orm import Session, sessionmaker
 
 from luciotech.config import APP_CONFIG, INACTIVITY_LOCK_MINUTES
+from luciotech.services.order_query_service import OrderFilter
 from luciotech.services.settings_service import tax_settings
 from luciotech.services.totals_service import recalculate_stored_totals
 from luciotech.services.user_service import DEFAULT_CURRENT_USER, CurrentUser
@@ -99,6 +100,7 @@ class MainWindow(QMainWindow):
         self._tabs.addTab(self._trash, self.tr("Trash"))
         self.setCentralWidget(self._tabs)
 
+        self._home.filter_requested.connect(self._show_orders_filter)
         self._customers.data_changed.connect(self.refresh_all)
         self._equipment.data_changed.connect(self.refresh_all)
         self._orders.data_changed.connect(self.refresh_all)
@@ -156,6 +158,11 @@ class MainWindow(QMainWindow):
         self._equipment.refresh()
         self._reports.refresh()
         self._trash.refresh()
+
+    def _show_orders_filter(self, flt: OrderFilter) -> None:
+        """Las tarjetas del Inicio llevan a la lista ya filtrada (§6)."""
+        self._orders.apply_filter(flt)
+        self._tabs.setCurrentWidget(self._orders)
 
     def _show_session(self) -> None:
         """Quién está dentro, a la vista y sin ocupar sitio en la barra de pestañas."""

@@ -810,6 +810,11 @@ Do you want to save anyway?</source>
         <source>Income this month</source>
         <translation type="unfinished">Ingresos del mes</translation>
     </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/home_page.py" line="123" />
+        <source>Show orders: %1</source>
+        <translation>Mostrar órdenes: %1</translation>
+    </message>
 </context>
 <context>
     <name>LoginDialog</name>
@@ -2845,6 +2850,51 @@ Do you want to continue?</source>
         <location filename="../src/luciotech/ui/pages/orders_page.py" line="238" />
         <source>Close</source>
         <translation type="unfinished">Cerrar</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/orders_page.py" line="108" />
+        <source>Any date</source>
+        <translation>Cualquier fecha</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/orders_page.py" line="109" />
+        <source>Received today</source>
+        <translation>Recibidos hoy</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/orders_page.py" line="110" />
+        <source>Delivered this month</source>
+        <translation>Entregados este mes</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/orders_page.py" line="111" />
+        <source>Export CSV</source>
+        <translation>Exportar CSV</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/orders_page.py" line="372" />
+        <source>CSV (*.csv)</source>
+        <translation>CSV (*.csv)</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/orders_page.py" line="350" />
+        <source>&amp;Open order</source>
+        <translation>&amp;Abrir orden</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/orders_page.py" line="351" />
+        <source>Print &amp;receipt</source>
+        <translation>Imprimir &amp;comprobante</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/orders_page.py" line="352" />
+        <source>&amp;Move to trash</source>
+        <translation>Mover a la &amp;papelera</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/orders_page.py" line="376" />
+        <source>Orders</source>
+        <translation>Órdenes</translation>
     </message>
 </context>
 <context>
