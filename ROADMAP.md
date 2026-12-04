@@ -1942,17 +1942,18 @@ Suggested tool: **`python-appimage`** or **`appimagetool`** with a bundled virtu
 
 Suggested tool: **Nuitka** 
 
-Decidido: **Nuitka con `--standalone` y NSIS**, siguiendo el patrón que ya se usó en Lucio IVA
-Calculator. Nuitka compila a C con MSVC en lugar de empaquetar bytecode, y por eso los
-antivirus lo marcan menos que un build de PyInstaller. `--standalone` (carpeta con el `.exe` y
-sus dependencias) se prefiere a un único archivo autocontenido porque este último se
-descomprime en `%TEMP%` en cada arranque, que es justo el patrón que más falsos positivos
-genera.
+Decidido: **Nuitka con `--standalone`**. En 0.1.0 se usó NSIS siguiendo el patrón de Lucio IVA
+Calculator; desde 0.1.1 se usa **WiX v5 (MSI)** y firma Authenticode opcional, porque el EXE
+autocontenedor de NSIS tenía un `overlay` que un motor de ML marcaba como sospechoso (1/68,
+Trapmine) mientras los otros 67 lo daban por limpio. Nuitka compila a C con MSVC en lugar de
+empaquetar bytecode; `--standalone` (carpeta con el `.exe` y sus dependencias) se prefiere a
+un único archivo autocontenido, que se descomprime en `%TEMP%` en cada arranque. Ni el MSI ni
+la firma garantizan cero avisos: la firma es un ancla de reputación.
 
 Se entregan dos formatos por release:
 
 ```text
-LucioTechServiceManager-<versión>-setup.exe                     (instalador NSIS, por usuario)
+LucioTechServiceManager-<versión>-windows-x64.msi               (instalador MSI WiX, por usuario)
 LucioTechServiceManager-<versión>-Windows-x64-portable.zip      (ZIP portable)
 ```
 
@@ -1999,10 +2000,9 @@ por plataforma.
 
 - [x] `.deb` build script (paso 20, `1f9d297`; compilado y arrancado por GitHub Actions)
 - [x] AppImage build script (paso 20, `1f9d297`; compilado y arrancado por GitHub Actions)
-- [x] Nuitka (paso 20, `1f9d297`; Nuitka 4.4.1 + NSIS 3.13, `.exe`, instalador y ZIP con
-      prueba de arranque en la CI)
-- [x] Icons in multiple sizes (paso 19, `98904f2`; los 8 PNG, el `.ico` de 7 tamaños y los dos
-      BMP de NSIS)
+- [x] Nuitka (paso 20, `1f9d297`; Nuitka 4.4.1, `.exe`, MSI WiX y ZIP con prueba de arranque
+      en la CI; NSIS se sustituyó en 0.1.1 por el falso positivo de Trapmine)
+- [x] Icons in multiple sizes (paso 19, `98904f2`; los 8 PNG y el `.ico` de 7 tamaños)
 - [x] `.desktop` file (paso 20, `1f9d297`; con ID invertido para AppStream)
 - [x] AppStream metadata (paso 20, `1f9d297`; `appstreamcli` valida sin errores)
 - [x] License included (paso 21, `de8bfc4`; `.deb`, AppImage, instalador y ZIP portable copian

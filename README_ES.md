@@ -675,7 +675,7 @@ Si no quieres crear un entorno virtual, en la página de *releases* del reposito
 
 | Archivo | Para qué |
 |---|---|
-| `LucioTechServiceManager-<versión>-setup.exe` | Instalador para Windows |
+| `LucioTechServiceManager-<versión>-windows-x64.msi` | Instalador MSI para Windows |
 | `LucioTechServiceManager-<versión>-Windows-x64-portable.zip` | Windows portable, sin instalar |
 | `luciotech-service-manager_<versión>_amd64.deb` | Debian, Ubuntu y MX Linux |
 | `luciotech-service-manager-<versión>-x86_64.AppImage` | Cualquier distribución de Linux |
@@ -683,9 +683,9 @@ Si no quieres crear un entorno virtual, en la página de *releases* del reposito
 
 ### Windows
 
-El instalador **no pide permisos de administrador**: instala en `%LOCALAPPDATA%\Programs\LucioTechServiceManager` y crea los accesos del menú Inicio y del escritorio. Al terminar, la casilla final abre el programa.
+El MSI **no pide permisos de administrador**: instala en `%LOCALAPPDATA%\Programs\LucioTechServiceManager` y crea los accesos del menú Inicio y del escritorio (este último se puede desactivar con `msiexec /i <msi> INSTALLDESKTOPSHORTCUT=0`).
 
-Para desinstalarlo: **Configuración ▸ Aplicaciones**, o el acceso **Uninstall** de su carpeta del menú Inicio. Los datos —la base de datos, las fotos y los respaldos— viven en `%APPDATA%\luciotech-service-manager` y **no se borran** al desinstalar, porque son del taller.
+Para desinstalarlo: **Configuración ▸ Aplicaciones**. Los datos —la base de datos, las fotos y los respaldos— viven en `%APPDATA%\luciotech-service-manager`, fuera de la carpeta de instalación, y **no se borran** al desinstalar, porque son del taller.
 
 La versión portable no instala nada: descomprime el ZIP y ejecuta `LucioTechServiceManager\luciotech-service-manager.exe`.
 
@@ -716,7 +716,7 @@ sha256sum -c SHA256SUMS.txt
 En Windows, con PowerShell:
 
 ```powershell
-Get-FileHash .\LucioTechServiceManager-0.1.0-setup.exe -Algorithm SHA256
+Get-FileHash .\LucioTechServiceManager-0.1.0-windows-x64.msi -Algorithm SHA256
 ```
 
 El valor tiene que coincidir con la línea de ese archivo en `SHA256SUMS.txt`.

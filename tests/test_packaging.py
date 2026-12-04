@@ -1,7 +1,7 @@
 """Pruebas de los metadatos de empaquetado (§24).
 
 No compilan el paquete: comprueban que el `.desktop`, el AppStream, los iconos, el
-instalador de Windows y los scripts existen, son coherentes con `config.py` y están bien
+instalador MSI de Windows y los scripts existen, son coherentes con `config.py` y están bien
 formados, para que una compilación futura no falle por un detalle tonto.
 """
 
@@ -123,8 +123,9 @@ def test_every_package_carries_the_license() -> None:
     assert "Copy-Item (Join-Path $root \"LICENSE\")" in windows
     assert '"$distDir\\LICENSE"' in windows
 
-    nsis = (PACKAGING / "luciotech-service-manager.nsi").read_text(encoding="utf-8")
-    assert 'File "LICENSE"' in nsis
+    wxs = (PACKAGING / "luciotech-service-manager.wxs").read_text(encoding="utf-8")
+    assert 'Id="LicenseFile"' in wxs
+    assert '$(var.LicensePath)' in wxs
 
 
 # --------------------------------------------------------------------------------------
@@ -214,46 +215,49 @@ def test_the_windows_icon_contains_every_size() -> None:
     assert sizes == [16, 24, 32, 48, 64, 128, 256]
 
 
-def test_the_installer_bitmaps_have_the_sizes_nsis_requires() -> None:
-    """MUI exige 164x314 para la bienvenida y 150x57 para la cabecera, en BMP de 24 bits."""
-    for name, expected in (("nsis-welcome.bmp", (164, 314)), ("nsis-header.bmp", (150, 57))):
-        data = (PACKAGING / "icons" / name).read_bytes()
-        assert data[:2] == b"BM", f"{name} no es un BMP"
-        header_size = struct.unpack("<I", data[14:18])[0]
-        width, height = struct.unpack("<ii", data[18:26])
-        bit_count = struct.unpack("<H", data[28:30])[0]
+def test_the_msi_authoring_is_complete() -> None:
+    text = (PACKAGING / f"{APP_CONFIG.app_id}.wxs").read_text(encoding="utf-8")
 
-        assert header_size == 40
-        assert (width, height) == expected
-        assert bit_count == 24, f"{name} debe ser de 24 bits"
-
-
-def test_the_nsis_script_is_complete() -> None:
-    text = (PACKAGING / f"{APP_CONFIG.app_id}.nsi").read_text(encoding="utf-8")
-
-    assert '!define APP_NAME "LucioTech Service Manager"' in text
+    # Paquete por usuario: no pide UAC y se instala bajo %LOCALAPPDATA%.
+    assert 'Scope="perUser"' in text
+    assert 'Id="LocalAppDataFolder"' in text
+    assert 'Name="LucioTechServiceManager"' in text
+    assert 'Name="Programs"' in text
+    # Actualizaciones: el UpgradeCode fijo permite que una versión reemplace a otra.
+    assert re.search(r'UpgradeCode="[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}"', text)
+    assert "<MajorUpgrade" in text
+    # La versión y la ruta de la compilación las inyecta build-windows.ps1.
+    assert "$(var.Version)" in text
+    assert "$(var.BinDir)" in text
+    assert "$(var.IconPath)" in text
     assert "luciotech-service-manager.exe" in text
-    # Instalación por usuario: sin UAC ni permisos de administrador.
-    assert "RequestExecutionLevel user" in text
-    assert r'InstallDir "$LOCALAPPDATA\Programs\${APP_DIR}"' in text
-    assert "!insertmacro MUI_PAGE_WELCOME" in text
-    assert "!insertmacro MUI_UNPAGE_CONFIRM" in text
-    assert "WriteUninstaller" in text
-    assert "DeleteRegKey HKCU" in text
-    assert "!insertmacro MUI_LANGUAGE \"Spanish\"" in text
-    # Valores que el script de compilación sustituye por la versión real.
-    assert '!define VERSION "' in text
-    assert '!define INSTALLER_NAME "' in text
-    assert '"DisplayVersion" "' in text
+    # Accesos y desinstalación estándar de MSI: no hay las páginas de NSIS.
+    assert 'Id="StartMenuShortcut"' in text
+    assert 'Id="DesktopShortcut"' in text
+    assert "WixUI_InstallDir" in text
 
 
-def test_the_nsis_script_does_not_delete_user_data() -> None:
-    """La base, las fotos y los respaldos viven en %APPDATA% y sobreviven a la desinstalación."""
-    text = (PACKAGING / f"{APP_CONFIG.app_id}.nsi").read_text(encoding="utf-8")
-    uninstall = text.split("Section Uninstall", 1)[1]
+def test_the_msi_does_not_delete_user_data() -> None:
+    """La base, las fotos y los respaldos viven fuera de INSTALLFOLDER y sobreviven."""
+    text = (PACKAGING / f"{APP_CONFIG.app_id}.wxs").read_text(encoding="utf-8")
 
-    assert "$APPDATA" not in uninstall
-    assert "$LOCALAPPDATA\\luciotech" not in uninstall
+    assert "$APPDATA" not in text
+    assert "RemoveFile" not in text
+    assert "RemoveFolder" not in text
+
+
+def test_the_windows_signing_script_is_ready() -> None:
+    """Firma Authenticode opcional: sin secretos avisa, con certificado usa signtool."""
+    text = (PACKAGING / "sign-windows.ps1").read_text(encoding="utf-8")
+
+    assert "WINDOWS_CERTIFICATE" in text
+    assert "AZURE_TENANT_ID" in text
+    assert "signtool" in text
+    assert "/fd" in text and "SHA256" in text
+    assert "/tr" in text
+    assert "-Required" in text
+    # Un certificado propio no sirve: no daría reputación a antivirus ni a SmartScreen.
+    assert "autofirmado" in text.lower()
 
 
 def test_the_windows_build_uses_nuitka_standalone() -> None:
@@ -293,11 +297,17 @@ def test_the_windows_build_includes_the_alembic_migrations() -> None:
 def test_the_windows_build_produces_installer_and_portable_zip() -> None:
     text = (PACKAGING / "build-windows.ps1").read_text(encoding="utf-8")
 
-    assert "makensis" in text
+    assert 'throw "wix build' in text  # Mensaje de error, no una llamada makensis.
+    assert "'build'" in text
+    assert "WixToolset.UI.wixext" in text
+    assert "makensis" not in text
+    assert ".wxs" in text
+    assert "-windows-x64.msi" in text
     assert "Compress-Archive" in text
     assert "-Windows-x64-portable.zip" in text
-    assert "-setup.exe" in text
     assert "--smoke-test" in text
+    # Se firma el ejecutable antes de meterlo en el ZIP y el MSI después de crearlo.
+    assert text.count("& (Join-Path $PSScriptRoot 'sign-windows.ps1')") == 2
     # El .exe se compila sin consola: hay que esperarlo con Start-Process para leer el código.
     assert "Start-Process" in text
 
@@ -381,13 +391,18 @@ def test_the_workflow_does_not_write_a_checksum_per_platform() -> None:
     assert text.count("sha256sum -- *") == 1
 
 
-def test_the_windows_build_job_installs_nsis_and_the_qt_tools() -> None:
+def test_the_windows_build_job_installs_wix_and_the_qt_tools() -> None:
     windows = _workflow_jobs()["windows"]
 
-    assert "choco install nsis" in windows
+    assert "choco install nsis" not in windows
+    assert "dotnet tool install --global wix --version 5.0.2" in windows
+    assert "WixToolset.UI.wixext" in windows
+    assert "setup-dotnet" in windows
     assert "install-qt-action" in windows
     assert "packaging/requirements-build.txt" in windows
     assert "build-windows.ps1" in windows
+    # Los secretos de firma se pasan al script, nunca se escriben en el repositorio.
+    assert "WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}" in windows
 
 
 def test_python_is_pinned_after_install_qt_action() -> None:
@@ -419,8 +434,10 @@ def test_the_windows_smoke_test_runs_the_packaged_program() -> None:
     smoke = _workflow_jobs()["windows-smoke"]
 
     assert "--smoke-test" in smoke
-    # El instalador se prueba en silencio: en el servidor nadie puede pulsar Siguiente.
-    assert '"/S"' in smoke
+    # El MSI se prueba en silencio: en el servidor nadie puede pulsar Siguiente.
+    assert "msiexec.exe" in smoke
+    assert '"/qn"' in smoke
+    assert "windows-x64.msi" in smoke
     assert "Expand-Archive" in smoke
 
 

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Instalador MSI de Windows (§24). Se compila con WiX v5 desde build-windows.ps1.
+
+  A diferencia del antiguo NSIS, un MSI es un paquete estructurado (no un EXE con un
+  overlay autocontenedor), admite actualizaciones por UpgradeCode y puede firmarse con
+  Authenticode. La firma la aplica sign-windows.ps1 cuando hay secretos configurados.
+
+  La instalación es por usuario: %LOCALAPPDATA%\Programs\LucioTechServiceManager.
+  Los datos del taller viven en %APPDATA% y %LOCALAPPDATA%\luciotech-service-manager,
+  fuera de INSTALLFOLDER, así que sobreviven a una actualización o desinstalación.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package
+      Name="LucioTech Service Manager"
+      Manufacturer="Ing. Lucio"
+      Version="$(var.Version)"
+      UpgradeCode="073271D8-1F53-4CF6-9857-FD5FE38EC243"
+      Scope="perUser"
+      Compressed="yes"
+      Language="1033">
+
+    <SummaryInformation
+        Description="Recepcion, diagnostico y reparacion de equipos de un servicio tecnico"
+        Manufacturer="Ing. Lucio" />
+
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="Ya hay instalada una version mas reciente de LucioTech Service Manager." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/wachin/LucioTech-Service-Manager" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/wachin/LucioTech-Service-Manager/releases" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="LucioTechServiceManager" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="DesktopFolder" />
+
+    <Feature Id="Main" Title="LucioTech Service Manager" Level="1">
+      <ComponentGroupRef Id="ApplicationFiles" />
+      <ComponentRef Id="LicenseFile" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+    </Feature>
+
+    <!-- El asistente no pide permisos de administrador y no muestra la pagina de licencia
+         de WiX: el LICENSE se instala con el programa y se puede leer desde el menu. -->
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT"
+              Value="LucioTech Service Manager $(var.DisplayVersion) esta instalado. Lo encuentras en el menu Inicio." />
+
+    <!-- 1 por defecto, como en el antiguo NSIS; se puede desactivar con
+         msiexec /i ... INSTALLDESKTOPSHORTCUT=0 -->
+    <Property Id="INSTALLDESKTOPSHORTCUT" Value="1" Secure="yes" />
+  </Package>
+
+  <Fragment>
+    <!-- Toda la distribucion standalone de Nuitka: ejecutable, Qt, migraciones,
+         iconos y traducciones. WiX genera los GUID de componente de forma estable. -->
+    <ComponentGroup Id="ApplicationFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(var.BinDir)\**" />
+    </ComponentGroup>
+
+    <Component Id="LicenseFile" Directory="INSTALLFOLDER"
+               Guid="C1E3B6A0-4D8E-4D0E-9C1B-7E1B7F2E5D44">
+      <File Id="LicenseTxt" Source="$(var.LicensePath)" Name="LICENSE.txt" KeyPath="yes" />
+    </Component>
+
+    <!-- El Target se escribe literalmente porque <Files> genera los Id de archivo;
+         asi el acceso siempre apunta al ejecutable de esta version. -->
+    <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder"
+               Guid="6D6A4E2C-7B1D-4A4F-9F2E-5A0C8B3E2D71">
+      <Shortcut Id="StartMenuLucioTech" Name="LucioTech Service Manager"
+                Description="Gestion de recepcion, diagnostico y reparacion de equipos"
+                Target="[INSTALLFOLDER]luciotech-service-manager.exe"
+                WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" IconIndex="0" />
+      <RegistryValue Root="HKCU" Key="Software\IngLucio\LucioTechServiceManager"
+                     Name="StartMenuShortcut" Value="1" Type="integer" KeyPath="yes" />
+    </Component>
+
+    <Component Id="DesktopShortcut" Directory="DesktopFolder"
+               Guid="A2D8C4F0-9E7B-4C31-8B6A-3D5F1E0C7A92"
+               Condition="INSTALLDESKTOPSHORTCUT">
+      <Shortcut Id="DesktopLucioTech" Name="LucioTech Service Manager"
+                Description="Gestion de recepcion, diagnostico y reparacion de equipos"
+                Target="[INSTALLFOLDER]luciotech-service-manager.exe"
+                WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" IconIndex="0" />
+      <RegistryValue Root="HKCU" Key="Software\IngLucio\LucioTechServiceManager"
+                     Name="DesktopShortcut" Value="1" Type="integer" KeyPath="yes" />
+    </Component>
+  </Fragment>
+</Wix>

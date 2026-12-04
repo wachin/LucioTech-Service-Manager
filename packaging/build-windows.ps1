@@ -1,4 +1,4 @@
-# Construye los paquetes de Windows con Nuitka y NSIS (seccion 24 del ROADMAP).
+# Construye los paquetes de Windows con Nuitka y WiX v5 (seccion 24 del ROADMAP).
 #
 # Uso, desde cualquier carpeta y con el entorno virtual del proyecto ya instalado:
 #
@@ -6,17 +6,19 @@
 #
 # Requisitos de compilacion (solo en la maquina que empaqueta):
 #   - Visual Studio Build Tools con MSVC (Nuitka lo usa para compilar a C).
-#   - NSIS (makensis). Si no esta, se genera el ZIP portable y se avisa.
+#   - WiX v5 (dotnet tool install --global wix --version 5.0.2). Si no esta, se
+#     genera el ZIP portable y se avisa, como antes ocurria con NSIS.
+#   - Opcional: certificado Authenticode en WINDOWS_CERTIFICATE o Azure Trusted
+#     Signing. Sin secretos los paquetes se generan sin firmar (ver sign-windows.ps1).
 #   - Opcional: lrelease de Qt para recompilar las traducciones. Si no esta, se usa el
 #     luciotech_es.qm ya compilado que vive en src\luciotech\ui\translations.
 #
 # Resultado en build\output:
-#   LucioTechServiceManager-<version>-setup.exe
+#   LucioTechServiceManager-<version>-windows-x64.msi
 #   LucioTechServiceManager-<version>-Windows-x64-portable.zip
 #
-# NOTA: este script no se ha podido ejecutar en el equipo de desarrollo porque Nuitka y
-# NSIS no estan instalados (regla 1 de AGENTS.md: los instala el usuario). La compilacion
-# real la hace .github/workflows/build.yml en cada etiqueta v*.
+# NOTA: la compilacion real la hace .github/workflows/build.yml en cada etiqueta v*.
+# En el equipo de desarrollo no se han instalado Nuitka ni WiX (regla 1 de AGENTS.md).
 
 param(
     [switch]$SkipSmokeTest,
@@ -130,9 +132,6 @@ if (-not $builtExe) {
 # 3. Carpeta de distribucion: la misma para el instalador y para el ZIP portable.
 Copy-Item $builtExe.Directory.FullName $appDistDir -Recurse -Force
 Copy-Item (Join-Path $root "LICENSE") "$distDir\" -Force
-Copy-Item (Join-Path $root "packaging\icons\luciotech-service-manager.ico") "$distDir\" -Force
-Copy-Item (Join-Path $root "packaging\icons\nsis-welcome.bmp") "$distDir\" -Force
-Copy-Item (Join-Path $root "packaging\icons\nsis-header.bmp") "$distDir\" -Force
 
 # 4. Comprobacion de arranque del ejecutable recien compilado. Se usa Start-Process
 #    porque el .exe se compila sin consola: con el operador & PowerShell no esperaria a
@@ -150,7 +149,12 @@ if (-not $SkipSmokeTest) {
     }
 }
 
-# 5. ZIP portable.
+# 5. Firma opcional del ejecutable. Se firma antes de meterlo en el ZIP para que la
+#    version portable tambien lleve la firma cuando hay certificado configurado.
+$builtAppExe = Join-Path $appDistDir "$appId.exe"
+& (Join-Path $PSScriptRoot 'sign-windows.ps1') $builtAppExe
+
+# 6. ZIP portable.
 $portableZipPath = Join-Path $outputDir "$distName-$version-Windows-x64-portable.zip"
 if (Test-Path $portableZipPath) {
     Remove-Item $portableZipPath -Force
@@ -158,38 +162,37 @@ if (Test-Path $portableZipPath) {
 Compress-Archive -Path "$distDir\$distName", "$distDir\LICENSE" -DestinationPath $portableZipPath
 Write-Output "ZIP portable: $portableZipPath"
 
-# 6. Instalador NSIS con la version ya puesta.
-$installerName = "$distName-$version-setup.exe"
-$nsiContent = Get-Content (Join-Path $root "packaging\luciotech-service-manager.nsi") -Raw
-$nsiContent = $nsiContent -replace '!define VERSION "[^"]*"', "!define VERSION `"$windowsVersion`""
-$nsiContent = $nsiContent -replace '!define INSTALLER_NAME "[^"]*"', "!define INSTALLER_NAME `"$installerName`""
-$nsiContent = $nsiContent -replace '"DisplayVersion" "[^"]*"', "`"DisplayVersion`" `"$version`""
-Set-Content -Path "$distDir\$appId.nsi" -Value $nsiContent -Encoding UTF8
-
-$makensis = "C:\Program Files (x86)\NSIS\makensis.exe"
-if (-not (Test-Path $makensis)) {
-    $command = Get-Command makensis -ErrorAction SilentlyContinue
-    if ($command) {
-        $makensis = $command.Source
+# 7. Instalador MSI con WiX v5. Un MSI es un paquete estructurado y se puede firmar;
+#    el antiguo NSIS generaba un EXE autocontenedor con un overlay que dispara los
+#    falsos positivos de los antivirus (Deteccion 1/68 de Trapmine en v0.1.0).
+$installerName = "$distName-$version-windows-x64.msi"
+$msiPath = Join-Path $outputDir $installerName
+$wix = Get-Command wix -ErrorAction SilentlyContinue
+if ($wix) {
+    $wixArgs = @(
+        'build'
+        (Join-Path $PSScriptRoot 'luciotech-service-manager.wxs')
+        '-arch', 'x64',
+        '-ext', 'WixToolset.UI.wixext',
+        '-culture', 'en-US',
+        '-d', "Version=$version",
+        '-d', "DisplayVersion=$version",
+        '-d', "BinDir=$appDistDir",
+        '-d', "IconPath=$(Join-Path $root 'packaging\icons\luciotech-service-manager.ico')",
+        '-d', "LicensePath=$(Join-Path $root 'LICENSE')",
+        '-o', $msiPath
+    )
+    & $wix.Source @wixArgs
+    if ($LASTEXITCODE -ne 0) {
+        throw "wix build fallo con codigo $LASTEXITCODE."
     }
-}
-
-if ($makensis -and (Test-Path $makensis)) {
-    Push-Location $distDir
-    try {
-        & $makensis "$distDir\$appId.nsi"
-        if ($LASTEXITCODE -ne 0) {
-            throw "makensis fallo con codigo $LASTEXITCODE."
-        }
-        Move-Item (Join-Path $distDir $installerName) $outputDir -Force
-        Write-Output "Instalador: $(Join-Path $outputDir $installerName)"
-    }
-    finally {
-        Pop-Location
-    }
+    # WiX deja los simbolos al lado: no son parte de la release.
+    Remove-Item -Force -ErrorAction SilentlyContinue ([IO.Path]::ChangeExtension($msiPath, '.wixpdb'))
+    & (Join-Path $PSScriptRoot 'sign-windows.ps1') $msiPath
+    Write-Output "Instalador: $msiPath"
 }
 else {
-    Write-Warning "No se encontro makensis. Se creo el ZIP portable, pero no el instalador."
+    Write-Warning "No se encontro wix. Se creo el ZIP portable, pero no el MSI."
 }
 
 Write-Output ""

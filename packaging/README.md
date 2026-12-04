@@ -11,12 +11,12 @@ compilación.
 | `io.github.wachin.LucioTechServiceManager.desktop` | Entrada del menú de aplicaciones (ID invertido, obligatorio para AppStream) |
 | `luciotech-service-manager.appdata.xml` | Metadatos AppStream (software center) |
 | `luciotech-service-manager.1` | Manual básico (`man luciotech-service-manager`) |
-| `luciotech-service-manager.nsi` | Plantilla del instalador de Windows (NSIS) |
+| `luciotech-service-manager.wxs` | Autoría del MSI de Windows (WiX v5) |
+| `sign-windows.ps1` | Firma Authenticode opcional del ejecutable y del MSI |
 | `icons/hicolor/<N>x<N>/apps/` | Iconos de 16 a 512 px |
 | `icons/luciotech-service-manager.ico` | Icono de Windows (7 tamaños) |
-| `icons/nsis-welcome.bmp`, `icons/nsis-header.bmp` | Imágenes del instalador NSIS |
 | `build-linux.sh` | Compila con Nuitka y saca el `.deb` y el AppImage de una sola distribución |
-| `build-windows.ps1` | Instalador y ZIP portable de Windows con Nuitka + NSIS |
+| `build-windows.ps1` | MSI y ZIP portable de Windows con Nuitka + WiX |
 | `compile-translations.ps1` | Compila los `.ts` en `.qm` antes de empaquetar |
 | `requirements-build.txt` | Dependencias de compilación (Windows y Linux) |
 | `../tools/make-icons.py` | Regenera los PNG, el `.ico` y los BMP desde el SVG |
@@ -31,8 +31,9 @@ La versión sale siempre de un único archivo, `VERSION`, en la raíz del proyec
 .venv/bin/python tools/make-icons.py
 ```
 
-Escribe los PNG del `.deb`/AppImage, el `.ico` de Windows y los dos BMP del instalador. Se
-hace con Qt, sin ImageMagick ni `icotool`.
+Escribe los PNG del `.deb`/AppImage y el `.ico` de Windows. Se hace con Qt, sin ImageMagick
+ni `icotool`. Los BMP del antiguo instalador NSIS ya no se usan: el MSI emplea los recursos
+de la interfaz de WiX.
 
 ## Linux: `.deb` y AppImage
 
@@ -60,23 +61,29 @@ lintian dist/luciotech-service-manager_0.1.0_amd64.deb
 dpkg-deb -c dist/luciotech-service-manager_0.1.0_amd64.deb | head
 ```
 
-## Windows: Nuitka + NSIS
+## Windows: Nuitka + WiX/MSI
 
-Se compila con **Nuitka**, no con PyInstaller. Nuitka traduce el código a C y lo compila con
-MSVC: el ejecutable resultante se parece menos a los binarios que imitan los virus y por eso
-los antivirus lo marcan menos. Además arranca más rápido y no se descomprime en cada
-ejecución.
+Se compila con **Nuitka**, no con PyInstaller, y se usa `--standalone` (una carpeta con el
+`.exe` y sus dependencias) en lugar de `--onefile`: un único archivo que se extrae en `%TEMP%`
+en cada arranque es el patrón que más falsos positivos genera.
 
-Se usa `--standalone` (una carpeta con el `.exe` y sus dependencias) en lugar de `--onefile`
-por el mismo motivo: un único archivo que se extrae en `%TEMP%` en cada arranque es
-justamente el patrón que más falsos positivos genera.
+El instalador pasó de NSIS a **WiX v5 (MSI)** en la versión 0.1.1. El EXE autocontenedor de
+NSIS tenía un *overlay* grande y un único motor (Trapmine) lo marcaba con
+`Malicious.moderate.ml.score` en la v0.1.0; los otros 67 motores lo daban por limpio. Un MSI
+es un paquete estructurado, admite actualizaciones por `UpgradeCode` y se puede firmar con
+Authenticode. Eso **no garantiza** cero detecciones: la firma es un ancla de reputación, no
+una promesa de antivirus.
 
 ### Requisitos en la máquina que compila
 
 - Python 3.10–3.14 con el entorno del proyecto instalado.
 - **Visual Studio Build Tools** con MSVC (Nuitka lo necesita para compilar a C).
-- **NSIS**: `choco install nsis` o el instalador de SourceForge. Si falta, se genera el ZIP
-  portable y se avisa; no se pierde la compilación.
+- **WiX v5**: `dotnet tool install --global wix --version 5.0.2` y
+  `wix extension add -g WixToolset.UI.wixext/5.0.2`. Si falta, se genera el ZIP portable y se
+  avisa; no se pierde la compilación.
+- Firmar (opcional): un certificado de código público en `WINDOWS_CERTIFICATE` (PFX en base64)
+  y `WINDOWS_CERTIFICATE_PASSWORD`, o Azure Trusted Signing. Sin secretos el script avisa y
+  deja los archivos sin firmar. Ver `sign-windows.ps1`.
 - Opcional: `lrelease` de Qt para recompilar las traducciones. Si no está, se usa el
   `luciotech_es.qm` que ya vive en `src/luciotech/ui/translations`.
 
@@ -102,7 +109,7 @@ normal es dejar que lo haga GitHub Actions.
 Resultado en `build\output\`:
 
 ```text
-LucioTechServiceManager-<versión>-setup.exe
+LucioTechServiceManager-<versión>-windows-x64.msi
 LucioTechServiceManager-<versión>-Windows-x64-portable.zip
 ```
 
@@ -134,10 +141,9 @@ en la raíz de la distribución. Era la otra causa del fallo de arranque del pri
 ### Probar el paquete a mano
 
 ```powershell
-# Instalación silenciosa en una carpeta temporal
-$installDir = "$PWD\build\installed-test"
-.\build\output\LucioTechServiceManager-<versión>-setup.exe /S /D=$installDir
-Start-Process "$installDir\LucioTechServiceManager\luciotech-service-manager.exe" `
+# Instalación silenciosa del MSI (por usuario, sin UAC)
+msiexec /i .\build\output\LucioTechServiceManager-<versión>-windows-x64.msi /qn /norestart
+Start-Process "$env:LOCALAPPDATA\Programs\LucioTechServiceManager\luciotech-service-manager.exe" `
     -ArgumentList "--smoke-test" -Wait -PassThru
 Get-Content "$env:TEMP\luciotech-smoke-test.txt"
 
@@ -160,8 +166,8 @@ etiqueta `v*`:
 | Trabajo | Qué hace |
 |---|---|
 | `tests` | Suite completa en Python 3.10, 3.11, 3.12, 3.13 y 3.14 |
-| `windows` | Nuitka + NSIS → instalador y ZIP portable |
-| `windows-smoke` | Instala en silencio, arranca el programa y prueba el ZIP |
+| `windows` | Nuitka + WiX → MSI y ZIP portable; firma si hay secretos |
+| `windows-smoke` | Instala el MSI en silencio, arranca el programa y prueba el ZIP |
 | `linux` | Nuitka → `.deb` y AppImage |
 | `linux-smoke` | Arranca el AppImage y el `.deb` instalado |
 | `release` | Aplana los artefactos, escribe un único `SHA256SUMS.txt` y publica |

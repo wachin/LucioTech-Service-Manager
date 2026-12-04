@@ -8,7 +8,7 @@ name: build
 # esa carpeta. Así el usuario descarga todo junto y `sha256sum -c SHA256SUMS.txt` funciona.
 #
 # Los paquetes de Windows se compilan con Nuitka (carpeta standalone) y se empaquetan con
-# NSIS en un instalador y un ZIP portable. Ver packaging/README.md.
+# WiX v5 en un MSI y un ZIP portable. Ver packaging/README.md.
 
 on:
   push:
@@ -64,7 +64,7 @@ jobs:
         run: python -m pytest -q
 
   windows:
-    name: Windows (Nuitka + NSIS)
+    name: Windows (Nuitka + WiX/MSI)
     runs-on: windows-2025
     steps:
       - name: Checkout
@@ -74,8 +74,21 @@ jobs:
         shell: bash
         run: echo "APP_VERSION=$(cat VERSION)" >> "$GITHUB_ENV"
 
-      - name: Instalar NSIS
-        run: choco install nsis -y
+      # WiX v5 se distribuye como herramienta global de dotnet. El runner trae dotnet,
+      # pero lo fijamos para que la version de la herramienta no cambie sin avisar.
+      - name: Preparar dotnet
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Instalar WiX v5
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          $tools = Join-Path $HOME '.dotnet\tools'
+          $env:PATH = "$tools;$env:PATH"
+          wix extension add -g WixToolset.UI.wixext/5.0.2
+          Add-Content -Path $env:GITHUB_PATH -Value $tools
 
       # lrelease es lo único que se necesita de Qt: compila el .ts en .qm antes de empaquetar.
       - name: Instalar las herramientas de traducción de Qt
@@ -99,7 +112,18 @@ jobs:
       - name: Instalar dependencias de compilación
         run: python -m pip install -r packaging/requirements-build.txt
 
-      - name: Compilar con Nuitka y empaquetar con NSIS
+      # Firma opcional: sin secretos el script avisa y deja los paquetes sin firmar.
+      - name: Compilar con Nuitka y generar el MSI
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          AZURE_CERT_PROFILE: ${{ secrets.AZURE_CERT_PROFILE }}
         run: .\packaging\build-windows.ps1
 
       # Solo se sube lo publicable: nunca un SHA256SUMS.txt por plataforma.
@@ -108,7 +132,7 @@ jobs:
         with:
           name: luciotech-windows
           path: |
-            build/output/LucioTechServiceManager-${{ env.APP_VERSION }}-setup.exe
+            build/output/LucioTechServiceManager-${{ env.APP_VERSION }}-windows-x64.msi
             build/output/LucioTechServiceManager-${{ env.APP_VERSION }}-Windows-x64-portable.zip
           if-no-files-found: error
           retention-days: 7
@@ -131,18 +155,17 @@ jobs:
           name: luciotech-windows
           path: luciotech-windows
 
-      # El .exe se compila sin consola, así que hay que esperarlo con Start-Process y mirar
-      # su código de salida; el informe de la prueba queda en %TEMP%.
-      - name: Instalar en silencio y probar el arranque
+      # El MSI se instala por usuario, sin UAC. El .exe se compila sin consola, así que
+      # hay que esperarlo con Start-Process y mirar su código de salida; el informe de
+      # la prueba queda en %TEMP%.
+      - name: Instalar el MSI en silencio y probar el arranque
         shell: pwsh
         run: |
-          $installer = Resolve-Path ".\luciotech-windows\LucioTechServiceManager-$env:APP_VERSION-setup.exe"
-          $installDir = Join-Path $env:GITHUB_WORKSPACE "installed"
-          if (Test-Path $installDir) { Remove-Item $installDir -Recurse -Force }
-          $install = Start-Process -FilePath $installer -ArgumentList "/S", "/D=$installDir" -Wait -PassThru
-          if ($install.ExitCode -ne 0) { throw "El instalador devolvio $($install.ExitCode)." }
+          $msi = Resolve-Path ".\luciotech-windows\LucioTechServiceManager-$env:APP_VERSION-windows-x64.msi"
+          $install = Start-Process -FilePath msiexec.exe -ArgumentList "/i", "`"$msi`"", "/qn", "/norestart" -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "msiexec devolvio $($install.ExitCode)." }
 
-          $exe = Join-Path $installDir "LucioTechServiceManager\luciotech-service-manager.exe"
+          $exe = Join-Path $env:LOCALAPPDATA "Programs\LucioTechServiceManager\luciotech-service-manager.exe"
           if (-not (Test-Path $exe)) { throw "No se instalo $exe." }
           $run = Start-Process -FilePath $exe -ArgumentList "--smoke-test" -Wait -PassThru
           $report = Join-Path $env:TEMP "luciotech-smoke-test.txt"
@@ -280,7 +303,7 @@ jobs:
           body: |
             Paquetes de LucioTech Service Manager ${{ env.APP_VERSION }}.
 
-            - `LucioTechServiceManager-${{ env.APP_VERSION }}-setup.exe`: instalador para Windows (por usuario, sin permisos de administrador).
+            - `LucioTechServiceManager-${{ env.APP_VERSION }}-windows-x64.msi`: instalador MSI para Windows (por usuario, sin permisos de administrador).
             - `LucioTechServiceManager-${{ env.APP_VERSION }}-Windows-x64-portable.zip`: versión portable para Windows; descomprimir y ejecutar `LucioTechServiceManager/luciotech-service-manager.exe`.
             - `luciotech-service-manager_${{ env.APP_VERSION }}_amd64.deb`: paquete para Debian, Ubuntu y MX Linux.
             - `luciotech-service-manager-${{ env.APP_VERSION }}-x86_64.AppImage`: AppImage para cualquier distribución de Linux.

@@ -649,7 +649,7 @@ If you would rather not set up a virtual environment, the repository's *releases
 
 | File | What it is for |
 |---|---|
-| `LucioTechServiceManager-<version>-setup.exe` | Windows installer |
+| `LucioTechServiceManager-<version>-windows-x64.msi` | Windows MSI installer |
 | `LucioTechServiceManager-<version>-Windows-x64-portable.zip` | Windows portable, nothing to install |
 | `luciotech-service-manager_<version>_amd64.deb` | Debian, Ubuntu and MX Linux |
 | `luciotech-service-manager-<version>-x86_64.AppImage` | Any Linux distribution |
@@ -657,9 +657,9 @@ If you would rather not set up a virtual environment, the repository's *releases
 
 ### Windows
 
-The installer **does not ask for administrator rights**: it installs into `%LOCALAPPDATA%\Programs\LucioTechServiceManager` and creates the Start Menu and desktop shortcuts. The final checkbox opens the program.
+The MSI **does not ask for administrator rights**: it installs into `%LOCALAPPDATA%\Programs\LucioTechServiceManager` and creates Start Menu and desktop shortcuts (the latter can be disabled with `msiexec /i <msi> INSTALLDESKTOPSHORTCUT=0`).
 
-To uninstall: **Settings ▸ Apps**, or the **Uninstall** shortcut in its Start Menu folder. Your data — the database, the photos and the backups — lives in `%APPDATA%\luciotech-service-manager` and is **not deleted** on uninstall, because it belongs to the workshop.
+To uninstall: **Settings ▸ Apps**. Your data — the database, the photos and the backups — lives in `%APPDATA%\luciotech-service-manager`, outside the installation folder, and is **not deleted** on uninstall, because it belongs to the workshop.
 
 The portable version installs nothing: unzip it and run `LucioTechServiceManager\luciotech-service-manager.exe`.
 
@@ -690,7 +690,7 @@ sha256sum -c SHA256SUMS.txt
 On Windows, with PowerShell:
 
 ```powershell
-Get-FileHash .\LucioTechServiceManager-0.1.0-setup.exe -Algorithm SHA256
+Get-FileHash .\LucioTechServiceManager-0.1.0-windows-x64.msi -Algorithm SHA256
 ```
 
 The value must match the line for that file in `SHA256SUMS.txt`.
