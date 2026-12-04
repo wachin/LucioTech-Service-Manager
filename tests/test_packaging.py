@@ -88,7 +88,7 @@ def test_every_icon_size_exists_and_is_a_png() -> None:
         assert icon.stat().st_size > 100
 
 
-@pytest.mark.parametrize("script", ["build-linux.sh", "build-windows.ps1"])
+@pytest.mark.parametrize("script", ["build-linux.sh", "build-macos.sh", "build-windows.ps1"])
 def test_build_scripts_exist_and_are_not_empty(script: str) -> None:
     path = PACKAGING / script
     assert path.is_file()
@@ -108,6 +108,12 @@ def test_the_build_scripts_reference_the_project_files() -> None:
     assert DESKTOP_FILE in linux
     assert "appimagetool" in linux
     assert "AppRun" in linux
+    # Los cuatro formatos salen de la misma distribución de Nuitka.
+    assert "nfpm" in linux
+    assert ".rpm" in linux
+    assert ".tar.gz" in linux
+    # La arquitectura se puede fijar para el runner ARM.
+    assert 'arch="${ARCH:-$(uname -m)}"' in linux
     # Los metadatos de AppStream deben viajar dentro del AppDir: sin ellos appimagetool
     # avisa y la aplicación no aparece en las tiendas.
     assert "luciotech-service-manager.appdata.xml" in linux
@@ -117,7 +123,7 @@ def test_the_build_scripts_reference_the_project_files() -> None:
 def test_every_package_carries_the_license() -> None:
     """El `.deb`, el AppImage, el instalador y el ZIP deben incluir LICENSE (§24)."""
     linux = (PACKAGING / "build-linux.sh").read_text(encoding="utf-8")
-    assert linux.count("cp LICENSE") == 2  # una para el .deb, otra para el AppDir
+    assert linux.count("cp LICENSE") == 3  # .deb, .tar.gz y AppDir
 
     windows = (PACKAGING / "build-windows.ps1").read_text(encoding="utf-8")
     assert "Copy-Item (Join-Path $root \"LICENSE\")" in windows
@@ -126,6 +132,9 @@ def test_every_package_carries_the_license() -> None:
     wxs = (PACKAGING / "luciotech-service-manager.wxs").read_text(encoding="utf-8")
     assert 'Id="LicenseFile"' in wxs
     assert '$(var.LicensePath)' in wxs
+
+    macos = (PACKAGING / "build-macos.sh").read_text(encoding="utf-8")
+    assert macos.count("cp LICENSE") == 2  # bundle .app y DMG
 
 
 # --------------------------------------------------------------------------------------
@@ -141,12 +150,28 @@ def test_the_version_file_matches_config_and_pyproject() -> None:
     assert read_toml(ROOT / "pyproject.toml")["project"]["version"] == version
 
 
-@pytest.mark.parametrize("script", ["build-linux.sh", "build-windows.ps1"])
+@pytest.mark.parametrize("script", ["build-linux.sh", "build-macos.sh", "build-windows.ps1"])
 def test_the_build_scripts_read_the_version_file(script: str) -> None:
     text = (PACKAGING / script).read_text(encoding="utf-8")
     assert "VERSION" in text
     # La versión ya no se extrae con un `sed` sobre config.py.
     assert "config.py" not in text
+
+
+def test_the_macos_build_creates_a_notarizable_app_bundle() -> None:
+    """El DMG lleva un .app real, con icono .icns generado y prueba de arranque."""
+    text = (PACKAGING / "build-macos.sh").read_text(encoding="utf-8")
+
+    assert "--standalone" in text
+    assert "--macos-create-app-bundle" in text
+    assert "--macos-app-icon" in text
+    assert "--include-raw-dir=src/luciotech/database/migrations" in text
+    assert "iconutil" in text and "sips" in text
+    assert "hdiutil create" in text
+    assert "--smoke-test" in text
+    # La prueba usa datos temporales: no debe tocar ~/Library del runner.
+    assert 'XDG_DATA_HOME="$smoke_data/data"' in text
+    assert 'XDG_STATE_HOME="$smoke_data/state"' in text
 
 
 def test_the_linux_build_compiles_with_nuitka_instead_of_copying_a_venv() -> None:
@@ -302,9 +327,10 @@ def test_the_windows_build_produces_installer_and_portable_zip() -> None:
     assert "WixToolset.UI.wixext" in text
     assert "makensis" not in text
     assert ".wxs" in text
-    assert "-windows-x64.msi" in text
+    assert "-windows-$archTag.msi" in text
     assert "Compress-Archive" in text
-    assert "-Windows-x64-portable.zip" in text
+    assert "-Windows-$archTag-portable.zip" in text
+    assert 'ValidateSet("x64", "arm64")' in text
     assert "--smoke-test" in text
     # Se firma el ejecutable antes de meterlo en el ZIP y el MSI después de crearlo.
     assert text.count("& (Join-Path $PSScriptRoot 'sign-windows.ps1')") == 2
@@ -354,7 +380,19 @@ def _workflow_jobs() -> dict[str, str]:
 
 def test_the_workflow_has_the_expected_jobs() -> None:
     jobs = _workflow_jobs()
-    for name in ("tests", "windows", "windows-smoke", "linux", "linux-smoke", "release"):
+    for name in (
+        "tests",
+        "windows",
+        "windows-smoke",
+        "windows-arm64",
+        "windows-arm64-smoke",
+        "linux",
+        "linux-smoke",
+        "linux-arm",
+        "linux-arm-smoke",
+        "macos",
+        "release",
+    ):
         assert name in jobs, f"falta el trabajo {name}"
 
 
@@ -427,7 +465,29 @@ def test_the_linux_build_job_compiles_with_nuitka() -> None:
     assert "build-linux.sh" in linux
     # patchelf es obligatorio para que Nuitka deje una distribución reubicable.
     assert "patchelf" in linux
-    assert "dist/*.deb" in linux and "dist/*.AppImage" in linux
+    for pattern in ("dist/*.deb", "dist/*.AppImage", "dist/*.rpm", "dist/*.tar.gz"):
+        assert pattern in linux
+
+
+def test_the_macos_job_builds_arm64_and_intel() -> None:
+    macos = _workflow_jobs()["macos"]
+
+    assert "macos-15" in macos
+    assert "macos-15-intel" in macos
+    assert "build-macos.sh" in macos
+    assert "dist/*.dmg" in macos
+
+
+def test_the_arm_jobs_use_arm_runners() -> None:
+    jobs = _workflow_jobs()
+
+    assert "windows-11-arm" in jobs["windows-arm64"]
+    assert "-Arch arm64" in jobs["windows-arm64"]
+    assert "windows-arm64.msi" in jobs["windows-arm64"]
+
+    assert "ubuntu-24.04-arm" in jobs["linux-arm"]
+    assert "build-linux.sh" in jobs["linux-arm"]
+    assert "dist/*.rpm" in jobs["linux-arm"]
 
 
 def test_the_windows_smoke_test_runs_the_packaged_program() -> None:

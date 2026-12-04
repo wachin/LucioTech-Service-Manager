@@ -21,6 +21,8 @@
 # En el equipo de desarrollo no se han instalado Nuitka ni WiX (regla 1 de AGENTS.md).
 
 param(
+    [ValidateSet("x64", "arm64")]
+    [string]$Arch = "x64",
     [switch]$SkipSmokeTest,
     [string]$PythonExe = ""
 )
@@ -46,6 +48,8 @@ if (-not $version) {
 }
 # Windows exige cuatro numeros en la version del archivo.
 $windowsVersion = "$version.0"
+$archTag = if ($Arch -eq "arm64") { "arm64" } else { "x64" }
+Write-Output "Arquitectura: $Arch"
 
 # Interprete: el .venv del proyecto, o cualquiera de los .venvNNN que se usan para probar
 # las versiones soportadas. En la CI no hay ninguno y se usa el python del sistema.
@@ -75,13 +79,23 @@ Write-Output "Compilando con Nuitka $version ..."
 # Compilador de C. Se prefiere MSVC (es el que hay en la CI); si la maquina no tiene las
 # Build Tools con la carga de trabajo de C++, se usa MinGW64, que Nuitka descarga solo.
 $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+$vcComponent = if ($Arch -eq "arm64") {
+    "Microsoft.VisualStudio.Component.VC.Tools.ARM64"
+}
+else {
+    "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"
+}
 $msvcPath = $null
 if (Test-Path $vswhere) {
-    $msvcPath = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath 2>$null
+    $msvcPath = & $vswhere -latest -products '*' -requires $vcComponent -property installationPath 2>$null
 }
 if ($msvcPath) {
     Write-Output "  compilador: MSVC ($msvcPath)"
     $compilerArgs = @("--msvc=latest")
+}
+elseif ($Arch -eq "arm64") {
+    # MinGW64 no puede generar binarios ARM64: sin las Build Tools ARM64 no hay build.
+    throw "No hay Visual Studio Build Tools con C++ para ARM64. Instala la carga de trabajo ARM64."
 }
 else {
     Write-Output "  compilador: MinGW64 (no hay Visual Studio Build Tools con C++)"
@@ -155,7 +169,7 @@ $builtAppExe = Join-Path $appDistDir "$appId.exe"
 & (Join-Path $PSScriptRoot 'sign-windows.ps1') $builtAppExe
 
 # 6. ZIP portable.
-$portableZipPath = Join-Path $outputDir "$distName-$version-Windows-x64-portable.zip"
+$portableZipPath = Join-Path $outputDir "$distName-$version-Windows-$archTag-portable.zip"
 if (Test-Path $portableZipPath) {
     Remove-Item $portableZipPath -Force
 }
@@ -165,14 +179,14 @@ Write-Output "ZIP portable: $portableZipPath"
 # 7. Instalador MSI con WiX v5. Un MSI es un paquete estructurado y se puede firmar;
 #    el antiguo NSIS generaba un EXE autocontenedor con un overlay que dispara los
 #    falsos positivos de los antivirus (Deteccion 1/68 de Trapmine en v0.1.0).
-$installerName = "$distName-$version-windows-x64.msi"
+$installerName = "$distName-$version-windows-$archTag.msi"
 $msiPath = Join-Path $outputDir $installerName
 $wix = Get-Command wix -ErrorAction SilentlyContinue
 if ($wix) {
     $wixArgs = @(
         'build'
         (Join-Path $PSScriptRoot 'luciotech-service-manager.wxs')
-        '-arch', 'x64',
+        '-arch', $Arch,
         '-ext', 'WixToolset.UI.wixext',
         '-culture', 'en-US',
         '-d', "Version=$version",

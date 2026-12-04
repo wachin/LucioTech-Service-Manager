@@ -52,6 +52,12 @@
     <!-- El asistente no pide permisos de administrador y no muestra la pagina de licencia
          de WiX: el LICENSE se instala con el programa y se puede leer desde el menu. -->
     <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <UI>
+      <!-- Sin pagina de licencia: el LICENSE se instala con el programa y se puede
+           leer desde la carpeta de instalacion. Un NewDialog posterior gana. -->
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="2" Condition="NOT Installed" />
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="2" />
+    </UI>
     <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT"
               Value="LucioTech Service Manager $(var.DisplayVersion) esta instalado. Lo encuentras en el menu Inicio." />
 

@@ -1902,9 +1902,13 @@ Use a temporary database during tests.
 Prepare the project to create:
 
 ```text
-.deb package
-AppImage
-Windows executable
+.deb package (x86_64 y arm64)
+.rpm package (x86_64 y arm64)
+.tar.gz portable (x86_64 y arm64)
+AppImage (x86_64 y arm64)
+MSI installer (x64 y arm64)
+ZIP portable (x64 y arm64)
+.dmg (arm64 y x86_64)
 ```
 
 ## Debian
@@ -1937,6 +1941,17 @@ Terminal=false
 ## AppImage
 
 Suggested tool: **`python-appimage`** or **`appimagetool`** with a bundled virtualenv.
+
+Decidido: **Nuitka `--standalone` + `appimagetool` 1.9.1 con runtime fijo**, verificados por
+SHA256. El mismo árbol produce `.deb`, `.rpm` (con `nfpm`), `.tar.gz` y AppImage, en x86_64 y
+aarch64. No se copia ningún `.venv`: sus binarios guardan rutas absolutas y dejan de funcionar
+al mover el paquete.
+
+## macOS
+
+Decidido: **Nuitka `--standalone` + `--macos-create-app-bundle` + `hdiutil`**. El icono
+`.icns` se genera en el runner con `sips`/`iconutil`. Sin Developer ID el DMG queda sin
+notarizar; se publica igualmente y se documenta el clic derecho ▸ Abrir.
 
 ## Windows
 
@@ -2008,6 +2023,11 @@ por plataforma.
 - [x] License included (paso 21, `de8bfc4`; `.deb`, AppImage, instalador y ZIP portable copian
       `LICENSE`)
 - [x] Basic manual included (paso 19, `98904f2`)
+- [ ] `.rpm` and `.tar.gz` built from the same Nuitka tree
+- [ ] macOS `.dmg` (arm64 and Intel) with app bundle and smoke test
+- [ ] Linux aarch64 packages (`.deb`, `.rpm`, `.tar.gz`, AppImage)
+- [ ] Windows arm64 MSI and portable ZIP
+- [ ] Authenticode signing hook for the MSI and the executable
 - [x] Build tested on a clean machine or VM (paso 20, `1f9d297`; los runners limpios de GitHub
       Actions construyeron los cuatro paquetes y ejecutaron `--smoke-test` sobre el `.deb`
       instalado, el AppImage, el instalador de Windows y el ZIP portable)

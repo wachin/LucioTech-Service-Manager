@@ -15,12 +15,13 @@ compilación.
 | `sign-windows.ps1` | Firma Authenticode opcional del ejecutable y del MSI |
 | `icons/hicolor/<N>x<N>/apps/` | Iconos de 16 a 512 px |
 | `icons/luciotech-service-manager.ico` | Icono de Windows (7 tamaños) |
-| `build-linux.sh` | Compila con Nuitka y saca el `.deb` y el AppImage de una sola distribución |
+| `build-linux.sh` | Compila con Nuitka y saca `.deb`, `.rpm`, `.tar.gz` y AppImage de una sola distribución |
+| `build-macos.sh` | Compila con Nuitka, crea el `.app` y el `.dmg` de macOS |
 | `build-windows.ps1` | MSI y ZIP portable de Windows con Nuitka + WiX |
 | `compile-translations.ps1` | Compila los `.ts` en `.qm` antes de empaquetar |
-| `requirements-build.txt` | Dependencias de compilación (Windows y Linux) |
+| `requirements-build.txt` | Dependencias de compilación (Windows, Linux y macOS) |
 | `../tools/make-icons.py` | Regenera los PNG, el `.ico` y los BMP desde el SVG |
-| `../.github/workflows/build.yml` | Compila y publica las tres plataformas |
+| `../.github/workflows/build.yml` | Compila y publica Windows x64/ARM64, Linux x86_64/ARM64 y macOS |
 
 La versión sale siempre de un único archivo, `VERSION`, en la raíz del proyecto. Una prueba
 (`tests/test_packaging.py`) comprueba que coincide con `config.py` y con `pyproject.toml`.
@@ -35,18 +36,23 @@ Escribe los PNG del `.deb`/AppImage y el `.ico` de Windows. Se hace con Qt, sin 
 ni `icotool`. Los BMP del antiguo instalador NSIS ya no se usan: el MSI emplea los recursos
 de la interfaz de WiX.
 
-## Linux: `.deb` y AppImage
+## Linux: `.deb`, `.rpm`, `.tar.gz` y AppImage
 
-Un solo script compila con Nuitka y saca los dos paquetes de la misma distribución:
+Un solo script compila con Nuitka y saca los cuatro paquetes de la misma distribución:
 
 ```bash
 sudo apt install gcc patchelf dpkg-dev libegl1 libxcb-cursor0
 python3 -m pip install -r packaging/requirements-build.txt
-# appimagetool: https://github.com/AppImage/appimagetool/releases
-APPIMAGETOOL=/ruta/appimagetool ./packaging/build-linux.sh
+./packaging/build-linux.sh
 sudo apt install ./dist/luciotech-service-manager_0.1.0_amd64.deb
+sudo dnf install ./dist/luciotech-service-manager-0.1.0-x86_64.rpm
+tar -xzf dist/luciotech-service-manager-0.1.0-linux-x86_64.tar.gz
 ./dist/luciotech-service-manager-0.1.0-x86_64.AppImage
 ```
+
+`appimagetool` y `nfpm` se descargan solos, con versión y SHA256 fijos, si no están en
+`PATH` o no se pasan en `APPIMAGETOOL` / `NFPM`. Para ARM64: `ARCH=aarch64 ./packaging/build-linux.sh`
+(o directamente en un runner ARM, donde `uname -m` ya devuelve `aarch64`).
 
 El programa lleva su **propio intérprete**, no un entorno virtual copiado: los binarios de un
 `.venv` guardan la ruta absoluta donde se crearon y dejan de funcionar en cuanto el paquete se
@@ -60,6 +66,22 @@ Las dependencias de Qt que sí son del sistema se declaran en `Depends` del `.de
 lintian dist/luciotech-service-manager_0.1.0_amd64.deb
 dpkg-deb -c dist/luciotech-service-manager_0.1.0_amd64.deb | head
 ```
+
+## macOS: `.app` + `.dmg`
+
+```bash
+python3 -m pip install -r packaging/requirements-build.txt
+./packaging/build-macos.sh
+```
+
+Nuitka genera un bundle `.app` (con `--macos-create-app-bundle`) y el script lo prueba con
+`--smoke-test` antes de crear el DMG con `hdiutil`. El icono `.icns` se genera en el runner
+con `sips`/`iconutil` desde los PNG del repositorio, así que no hay un binario opaco que
+mantener.
+
+Sin un **Developer ID** de Apple el DMG queda sin firmar ni notarizar: Gatekeeper pedirá
+abrirlo con clic derecho ▸ Abrir la primera vez. La firma se puede añadir más adelante con
+`--macos-sign-identity` y `--macos-sign-notarization`.
 
 ## Windows: Nuitka + WiX/MSI
 
@@ -166,10 +188,15 @@ etiqueta `v*`:
 | Trabajo | Qué hace |
 |---|---|
 | `tests` | Suite completa en Python 3.10, 3.11, 3.12, 3.13 y 3.14 |
-| `windows` | Nuitka + WiX → MSI y ZIP portable; firma si hay secretos |
-| `windows-smoke` | Instala el MSI en silencio, arranca el programa y prueba el ZIP |
-| `linux` | Nuitka → `.deb` y AppImage |
-| `linux-smoke` | Arranca el AppImage y el `.deb` instalado |
+| `windows` | Nuitka + WiX → MSI y ZIP x64; firma si hay secretos |
+| `windows-smoke` | Instala el MSI x64 en silencio, arranca el programa y prueba el ZIP |
+| `windows-arm64` | Lo mismo para Windows ARM64 en `windows-11-arm` |
+| `windows-arm64-smoke` | Instala y arranca el MSI arm64 |
+| `linux` | Nuitka → `.deb`, `.rpm`, `.tar.gz` y AppImage x86_64 |
+| `linux-smoke` | Arranca el AppImage, el `.deb`, el `.tar.gz` y el `.rpm` |
+| `linux-arm` | Los cuatro paquetes para aarch64 en `ubuntu-24.04-arm` |
+| `linux-arm-smoke` | Arranca los cuatro paquetes aarch64 |
+| `macos` | Nuitka → `.dmg` arm64 e Intel; prueba de arranque incluida |
 | `release` | Aplana los artefactos, escribe un único `SHA256SUMS.txt` y publica |
 
 ### Un solo `SHA256SUMS.txt`

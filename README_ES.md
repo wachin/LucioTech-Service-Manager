@@ -675,10 +675,20 @@ Si no quieres crear un entorno virtual, en la página de *releases* del reposito
 
 | Archivo | Para qué |
 |---|---|
-| `LucioTechServiceManager-<versión>-windows-x64.msi` | Instalador MSI para Windows |
-| `LucioTechServiceManager-<versión>-Windows-x64-portable.zip` | Windows portable, sin instalar |
-| `luciotech-service-manager_<versión>_amd64.deb` | Debian, Ubuntu y MX Linux |
-| `luciotech-service-manager-<versión>-x86_64.AppImage` | Cualquier distribución de Linux |
+| `LucioTechServiceManager-<versión>-windows-x64.msi` | Instalador MSI para Windows x64 |
+| `LucioTechServiceManager-<versión>-Windows-x64-portable.zip` | Windows x64 portable, sin instalar |
+| `LucioTechServiceManager-<versión>-windows-arm64.msi` | Instalador MSI para Windows ARM64 |
+| `LucioTechServiceManager-<versión>-Windows-arm64-portable.zip` | Windows ARM64 portable |
+| `luciotech-service-manager_<versión>_amd64.deb` | Debian, Ubuntu y MX Linux (x86_64) |
+| `luciotech-service-manager_<versión>_arm64.deb` | Debian, Ubuntu y MX Linux (ARM64) |
+| `luciotech-service-manager-<versión>-x86_64.rpm` | Fedora, RHEL y openSUSE (x86_64) |
+| `luciotech-service-manager-<versión>-aarch64.rpm` | Fedora, RHEL y openSUSE (ARM64) |
+| `luciotech-service-manager-<versión>-linux-x86_64.tar.gz` | Árbol portable de Linux (x86_64) |
+| `luciotech-service-manager-<versión>-linux-aarch64.tar.gz` | Árbol portable de Linux (ARM64) |
+| `luciotech-service-manager-<versión>-x86_64.AppImage` | Cualquier distribución de Linux (x86_64) |
+| `luciotech-service-manager-<versión>-aarch64.AppImage` | Cualquier distribución de Linux (ARM64) |
+| `luciotech-service-manager-<versión>-macos-arm64.dmg` | macOS en Apple Silicon |
+| `luciotech-service-manager-<versión>-macos-x86_64.dmg` | macOS en Intel |
 | `SHA256SUMS.txt` | Checksums de todos los archivos anteriores |
 
 ### Windows
@@ -704,6 +714,18 @@ El `.deb` instala una compilación autocontenida de Nuitka en `/usr/lib/luciotec
 chmod +x luciotech-service-manager-0.1.0-x86_64.AppImage
 ./luciotech-service-manager-0.1.0-x86_64.AppImage
 ```
+
+En Fedora, RHEL u openSUSE usa el `.rpm`; el `.tar.gz` es un árbol FHS plano (`usr/bin`, `usr/lib`, `usr/share`) para cualquier distribución:
+
+```bash
+sudo dnf install ./luciotech-service-manager-0.1.0-x86_64.rpm
+tar -xzf luciotech-service-manager-0.1.0-linux-x86_64.tar.gz
+./luciotech-service-manager-0.1.0-linux-x86_64/usr/lib/luciotech-service-manager/luciotech-service-manager
+```
+
+### macOS
+
+Abre el `.dmg`, arrastra **LucioTech Service Manager** a *Aplicaciones* y ejecútalo. La compilación **no está notarizada** (eso requiere un Developer ID de Apple), así que la primera vez Gatekeeper puede bloquearla: clic derecho en la app ▸ **Abrir** ▸ **Abrir**. Hay DMG para Apple Silicon (`arm64`) e Intel (`x86_64`).
 
 ### Comprobar las descargas
 

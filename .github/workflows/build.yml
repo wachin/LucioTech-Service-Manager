@@ -1,6 +1,7 @@
 name: build
 
-# Compila, prueba y publica los paquetes de las tres plataformas.
+# Compila, prueba y publica los paquetes de Windows (x64/ARM64), Linux (x86_64/ARM64)
+# y macOS (arm64/Intel).
 #
 # El patrón de publicación es el de la entrada «Un único SHA256SUMS.txt para todos los
 # builds»: cada trabajo de compilación sube solo sus ejecutables, y el trabajo de release
@@ -85,6 +86,9 @@ jobs:
         shell: pwsh
         run: |
           dotnet tool install --global wix --version 5.0.2
+          if ($LASTEXITCODE -ne 0) {
+            dotnet tool update --global wix --version 5.0.2
+          }
           $tools = Join-Path $HOME '.dotnet\tools'
           $env:PATH = "$tools;$env:PATH"
           wix extension add -g WixToolset.UI.wixext/5.0.2
@@ -186,6 +190,89 @@ jobs:
           if (Test-Path $report) { Get-Content $report }
           if ($run.ExitCode -ne 0) { throw "El ZIP portable no arranco (codigo $($run.ExitCode))." }
 
+  # Windows ARM64: el mismo Nuitka + WiX, con Python y MSVC ARM64 del runner.
+  # No se instala el action de Qt: no hace falta lrelease, el .qm ya viaja compilado.
+  windows-arm64:
+    name: Windows arm64 (Nuitka + WiX/MSI)
+    runs-on: windows-11-arm
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          architecture: arm64
+
+      - name: Preparar dotnet
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Instalar WiX v5
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          if ($LASTEXITCODE -ne 0) {
+            dotnet tool update --global wix --version 5.0.2
+          }
+          $tools = Join-Path $HOME '.dotnet\tools'
+          $env:PATH = "$tools;$env:PATH"
+          wix extension add -g WixToolset.UI.wixext/5.0.2
+          Add-Content -Path $env:GITHUB_PATH -Value $tools
+
+      - name: Instalar dependencias de compilación
+        run: python -m pip install -r packaging/requirements-build.txt
+
+      - name: Compilar con Nuitka y generar el MSI arm64
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          AZURE_CERT_PROFILE: ${{ secrets.AZURE_CERT_PROFILE }}
+        run: .\packaging\build-windows.ps1 -Arch arm64
+
+      - name: Subir los paquetes arm64
+        uses: actions/upload-artifact@v4
+        with:
+          name: luciotech-windows-arm64
+          path: |
+            build/output/LucioTechServiceManager-${{ env.APP_VERSION }}-windows-arm64.msi
+            build/output/LucioTechServiceManager-${{ env.APP_VERSION }}-Windows-arm64-portable.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  windows-arm64-smoke:
+    name: Windows arm64 (arranque del MSI)
+    needs: windows-arm64
+    runs-on: windows-11-arm
+    steps:
+      - name: Descargar los paquetes
+        uses: actions/download-artifact@v4
+        with:
+          name: luciotech-windows-arm64
+          path: luciotech-windows-arm64
+
+      - name: Instalar el MSI en silencio y probar el arranque
+        shell: pwsh
+        run: |
+          $msi = Resolve-Path ".\luciotech-windows-arm64\LucioTechServiceManager-$env:APP_VERSION-windows-arm64.msi"
+          $install = Start-Process -FilePath msiexec.exe -ArgumentList "/i", "`"$msi`"", "/qn", "/norestart" -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "msiexec devolvio $($install.ExitCode)." }
+
+          $exe = Join-Path $env:LOCALAPPDATA "Programs\LucioTechServiceManager\luciotech-service-manager.exe"
+          if (-not (Test-Path $exe)) { throw "No se instalo $exe." }
+          $run = Start-Process -FilePath $exe -ArgumentList "--smoke-test" -Wait -PassThru
+          $report = Join-Path $env:TEMP "luciotech-smoke-test.txt"
+          if (Test-Path $report) { Get-Content $report }
+          if ($run.ExitCode -ne 0) { throw "El programa arm64 no arranco (codigo $($run.ExitCode))." }
+
   linux:
     name: Linux (.deb + AppImage)
     runs-on: ubuntu-latest
@@ -208,15 +295,9 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r packaging/requirements-build.txt
 
-      - name: Descargar appimagetool
-        run: |
-          curl -fsSL -o /tmp/appimagetool \
-            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
-          chmod +x /tmp/appimagetool
-          cd /tmp && /tmp/appimagetool --appimage-extract >/dev/null
-          echo "APPIMAGETOOL=/tmp/squashfs-root/AppRun" >> "$GITHUB_ENV"
-
-      # Nuitka compila una sola vez y de esa distribución salen el .deb y el AppImage.
+      # Nuitka compila una sola vez y de esa distribución salen el .deb, el .rpm,
+      # el .tar.gz y el AppImage. appimagetool y nfpm los descarga el script con
+      # versión y SHA256 fijos, así que no dependen de lo que traiga el runner.
       - name: Compilar con Nuitka y empaquetar
         run: bash packaging/build-linux.sh
 
@@ -226,6 +307,8 @@ jobs:
           name: luciotech-linux
           path: |
             dist/*.deb
+            dist/*.rpm
+            dist/*.tar.gz
             dist/*.AppImage
           if-no-files-found: error
           retention-days: 7
@@ -241,7 +324,7 @@ jobs:
       - name: Dependencias de ejecución de Qt
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y libegl1 libxcb-cursor0 libgl1 libfontconfig1
+          sudo apt-get install -y libegl1 libxcb-cursor0 libgl1 libfontconfig1 rpm cpio
 
       - name: Descargar los paquetes
         uses: actions/download-artifact@v4
@@ -265,9 +348,160 @@ jobs:
           sudo apt-get install -y "./$deb"
           luciotech-service-manager --smoke-test
 
+      # El lanzador de /usr/bin apunta a /usr/lib, que no existe al descomprimir el
+      # tarball: se ejecuta el binario real del árbol extraído.
+      - name: Probar el .tar.gz
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          tarball="$(find luciotech-linux -name '*.tar.gz' | head -n 1)"
+          rm -rf /tmp/tarball-test && mkdir -p /tmp/tarball-test
+          tar -xzf "$tarball" -C /tmp/tarball-test
+          exe="$(find /tmp/tarball-test -path '*/usr/lib/*/luciotech-service-manager' -type f | head -n 1)"
+          "$exe" --smoke-test
+
+      - name: Revisar y probar el .rpm
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          rpm="$(find luciotech-linux -name '*.rpm' | head -n 1)"
+          rpm -qip "$rpm"
+          rm -rf /tmp/rpm-test && mkdir -p /tmp/rpm-test
+          cd /tmp/rpm-test
+          rpm2cpio "$OLDPWD/$rpm" | cpio -idm --quiet
+          ./usr/lib/luciotech-service-manager/luciotech-service-manager --smoke-test
+
+  linux-arm:
+    name: Linux aarch64 (.deb + .rpm + .tar.gz + AppImage)
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Dependencias del sistema
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y gcc patchelf dpkg-dev libegl1 libxcb-cursor0 libgl1
+
+      - name: Instalar dependencias de compilación
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r packaging/requirements-build.txt
+
+      - name: Compilar con Nuitka y empaquetar
+        run: bash packaging/build-linux.sh
+
+      - name: Subir los paquetes aarch64
+        uses: actions/upload-artifact@v4
+        with:
+          name: luciotech-linux-arm64
+          path: |
+            dist/*.deb
+            dist/*.rpm
+            dist/*.tar.gz
+            dist/*.AppImage
+          if-no-files-found: error
+          retention-days: 7
+
+  linux-arm-smoke:
+    name: Linux aarch64 (arranque de los paquetes)
+    needs: linux-arm
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Dependencias de ejecución de Qt
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y libegl1 libxcb-cursor0 libgl1 libfontconfig1 rpm cpio
+
+      - name: Descargar los paquetes
+        uses: actions/download-artifact@v4
+        with:
+          name: luciotech-linux-arm64
+          path: luciotech-linux-arm64
+
+      - name: Probar el AppImage
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          appimage="$(find luciotech-linux-arm64 -name '*.AppImage' | head -n 1)"
+          chmod +x "$appimage"
+          "$appimage" --appimage-extract-and-run --smoke-test
+
+      - name: Probar el .deb instalado
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          deb="$(find luciotech-linux-arm64 -name '*.deb' | head -n 1)"
+          sudo apt-get install -y "./$deb"
+          luciotech-service-manager --smoke-test
+
+      - name: Probar el .tar.gz
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          tarball="$(find luciotech-linux-arm64 -name '*.tar.gz' | head -n 1)"
+          rm -rf /tmp/tarball-test && mkdir -p /tmp/tarball-test
+          tar -xzf "$tarball" -C /tmp/tarball-test
+          exe="$(find /tmp/tarball-test -path '*/usr/lib/*/luciotech-service-manager' -type f | head -n 1)"
+          "$exe" --smoke-test
+
+      - name: Revisar y probar el .rpm
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          rpm="$(find luciotech-linux-arm64 -name '*.rpm' | head -n 1)"
+          rpm -qip "$rpm"
+          rm -rf /tmp/rpm-test && mkdir -p /tmp/rpm-test
+          cd /tmp/rpm-test
+          rpm2cpio "$OLDPWD/$rpm" | cpio -idm --quiet
+          ./usr/lib/luciotech-service-manager/luciotech-service-manager --smoke-test
+
+  macos:
+    name: macOS (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Instalar dependencias de compilación
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r packaging/requirements-build.txt
+
+      # El .dmg queda sin notarizar si no hay Developer ID; el script ya hace la
+      # prueba de arranque antes de empaquetar.
+      - name: Compilar con Nuitka y crear el DMG
+        run: bash packaging/build-macos.sh
+
+      - name: Subir el DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: luciotech-macos-${{ matrix.arch }}
+          path: dist/*.dmg
+          if-no-files-found: error
+          retention-days: 7
+
   release:
     name: Publicar la release
-    needs: [windows-smoke, linux-smoke]
+    needs: [windows-smoke, windows-arm64-smoke, linux-smoke, linux-arm-smoke, macos]
     runs-on: ubuntu-latest
     if: ${{ github.event_name != 'pull_request' && (startsWith(github.ref, 'refs/tags/v') || github.event.inputs.tag != '') }}
     steps:
@@ -303,10 +537,15 @@ jobs:
           body: |
             Paquetes de LucioTech Service Manager ${{ env.APP_VERSION }}.
 
-            - `LucioTechServiceManager-${{ env.APP_VERSION }}-windows-x64.msi`: instalador MSI para Windows (por usuario, sin permisos de administrador).
-            - `LucioTechServiceManager-${{ env.APP_VERSION }}-Windows-x64-portable.zip`: versión portable para Windows; descomprimir y ejecutar `LucioTechServiceManager/luciotech-service-manager.exe`.
-            - `luciotech-service-manager_${{ env.APP_VERSION }}_amd64.deb`: paquete para Debian, Ubuntu y MX Linux.
-            - `luciotech-service-manager-${{ env.APP_VERSION }}-x86_64.AppImage`: AppImage para cualquier distribución de Linux.
+            - `LucioTechServiceManager-${{ env.APP_VERSION }}-windows-x64.msi`: instalador MSI para Windows x64 (por usuario, sin permisos de administrador).
+            - `LucioTechServiceManager-${{ env.APP_VERSION }}-Windows-x64-portable.zip`: versión portable para Windows x64; descomprimir y ejecutar `LucioTechServiceManager/luciotech-service-manager.exe`.
+            - `LucioTechServiceManager-${{ env.APP_VERSION }}-windows-arm64.msi`: instalador MSI para Windows en ARM64.
+            - `LucioTechServiceManager-${{ env.APP_VERSION }}-Windows-arm64-portable.zip`: versión portable para Windows ARM64.
+            - `luciotech-service-manager_${{ env.APP_VERSION }}_amd64.deb` y `_arm64.deb`: paquetes para Debian, Ubuntu y MX Linux.
+            - `luciotech-service-manager-${{ env.APP_VERSION }}-x86_64.rpm` y `-aarch64.rpm`: paquetes para Fedora, RHEL y openSUSE.
+            - `luciotech-service-manager-${{ env.APP_VERSION }}-linux-x86_64.tar.gz` y `-linux-aarch64.tar.gz`: árbol portable para Linux.
+            - `luciotech-service-manager-${{ env.APP_VERSION }}-x86_64.AppImage` y `-aarch64.AppImage`: AppImage para cualquier distribución de Linux.
+            - `luciotech-service-manager-${{ env.APP_VERSION }}-macos-arm64.dmg` y `-macos-x86_64.dmg`: DMG para macOS (sin notarizar).
             - `SHA256SUMS.txt`: checksums de todos los archivos anteriores.
 
             Para comprobar las descargas, con todos los archivos en la misma carpeta:
