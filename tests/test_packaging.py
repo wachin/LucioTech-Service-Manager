@@ -213,7 +213,7 @@ def test_the_resources_are_found_from_the_package_not_the_entry_point() -> None:
 
 
 # --------------------------------------------------------------------------------------
-# Instalador de Windows: icono, NSIS y compilación con Nuitka
+# Instalador de Windows: icono, MSI de WiX y compilación con Nuitka
 # --------------------------------------------------------------------------------------
 
 

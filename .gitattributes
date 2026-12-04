@@ -1,0 +1,32 @@
+# Todos los archivos de texto se guardan en el repositorio con LF.
+#
+# Sin esto, un editor de Windows (o una herramienta que reescribe el archivo entero)
+# cambia los finales de línea a CRLF y git muestra el archivo completo como modificado
+# aunque solo haya cambiado una palabra. Con `text=auto` git detecta solo los binarios
+# y normaliza el resto al hacer commit.
+* text=auto eol=lf
+
+# Binarios: nunca se tocan.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.icns binary
+*.svg text
+*.woff2 binary
+*.qm binary
+*.pdf binary
+
+# Los scripts que corren en Windows aceptan LF sin problema, pero PowerShell en
+# Windows PowerShell 5.1 prefiere CRLF; se dejan como texto normal para que el
+# checkout sea idéntico en los tres sistemas.
+*.ps1 text
+*.bat text
+
+# El .deb, el .rpm, el AppImage y los ZIP no se versionan, pero por si acaso.
+*.deb binary
+*.rpm binary
+*.AppImage binary
+*.zip binary
+*.msi binary

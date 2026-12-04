@@ -673,28 +673,28 @@ To uninstall: **Settings ▸ Apps**. Your data — the database, the photos and 
 
 The portable version installs nothing: unzip it and run `LucioTechServiceManager\luciotech-service-manager.exe`.
 
-The executable is not code-signed (a code-signing certificate costs money), so Windows may show the blue SmartScreen warning the first time: **More info ▸ Run anyway**. The program is built with Nuitka and opens no network connections.
+Neither the MSI nor the executable is code-signed yet (a code-signing certificate costs money), so Windows may show the blue SmartScreen warning the first time: **More info ▸ Run anyway**. The MSI replaced the old NSIS `.exe` in 0.1.1 because one ML engine (Trapmine) flagged that wrapper as `Malicious.moderate.ml.score`; the other 67 engines, and the portable ZIP, were clean. Signing is already wired for when a certificate is available. The program is built with Nuitka and opens no network connections.
 
 ### Linux
 
 ```bash
-sudo apt install ./luciotech-service-manager_0.1.0_amd64.deb
+sudo apt install ./luciotech-service-manager_0.1.1_amd64.deb
 luciotech-service-manager
 ```
 
 The `.deb` installs a self-contained Nuitka build under `/usr/lib/luciotech-service-manager`, so PyQt6 does not have to be installed with `pip`. With the AppImage:
 
 ```bash
-chmod +x luciotech-service-manager-0.1.0-x86_64.AppImage
-./luciotech-service-manager-0.1.0-x86_64.AppImage
+chmod +x luciotech-service-manager-0.1.1-x86_64.AppImage
+./luciotech-service-manager-0.1.1-x86_64.AppImage
 ```
 
 On Fedora, RHEL or openSUSE use the `.rpm`; the `.tar.gz` is a plain FHS tree (`usr/bin`, `usr/lib`, `usr/share`) for any distribution:
 
 ```bash
-sudo dnf install ./luciotech-service-manager-0.1.0-x86_64.rpm
-tar -xzf luciotech-service-manager-0.1.0-linux-x86_64.tar.gz
-./luciotech-service-manager-0.1.0-linux-x86_64/usr/lib/luciotech-service-manager/luciotech-service-manager
+sudo dnf install ./luciotech-service-manager-0.1.1-x86_64.rpm
+tar -xzf luciotech-service-manager-0.1.1-linux-x86_64.tar.gz
+./luciotech-service-manager-0.1.1-linux-x86_64/usr/lib/luciotech-service-manager/luciotech-service-manager
 ```
 
 ### macOS
@@ -712,7 +712,7 @@ sha256sum -c SHA256SUMS.txt
 On Windows, with PowerShell:
 
 ```powershell
-Get-FileHash .\LucioTechServiceManager-0.1.0-windows-x64.msi -Algorithm SHA256
+Get-FileHash .\LucioTechServiceManager-0.1.1-windows-x64.msi -Algorithm SHA256
 ```
 
 The value must match the line for that file in `SHA256SUMS.txt`.
