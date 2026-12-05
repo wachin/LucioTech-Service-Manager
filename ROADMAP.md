@@ -2047,6 +2047,10 @@ por plataforma.
       `actions/setup-python` en `architecture: arm64`; `zstandard` se quitó de
       `requirements-build.txt` porque no publica rueda `win_arm64` y no hace falta sin
       `--onefile`)
+- [x] Installer for one user or all users from a single MSI, with the GPLv3 shown in the
+      wizard and artwork generated from the application icon (`packaging/make_installer_art.py`,
+      `luciotech-service-manager.wxs` con `Scope="perUserOrMachine"`; mismo patrón que el
+      instalador de VectorCraft)
 - [x] Authenticode signing hook for the MSI and the executable (paso 21,
       `packaging/sign-windows.ps1`: `.pfx` en base64 o Azure Artifact Signing, con `-Required`
       para exigir firma; se llama antes de comprimir el ZIP y antes de sellar el MSI)

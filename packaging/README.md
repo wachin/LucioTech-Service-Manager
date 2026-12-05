@@ -18,6 +18,7 @@ compilación.
 | `build-linux.sh` | Compila con Nuitka y saca `.deb`, `.rpm`, `.tar.gz` y AppImage de una sola distribución |
 | `build-macos.sh` | Compila con Nuitka, crea el `.app` y el `.dmg` de macOS |
 | `build-windows.ps1` | MSI y ZIP portable de Windows con Nuitka + WiX |
+| `make_installer_art.py` | Arte del asistente (BMP de 24 bits) y RTF de la GPLv3 desde `LICENSE` |
 | `compile-translations.ps1` | Compila los `.ts` en `.qm` antes de empaquetar |
 | `requirements-build.txt` | Dependencias de compilación (Windows, Linux y macOS) |
 | `../tools/make-icons.py` | Regenera los PNG, el `.ico` y los BMP desde el SVG |
@@ -33,8 +34,34 @@ La versión sale siempre de un único archivo, `VERSION`, en la raíz del proyec
 ```
 
 Escribe los PNG del `.deb`/AppImage y el `.ico` de Windows. Se hace con Qt, sin ImageMagick
-ni `icotool`. Los BMP del antiguo instalador NSIS ya no se usan: el MSI emplea los recursos
-de la interfaz de WiX.
+ni `icotool`. Los BMP del antiguo instalador NSIS (`nsis-header.bmp` y `nsis-welcome.bmp`) ya
+no se usan: el MSI genera los suyos con `make_installer_art.py`.
+
+## Windows: alcance, licencia y arte
+
+El MSI es un **único paquete para los dos alcances** (`Scope="perUserOrMachine"`). La primera
+página del asistente pregunta «Only for me» o «Everyone on this computer» antes de que Windows
+Installer busque la copia anterior, y fija `ALLUSERS` / `MSIINSTALLPERUSER` en consecuencia.
+El registro usa `HKMU`, así que sigue al alcance elegido; una actualización conserva el suyo y
+cambiar de alcance exige desinstalar primero. En instalaciones silenciosas el valor por defecto
+es por usuario, y `ALLUSERS=1` instala para todos.
+
+El asistente muestra la **GPLv3 completa** en la página de licencia. El RTF se genera desde
+`LICENSE`, el mismo archivo que se instala como `LICENSE.txt`, para que no haya dos textos
+legales distintos.
+
+El arte tampoco es el genérico de WiX: `make_installer_art.py` dibuja desde el icono un BMP de
+493×58 con el logo pequeño arriba a la derecha (`WixUIBannerBmp`) y un fondo de 493×312 con
+panel de marca a la izquierda para Bienvenida y Final (`WixUIDialogBmp`). Se pueden regenerar
+sin compilar nada:
+
+```bash
+python packaging/make_installer_art.py --out build/tmp/installer-art
+```
+
+`build-windows.ps1` los genera antes de `wix build` y pasa las tres rutas (`LicenseRtf`,
+`BannerBmp`, `DialogBmp`) como variables `-d`. Como el compilador no está en el equipo de
+desarrollo, la CI es la que valida el MSI real.
 
 ## Linux: `.deb`, `.rpm`, `.tar.gz` y AppImage
 

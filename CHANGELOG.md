@@ -31,6 +31,14 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this proje
 - **Photo ordering and compression.** Photographs can be dragged into a new order, which is
   saved with the order, and Settings ▸ Photographs can shrink imported photos to a maximum
   side and JPEG quality so the database does not grow without limit.
+- **A Windows installer for everyone or just you.** A single MSI now asks for the scope on its
+  first page: *Only for me* installs under `%LOCALAPPDATA%` without administrator rights (the
+  previous behaviour) and *Everyone on this computer* installs under Program Files after the
+  usual elevation. Updates keep the existing scope, registration follows it, and the silent
+  default stays per user with `ALLUSERS=1` for machine installs.
+- **A branded setup wizard showing the GPLv3.** The installer shows the full GNU GPL v3 before
+  the install folder and draws its own artwork from the application icon: a small logo in the
+  top-right banner and a branded panel on the left of the Welcome and Finish pages.
 
 ### Changed
 

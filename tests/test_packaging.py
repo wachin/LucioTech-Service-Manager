@@ -297,11 +297,12 @@ def test_the_windows_icon_contains_every_size() -> None:
 def test_the_msi_authoring_is_complete() -> None:
     text = (PACKAGING / f"{APP_CONFIG.app_id}.wxs").read_text(encoding="utf-8")
 
-    # Paquete por usuario: no pide UAC y se instala bajo %LOCALAPPDATA%.
-    assert 'Scope="perUser"' in text
-    assert 'Id="LocalAppDataFolder"' in text
+    # Un paquete para los dos alcances: por usuario no pide UAC y se instala bajo
+    # %LOCALAPPDATA%; para todos se instala bajo Program Files.
+    assert 'Scope="perUserOrMachine"' in text
+    assert "[LocalAppDataFolder]Programs\\LucioTechServiceManager\\" in text
     assert 'Name="LucioTechServiceManager"' in text
-    assert 'Name="Programs"' in text
+    assert 'Id="ProgramFiles6432Folder"' in text
     # Actualizaciones: el UpgradeCode fijo permite que una versión reemplace a otra.
     assert re.search(r'UpgradeCode="[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}"', text)
     assert "<MajorUpgrade" in text
@@ -560,3 +561,152 @@ def test_the_tests_job_covers_every_supported_python() -> None:
     assert '"3.10", "3.11", "3.12", "3.13", "3.14"' in tests_job
     assert "QT_QPA_PLATFORM: offscreen" in tests_job
 
+
+
+# --------------------------------------------------------------------------------------
+# Instalador de Windows: alcance, licencia y arte (§24)
+# --------------------------------------------------------------------------------------
+
+WIX_NS = "http://wixtoolset.org/schemas/v4/wxs"
+
+
+def _wxs() -> tuple[ET.Element, str]:
+    path = PACKAGING / "luciotech-service-manager.wxs"
+    return ET.parse(path).getroot(), path.read_text(encoding="utf-8")
+
+
+def _find(root: ET.Element, tag: str, **attrs: str) -> list[ET.Element]:
+    return [
+        element
+        for element in root.iter(f"{{{WIX_NS}}}{tag}")
+        if all(element.get(key) == value for key, value in attrs.items())
+    ]
+
+
+def test_windows_msi_can_install_for_one_user_or_everyone() -> None:
+    root, text = _wxs()
+    package = root.find(f"{{{WIX_NS}}}Package")
+    assert package is not None
+    assert package.get("Scope") == "perUserOrMachine"
+
+    for name in ("ALLUSERS", "MSIINSTALLPERUSER", "INSTALLFOLDER", "LT_SCOPE"):
+        assert _find(root, "Property", Id=name), f"falta la propiedad {name}"
+
+    dialog = _find(root, "Dialog", Id="LTScopeDlg")
+    assert len(dialog) == 1
+    radios = [
+        radio.get("Value")
+        for group in dialog[0].iter(f"{{{WIX_NS}}}RadioButton")
+        for radio in [group]
+    ]
+    assert radios == ["user", "machine"]
+
+    # El botón Siguiente fija las dos propiedades que decide Windows Installer.
+    publishes = _find(root, "Publish")
+    for value in ("1", "{}"):
+        assert any(p.get("Property") == "ALLUSERS" and p.get("Value") == value for p in publishes)
+        assert any(
+            p.get("Property") == "MSIINSTALLPERUSER" and p.get("Value") == value
+            for p in publishes
+        )
+    assert "ALLUSERS &lt;&gt; 1" in text  # instalación silenciosa por usuario
+
+    # El alcance se elige antes de buscar la copia anterior.
+    assert _find(root, "FindRelatedProducts", After="LTScopeDlg")
+    assert _find(root, "Launch")
+
+
+def test_windows_msi_registration_follows_the_chosen_scope() -> None:
+    root, _text = _wxs()
+    roots = {value.get("Root") for value in _find(root, "RegistryValue")}
+    assert roots == {"HKMU"}
+
+    searches = _find(root, "RegistrySearch")
+    assert {search.get("Root") for search in searches} == {"HKCU", "HKLM"}
+
+    # Las dos carpetas siguen al alcance:usuario -> LOCALAPPDATA; todos -> Program Files.
+    text = (PACKAGING / "luciotech-service-manager.wxs").read_text(encoding="utf-8")
+    assert "[LocalAppDataFolder]Programs\\LucioTechServiceManager\\" in text
+    assert _find(root, "Directory", Id="INSTALLFOLDER")
+    assert _find(root, "StandardDirectory", Id="ProgramFiles6432Folder")
+
+
+def test_windows_msi_shows_the_gpl_and_uses_custom_art() -> None:
+    root, text = _wxs()
+    variables = {variable.get("Id"): variable.get("Value") for variable in _find(root, "WixVariable")}
+    assert variables["WixUILicenseRtf"] == "$(var.LicenseRtf)"
+    assert variables["WixUIBannerBmp"] == "$(var.BannerBmp)"
+    assert variables["WixUIDialogBmp"] == "$(var.DialogBmp)"
+
+    # Ya no se salta la página de licencia de WixUI_InstallDir.
+    assert not any(
+        p.get("Dialog") == "WelcomeDlg"
+        and p.get("Control") == "Next"
+        and p.get("Value") == "InstallDirDlg"
+        for p in _find(root, "Publish")
+    )
+    assert "GNU GENERAL PUBLIC LICENSE" in (ROOT / "LICENSE").read_text(encoding="utf-8")
+
+    windows = (PACKAGING / "build-windows.ps1").read_text(encoding="utf-8")
+    assert "make_installer_art.py" in windows
+    for name in ("LicenseRtf", "BannerBmp", "DialogBmp"):
+        assert f"-d\", \"{name}=" in windows or f"\"{name}=" in windows
+
+
+def _installer_art_module():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "make_installer_art", PACKAGING / "make_installer_art.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_installer_art_is_24bit_bmp_with_the_logo_on_the_right(tmp_path: Path) -> None:
+    module = _installer_art_module()
+    banner = tmp_path / "banner.bmp"
+    dialog = tmp_path / "dialog.bmp"
+
+    module.create_banner(module.ICON, banner)
+    module.create_dialog(module.ICON, dialog)
+
+    for path, size in ((banner, module.BANNER_SIZE), (dialog, module.DIALOG_SIZE)):
+        data = path.read_bytes()
+        assert data[:2] == b"BM"
+        assert struct.unpack_from("<H", data, 28)[0] == 24
+        assert struct.unpack_from("<I", data, 18)[0] == size[0]
+        assert struct.unpack_from("<I", data, 22)[0] == size[1]
+
+    from PyQt6.QtGui import QImage, QColor
+
+    banner_image = QImage(str(banner))
+    # La izquierda queda limpia para el título; el logo va pequeño a la derecha.
+    for x in range(0, 300):
+        for y in range(0, 55):
+            assert banner_image.pixelColor(x, y) == QColor("#FFFFFF")
+    assert any(
+        banner_image.pixelColor(x, y) != QColor("#FFFFFF")
+        for x in range(440, 493)
+        for y in range(0, 55)
+    )
+
+    dialog_image = QImage(str(dialog))
+    assert dialog_image.pixelColor(10, 10) != QColor("#FFFFFF")
+    assert dialog_image.pixelColor(300, 100) == QColor("#FFFFFF")
+
+
+def test_license_rtf_comes_from_the_project_license(tmp_path: Path) -> None:
+    module = _installer_art_module()
+    target = tmp_path / "license.rtf"
+
+    module.write_license_rtf(module.LICENSE, target)
+    content = target.read_text(encoding="ascii")
+
+    assert content.startswith("{\\rtf1")
+    assert content.endswith("}")
+    assert "GNU GENERAL PUBLIC LICENSE" in content
+    assert "\\par" in content
+    assert 20_000 < target.stat().st_size < 200_000

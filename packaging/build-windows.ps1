@@ -188,6 +188,15 @@ $installerName = "$distName-$version-windows-$archTag.msi"
 $msiPath = Join-Path $outputDir $installerName
 $wix = Get-Command wix -ErrorAction SilentlyContinue
 if ($wix) {
+    # Arte del asistente y RTF de la GPLv3. Se generan desde el icono y desde LICENSE
+    # en cada compilacion: asi el instalador nunca muestra el arte generico de WiX
+    # y la pagina de licencia no se queda desfasada del texto que se instala.
+    $artDir = Join-Path $buildDir 'tmp\installer-art'
+    & $python (Join-Path $PSScriptRoot 'make_installer_art.py') --out $artDir
+    if ($LASTEXITCODE -ne 0) {
+        throw "No se pudo generar el arte del instalador (codigo $LASTEXITCODE)."
+    }
+
     $wixArgs = @(
         'build'
         (Join-Path $PSScriptRoot 'luciotech-service-manager.wxs')
@@ -199,6 +208,9 @@ if ($wix) {
         '-d', "BinDir=$appDistDir",
         '-d', "IconPath=$(Join-Path $root 'packaging\icons\luciotech-service-manager.ico')",
         '-d', "LicensePath=$(Join-Path $root 'LICENSE')",
+        '-d', "LicenseRtf=$(Join-Path $artDir 'license-gpl3.rtf')",
+        '-d', "BannerBmp=$(Join-Path $artDir 'installer-banner.bmp')",
+        '-d', "DialogBmp=$(Join-Path $artDir 'installer-dialog.bmp')",
         '-o', $msiPath
     )
     & $wix.Source @wixArgs

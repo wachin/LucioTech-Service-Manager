@@ -757,7 +757,7 @@ Si no quieres crear un entorno virtual, en la página de *releases* del reposito
 
 ### Windows
 
-El MSI **no pide permisos de administrador**: instala en `%LOCALAPPDATA%\Programs\LucioTechServiceManager` y crea los accesos del menú Inicio y del escritorio (este último se puede desactivar con `msiexec /i <msi> INSTALLDESKTOPSHORTCUT=0`).
+En la primera página el MSI pregunta **quién va a usar el programa**. **Solo para mí** no pide permisos de administrador e instala en `%LOCALAPPDATA%\Programs\LucioTechServiceManager`; **Todos los usuarios de este equipo** instala en `Program Files\LucioTech\LucioTechServiceManager` y Windows pide la confirmación de administrador. Una actualización conserva el alcance de la copia instalada; para cambiarlo hay que desinstalar primero. El asistente muestra la GPLv3 completa y lleva arte propio (logo pequeño arriba a la derecha y panel de marca a la izquierda). En los dos casos se crean los accesos del menú Inicio y del escritorio (este último se puede desactivar con `msiexec /i <msi> INSTALLDESKTOPSHORTCUT=0`). Las instalaciones silenciosas son para el usuario salvo que se pase `ALLUSERS=1`; la licencia también se instala como `LICENSE.txt`.
 
 Para desinstalarlo: **Configuración ▸ Aplicaciones**. Los datos —la base de datos, las fotos y los respaldos— viven en `%APPDATA%\luciotech-service-manager`, fuera de la carpeta de instalación, y **no se borran** al desinstalar, porque son del taller.
 

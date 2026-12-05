@@ -730,7 +730,15 @@ If you would rather not set up a virtual environment, the repository's *releases
 
 ### Windows
 
-The MSI **does not ask for administrator rights**: it installs into `%LOCALAPPDATA%\Programs\LucioTechServiceManager` and creates Start Menu and desktop shortcuts (the latter can be disabled with `msiexec /i <msi> INSTALLDESKTOPSHORTCUT=0`).
+The MSI asks **who should use the program** on its first page. **Only for me** needs no
+administrator rights and installs into `%LOCALAPPDATA%\Programs\LucioTechServiceManager`;
+**Everyone on this computer** installs into `Program Files\LucioTech\LucioTechServiceManager`
+and Windows asks for administrator confirmation. An update keeps the scope of the installed
+copy, and switching scope means uninstalling first. The wizard shows the full GPLv3 and its
+own branded artwork (small logo top right, branded panel on the left). Both cases create Start
+Menu and desktop shortcuts (the latter can be disabled with
+`msiexec /i <msi> INSTALLDESKTOPSHORTCUT=0`). Silent installs are per user unless you pass
+`ALLUSERS=1`; the license is also installed as `LICENSE.txt`.
 
 To uninstall: **Settings ▸ Apps**. Your data — the database, the photos and the backups — lives in `%APPDATA%\luciotech-service-manager`, outside the installation folder, and is **not deleted** on uninstall, because it belongs to the workshop.
 

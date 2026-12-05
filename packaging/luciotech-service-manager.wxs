@@ -2,13 +2,26 @@
 <!--
   Instalador MSI de Windows (§24). Se compila con WiX v5 desde build-windows.ps1.
 
-  A diferencia del antiguo NSIS, un MSI es un paquete estructurado (no un EXE con un
-  overlay autocontenedor), admite actualizaciones por UpgradeCode y puede firmarse con
-  Authenticode. La firma la aplica sign-windows.ps1 cuando hay secretos configurados.
+  Un MSI es un paquete estructurado (no un EXE con un overlay), admite actualizaciones
+  por UpgradeCode y puede firmarse con Authenticode. La firma la aplica
+  sign-windows.ps1 cuando hay secretos configurados.
 
-  La instalación es por usuario: %LOCALAPPDATA%\Programs\LucioTechServiceManager.
+  El mismo paquete sirve para instalar solo para el usuario actual o para todos los
+  usuarios del equipo. La primera pagina del asistente pregunta el alcance y fija
+  ALLUSERS / MSIINSTALLPERUSER antes de que Windows Installer compruebe las copias
+  existentes y calcule las carpetas, igual que hace el instalador de VectorCraft:
+
+    - "Solo para mi": %LOCALAPPDATA%\Programs\LucioTechServiceManager, sin pedir
+      permisos de administrador. Es el comportamiento de las versiones anteriores.
+    - "Todos los usuarios": Program Files\LucioTech\LucioTechServiceManager, con
+      elevacion de Windows Installer.
+
   Los datos del taller viven en %APPDATA% y %LOCALAPPDATA%\luciotech-service-manager,
-  fuera de INSTALLFOLDER, así que sobreviven a una actualización o desinstalación.
+  fuera de INSTALLFOLDER, asi que sobreviven a una actualizacion o desinstalacion.
+
+  El arte del asistente (franja superior con el logo a la derecha y panel de marca
+  a la izquierda en Bienvenida/Final) y el RTF de la GPLv3 los genera
+  make_installer_art.py desde el icono y desde LICENSE antes de compilar.
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
@@ -17,7 +30,7 @@
       Manufacturer="Ing. Lucio"
       Version="$(var.Version)"
       UpgradeCode="073271D8-1F53-4CF6-9857-FD5FE38EC243"
-      Scope="perUser"
+      Scope="perUserOrMachine"
       Compressed="yes"
       Language="1033">
 
@@ -34,8 +47,29 @@
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/wachin/LucioTech-Service-Manager" />
     <Property Id="ARPURLUPDATEINFO" Value="https://github.com/wachin/LucioTech-Service-Manager/releases" />
 
-    <StandardDirectory Id="LocalAppDataFolder">
-      <Directory Id="ProgramsFolder" Name="Programs">
+    <!-- Un solo paquete para los dos alcances: el asistente decide estos valores. Secure
+         los hace llegar tambien a la parte elevada de la instalacion. -->
+    <Property Id="ALLUSERS" Secure="yes" />
+    <Property Id="MSIINSTALLPERUSER" Secure="yes" />
+    <Property Id="INSTALLFOLDER" Secure="yes" />
+    <Property Id="LT_SCOPE" Value="user" Secure="yes" />
+
+    <!-- Marcas de una copia ya instalada. Estan en las dos raices porque la aplicacion
+         escribia en HKCU cuando solo habia instalacion por usuario. Con ellas se eligio
+         el alcance por defecto y se impide cambiar el alcance sin desinstalar primero. -->
+    <Property Id="LT_USER_COPY" Secure="yes">
+      <RegistrySearch Id="SearchUserCopy" Root="HKCU"
+                      Key="Software\IngLucio\LucioTechServiceManager"
+                      Name="StartMenuShortcut" Type="raw" />
+    </Property>
+    <Property Id="LT_MACHINE_COPY" Secure="yes">
+      <RegistrySearch Id="SearchMachineCopy" Root="HKLM"
+                      Key="Software\IngLucio\LucioTechServiceManager"
+                      Name="StartMenuShortcut" Type="raw" />
+    </Property>
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="LucioTechFolder" Name="LucioTech">
         <Directory Id="INSTALLFOLDER" Name="LucioTechServiceManager" />
       </Directory>
     </StandardDirectory>
@@ -49,15 +83,85 @@
       <ComponentRef Id="DesktopShortcut" />
     </Feature>
 
-    <!-- El asistente no pide permisos de administrador y no muestra la pagina de licencia
-         de WiX: el LICENSE se instala con el programa y se puede leer desde el menu. -->
+    <!-- WixUI_InstallDir trae la pagina de licencia; WixUILicenseRtf le pasa la GPLv3
+         completa generada desde LICENSE. El texto legal tambien se instala como LICENSE.txt. -->
     <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
+    <WixVariable Id="WixUIBannerBmp" Value="$(var.BannerBmp)" />
+    <WixVariable Id="WixUIDialogBmp" Value="$(var.DialogBmp)" />
+
     <UI>
-      <!-- Sin pagina de licencia: el LICENSE se instala con el programa y se puede
-           leer desde la carpeta de instalacion. Un NewDialog posterior gana. -->
-      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="2" Condition="NOT Installed" />
-      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="2" />
+      <!-- Esta pagina va antes que las comprobaciones y el calculo de carpetas: asi
+           ALLUSERS ya tiene el valor elegido cuando FindRelatedProducts busca la copia
+           anterior que debe actualizarse. -->
+      <Dialog Id="LTScopeDlg" Width="370" Height="270" Title="[ProductName] Setup" NoMinimize="yes">
+        <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44"
+                 TabSkip="no" Text="WixUIBannerBmp" />
+        <Control Id="BannerLine" Type="Line" X="0" Y="44" Width="370" Height="0" />
+        <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+        <Control Id="Title" Type="Text" X="15" Y="6" Width="260" Height="15"
+                 Transparent="yes" NoPrefix="yes"
+                 Text="{\WixUI_Font_Title}Who should use [ProductName]?" />
+        <Control Id="Description" Type="Text" X="25" Y="23" Width="240" Height="15"
+                 Transparent="yes" NoPrefix="yes"
+                 Text="An update keeps the folder of the installed copy." />
+        <Control Id="Scope" Type="RadioButtonGroup" X="20" Y="65" Width="330" Height="60"
+                 Property="LT_SCOPE">
+          <RadioButtonGroup Property="LT_SCOPE">
+            <RadioButton Value="user" X="0" Y="0" Width="330" Height="20"
+                         Text="&amp;Only for me (no administrator permission needed)" />
+            <RadioButton Value="machine" X="0" Y="30" Width="330" Height="20"
+                         Text="&amp;Everyone on this computer (asks for an administrator)" />
+          </RadioButtonGroup>
+        </Control>
+        <Control Id="ScopeNote" Type="Text" X="20" Y="140" Width="330" Height="55"
+                 NoPrefix="yes"
+                 Text="Only for me installs under Programs in your user folder. Everyone installs under Program Files for all accounts on this computer. Changing the scope of an existing copy needs an uninstall first." />
+        <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17"
+                 Default="yes" Text="!(loc.WixUINext)">
+          <Publish Property="ALLUSERS" Value="1" Order="1" Condition="LT_SCOPE = &quot;machine&quot;" />
+          <Publish Property="MSIINSTALLPERUSER" Value="{}" Order="2" Condition="LT_SCOPE = &quot;machine&quot;" />
+          <Publish Property="ALLUSERS" Value="{}" Order="3" Condition="LT_SCOPE = &quot;user&quot;" />
+          <Publish Property="MSIINSTALLPERUSER" Value="1" Order="4" Condition="LT_SCOPE = &quot;user&quot;" />
+          <!-- Para "solo para mi" se fija la carpeta del usuario; para "todos" basta la
+               carpeta por defecto del arbol de directorios (Program Files). -->
+          <Publish Property="INSTALLFOLDER"
+                   Value="[LocalAppDataFolder]Programs\LucioTechServiceManager\"
+                   Order="5" Condition="LT_SCOPE = &quot;user&quot; AND NOT Installed AND NOT INSTALLFOLDER" />
+          <Publish Event="EndDialog" Value="Return" Order="6" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17"
+                 Cancel="yes" Text="!(loc.WixUICancel)">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+      </Dialog>
     </UI>
+
+    <!-- Instalaciones sin interfaz: ALLUSERS=1 instala para todos; sin el, para el
+         usuario actual. El asistente ya fijo la carpeta en el caso interactivo. -->
+    <SetProperty Id="INSTALLFOLDER"
+                 Action="LTSilentUserFolder"
+                 Value="[LocalAppDataFolder]Programs\LucioTechServiceManager\"
+                 Before="CostInitialize"
+                 Sequence="execute"
+                 Condition="NOT Installed AND NOT INSTALLFOLDER AND ALLUSERS &lt;&gt; 1" />
+
+    <SetProperty Id="LT_SCOPE" Action="LTPreferMachineScope" Value="machine"
+                 After="AppSearch" Sequence="ui"
+                 Condition="LT_MACHINE_COPY AND NOT LT_USER_COPY" />
+
+    <InstallUISequence>
+      <Show Dialog="LTScopeDlg" After="LTPreferMachineScope"
+            Condition="NOT Installed AND NOT REMOVE AND UILevel = 5" />
+      <!-- Se mueve aqui para que descubra la copia anterior con el alcance ya elegido. -->
+      <FindRelatedProducts After="LTScopeDlg" />
+    </InstallUISequence>
+
+    <Launch Condition="Installed OR ALLUSERS &lt;&gt; 1 OR NOT LT_USER_COPY"
+             Message="LucioTech Service Manager ya esta instalado para su cuenta. Elija Solo para mi para actualizarlo, o desinstale esa copia antes de instalarlo para todos." />
+    <Launch Condition="Installed OR ALLUSERS = 1 OR NOT LT_MACHINE_COPY"
+             Message="LucioTech Service Manager ya esta instalado para todos los usuarios de este equipo. Elija Todos los usuarios para actualizarlo, o desinstale esa copia antes de instalarlo solo para su cuenta." />
+
     <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT"
               Value="LucioTech Service Manager $(var.DisplayVersion) esta instalado. Lo encuentras en el menu Inicio." />
 
@@ -78,16 +182,18 @@
       <File Id="LicenseTxt" Source="$(var.LicensePath)" Name="LICENSE.txt" KeyPath="yes" />
     </Component>
 
-    <!-- El Target se escribe literalmente porque <Files> genera los Id de archivo;
-         asi el acceso siempre apunta al ejecutable de esta version. -->
+    <!-- HKMU es HKCU en la instalacion por usuario y HKLM en la de todos: el registro
+         sigue al alcance elegido, igual que las carpetas de menu y escritorio. -->
     <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder"
                Guid="6D6A4E2C-7B1D-4A4F-9F2E-5A0C8B3E2D71">
       <Shortcut Id="StartMenuLucioTech" Name="LucioTech Service Manager"
                 Description="Gestion de recepcion, diagnostico y reparacion de equipos"
                 Target="[INSTALLFOLDER]luciotech-service-manager.exe"
                 WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" IconIndex="0" />
-      <RegistryValue Root="HKCU" Key="Software\IngLucio\LucioTechServiceManager"
+      <RegistryValue Root="HKMU" Key="Software\IngLucio\LucioTechServiceManager"
                      Name="StartMenuShortcut" Value="1" Type="integer" KeyPath="yes" />
+      <RegistryValue Root="HKMU" Key="Software\IngLucio\LucioTechServiceManager"
+                     Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
     </Component>
 
     <Component Id="DesktopShortcut" Directory="DesktopFolder"
@@ -97,7 +203,7 @@
                 Description="Gestion de recepcion, diagnostico y reparacion de equipos"
                 Target="[INSTALLFOLDER]luciotech-service-manager.exe"
                 WorkingDirectory="INSTALLFOLDER" Icon="AppIcon" IconIndex="0" />
-      <RegistryValue Root="HKCU" Key="Software\IngLucio\LucioTechServiceManager"
+      <RegistryValue Root="HKMU" Key="Software\IngLucio\LucioTechServiceManager"
                      Name="DesktopShortcut" Value="1" Type="integer" KeyPath="yes" />
     </Component>
   </Fragment>
