@@ -717,23 +717,23 @@ The MSI page also shows two crowdsourced entries that are **not detections**: a 
 ### Linux
 
 ```bash
-sudo apt install ./luciotech-service-manager_0.1.2_amd64.deb
+sudo apt install ./luciotech-service-manager_0.1.3_amd64.deb
 luciotech-service-manager
 ```
 
 The `.deb` installs a self-contained Nuitka build under `/usr/lib/luciotech-service-manager`, so PyQt6 does not have to be installed with `pip`. With the AppImage:
 
 ```bash
-chmod +x luciotech-service-manager-0.1.2-x86_64.AppImage
-./luciotech-service-manager-0.1.2-x86_64.AppImage
+chmod +x luciotech-service-manager-0.1.3-x86_64.AppImage
+./luciotech-service-manager-0.1.3-x86_64.AppImage
 ```
 
 On Fedora, RHEL or openSUSE use the `.rpm`; the `.tar.gz` is a plain FHS tree (`usr/bin`, `usr/lib`, `usr/share`) for any distribution:
 
 ```bash
-sudo dnf install ./luciotech-service-manager-0.1.2-x86_64.rpm
-tar -xzf luciotech-service-manager-0.1.2-linux-x86_64.tar.gz
-./luciotech-service-manager-0.1.2-linux-x86_64/usr/lib/luciotech-service-manager/luciotech-service-manager
+sudo dnf install ./luciotech-service-manager-0.1.3-x86_64.rpm
+tar -xzf luciotech-service-manager-0.1.3-linux-x86_64.tar.gz
+./luciotech-service-manager-0.1.3-linux-x86_64/usr/lib/luciotech-service-manager/luciotech-service-manager
 ```
 
 ### macOS
@@ -751,7 +751,7 @@ sha256sum -c SHA256SUMS.txt
 On Windows, with PowerShell:
 
 ```powershell
-Get-FileHash .\LucioTechServiceManager-0.1.2-windows-x64.msi -Algorithm SHA256
+Get-FileHash .\LucioTechServiceManager-0.1.3-windows-x64.msi -Algorithm SHA256
 ```
 
 The value must match the line for that file in `SHA256SUMS.txt`.

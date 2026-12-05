@@ -24,7 +24,7 @@ APP_CONFIG = AppConfig(
     app_name="LucioTech Service Manager",
     app_id="luciotech-service-manager",
     organization_name="Ing. Lucio",
-    application_version="0.1.2",
+    application_version="0.1.3",
     executable_name="luciotech-service-manager",
 )
 
