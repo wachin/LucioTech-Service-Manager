@@ -6,7 +6,7 @@ una fecha de eliminación. Esta página las lista y permite devolverlas a la lis
 
 from __future__ import annotations
 
-from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QHBoxLayout,
@@ -28,6 +28,7 @@ from luciotech.services.order_service import restore_order
 from luciotech.ui.dialogs.order_detail_dialog import OrderDetailDialog
 from luciotech.ui.labels import equipment_type_label, state_label
 from luciotech.ui.formatting import format_datetime, format_money
+from luciotech.ui.status_badge import StateBadgeDelegate
 
 # Nombre de quien tiene la sesión abierta; `DEFAULT_USER` solo cubre las llamadas antiguas.
 OPERATOR = DEFAULT_USER
@@ -41,6 +42,7 @@ COLUMNS = (
     "Balance",
     "Deleted on",
 )
+STATE_COLUMN = COLUMNS.index("Status")
 
 
 class TrashPage(QWidget):
@@ -81,6 +83,7 @@ class TrashPage(QWidget):
         self._table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self._table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self._table.verticalHeader().setVisible(False)
+        self._table.setItemDelegateForColumn(STATE_COLUMN, StateBadgeDelegate(self._table))
         self._table.horizontalHeader().setStretchLastSection(True)
         self._table.doubleClicked.connect(lambda _index: self.open_selected())
 
@@ -94,22 +97,32 @@ class TrashPage(QWidget):
             orders = search_orders(session, OrderFilter(solo_eliminadas=True))
             self._order_ids = [order.id for order in orders]
             rows = [
-                [
-                    order.numero_orden,
-                    format_datetime(order.fecha_ingreso),
-                    order.customer.nombre_completo,
-                    equipment_type_label(order.equipment.tipo_equipo),
-                    " ".join(part for part in (order.equipment.marca, order.equipment.modelo) if part),
-                    state_label(order.estado),
-                    format_money(order.saldo_pendiente),
-                    format_datetime(order.fecha_eliminacion),
-                ]
+                (
+                    [
+                        order.numero_orden,
+                        format_datetime(order.fecha_ingreso),
+                        order.customer.nombre_completo,
+                        equipment_type_label(order.equipment.tipo_equipo),
+                        " ".join(
+                            part
+                            for part in (order.equipment.marca, order.equipment.modelo)
+                            if part
+                        ),
+                        state_label(order.estado),
+                        format_money(order.saldo_pendiente),
+                        format_datetime(order.fecha_eliminacion),
+                    ],
+                    order.estado,
+                )
                 for order in orders
             ]
         self._table.setRowCount(len(rows))
-        for row, cells in enumerate(rows):
+        for row, (cells, raw_state) in enumerate(rows):
             for column, value in enumerate(cells):
-                self._table.setItem(row, column, QTableWidgetItem(value))
+                item = QTableWidgetItem(value)
+                if column == STATE_COLUMN:
+                    item.setData(Qt.ItemDataRole.UserRole, raw_state)
+                self._table.setItem(row, column, item)
         self._table.resizeColumnsToContents()
         self._restore_button.setEnabled(bool(rows))
 

@@ -494,6 +494,11 @@ or hide columns, and resize them; the layout is remembered. Right-click a row to
 order, print its receipt or move it to the trash, and use **Export CSV** to save the current
 list with the columns you have visible.
 
+The window remembers its size, position, maximized state and active tab for the next launch
+(and also when you switch between your data and the demo). Status is drawn as a coloured badge
+with its text in both Orders and Trash, so the meaning never depends on colour alone and the
+badge stays readable in light, dark and system themes.
+
 ### Use a temporary database
 
 To keep test data apart from real data, start the application with a temporary database.

@@ -1647,15 +1647,23 @@ Requirements:
 
 Show states with colored visual labels, but always include the text so as not to depend only on color.
 
+`QMainWindow` saves its geometry (size, position and maximized state) and the active tab in
+`QSettings` on close and restores them on the next window, including when switching between
+real and demo data. There are no `QSplitter` widgets in the interface: the only dividers are
+the Orders column widths, already stored in `orders/column_widths`. `StateBadgeDelegate`
+paints the status in Orders and Trash as a rounded, translucent semantic tint over the row
+palette; the translated text is always drawn with the palette's own text colour, so the same
+badge works in light, dark and system themes and in selected rows.
+
 ### Checklist §17
 
 - [x] Clean layout
-- [ ] Window geometry persisted
-- [ ] Splitter state persisted
+- [x] Window geometry persisted
+- [x] Splitter state persisted (no `QSplitter` in the UI; Orders column widths are saved)
 - [x] Light theme works
 - [x] Dark theme works
-- [ ] No hardcoded colors breaking themes
-- [ ] State labels with text and color
+- [x] No hardcoded colors breaking themes (semantic tints use alpha + palette text)
+- [x] State labels with text and color
 - [x] Works at 1366 × 768
 
 ---

@@ -44,6 +44,7 @@ from luciotech.ui.dialogs.reception_dialog import ReceptionDialog
 from luciotech.ui.documents import print_order_receipt
 from luciotech.ui.formatting import format_datetime, format_money
 from luciotech.ui.labels import equipment_type_label, priority_label, state_label
+from luciotech.ui.status_badge import StateBadgeDelegate
 
 # El nombre del técnico sale de la sesión abierta (`MainWindow`), no de una constante: es el
 # que queda en el historial y el que se imprime. `DEFAULT_USER` solo cubre las llamadas
@@ -64,16 +65,17 @@ COLUMNS = (
     "Total",
     "Balance",
 )
+STATE_COLUMN = COLUMNS.index("Status")
 
 
 class _SortableItem(QTableWidgetItem):
     """Celda que ordena por fecha o importe, no por el texto ya formateado."""
 
-    def __init__(self, text: str, key: object, order_id: int | None = None) -> None:
+    def __init__(self, text: str, key: object, data: object | None = None) -> None:
         super().__init__(text)
         self._key = key
-        if order_id is not None:
-            self.setData(Qt.ItemDataRole.UserRole, order_id)
+        if data is not None:
+            self.setData(Qt.ItemDataRole.UserRole, data)
 
     def __lt__(self, other: QTableWidgetItem) -> bool:
         if isinstance(other, _SortableItem):
@@ -141,6 +143,7 @@ class OrdersPage(QWidget):
         self._table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self._table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self._table.verticalHeader().setVisible(False)
+        self._table.setItemDelegateForColumn(STATE_COLUMN, StateBadgeDelegate(self._table))
         self._header = self._table.horizontalHeader()
         self._header.setStretchLastSection(True)
         self._header.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -253,14 +256,18 @@ class OrdersPage(QWidget):
                             Decimal(str(order.saldo_pendiente)),
                         ),
                         order.id,
+                        order.estado,
                     )
                 )
         self._table.setRowCount(len(rows))
-        for row, (cells, keys, order_id) in enumerate(rows):
+        for row, (cells, keys, order_id, raw_state) in enumerate(rows):
             for column, (value, key) in enumerate(zip(cells, keys)):
-                self._table.setItem(
-                    row, column, _SortableItem(value, key, order_id if column == 0 else None)
+                data = (
+                    order_id
+                    if column == 0
+                    else (raw_state if column == STATE_COLUMN else None)
                 )
+                self._table.setItem(row, column, _SortableItem(value, key, data))
         if not QSettings().value(SETTINGS_WIDTHS):
             self._table.resizeColumnsToContents()
 

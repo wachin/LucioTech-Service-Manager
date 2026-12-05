@@ -511,6 +511,11 @@ ocultar columnas desde el menú contextual de la cabecera y cambiar su ancho; la
 recuerda. Con el botón derecho sobre una fila se abre la orden, se imprime su comprobante o se
 envía a la papelera, y **Exportar CSV** guarda la lista actual con las columnas visibles.
 
+La ventana recuerda su tamaño, posición, estado de maximizado y pestaña activa para la próxima
+apertura (también al cambiar entre tus datos y la demo). El estado aparece como una etiqueta con
+color **y texto** tanto en Órdenes como en Papelera: el significado no depende solo del color y
+la etiqueta se lee igual con el tema claro, el oscuro o el del sistema.
+
 ### Usar una base de datos temporal
 
 Para mantener los datos de prueba aparte de los reales, inicia la aplicación con una base de datos temporal.

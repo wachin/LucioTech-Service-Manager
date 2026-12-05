@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from time import monotonic
 
-from PyQt6.QtCore import QEvent, QObject, QTimer, Qt
+from PyQt6.QtCore import QByteArray, QEvent, QObject, QSettings, QTimer, Qt
 from PyQt6.QtGui import QAction, QCloseEvent, QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
     QApplication,
@@ -43,6 +43,9 @@ from luciotech.ui.pages.trash_page import TrashPage
 
 MIN_WIDTH = 800
 MIN_HEIGHT = 560
+
+SETTINGS_GEOMETRY = "main_window/geometry"
+SETTINGS_TAB = "main_window/current_tab"
 
 # Cada segundo se compara el reloj con la última vez que hubo teclado o ratón. El evento
 # que cuenta como actividad se filtra en toda la aplicación, así que escribir en un diálogo
@@ -82,7 +85,18 @@ class MainWindow(QMainWindow):
             else APP_CONFIG.app_name
         )
         self.setMinimumSize(MIN_WIDTH, MIN_HEIGHT)
-        self.setWindowState(self.windowState() | Qt.WindowState.WindowMaximized)
+        # Primera apertura: maximizada, como siempre. En las siguientes se recupera
+        # el tamaño, la posición y el estado (maximizada o no) que dejó el usuario.
+        settings = QSettings()
+        saved_geometry = settings.value(SETTINGS_GEOMETRY)
+        if isinstance(saved_geometry, bytes):
+            saved_geometry = QByteArray(saved_geometry)
+        if not (
+            isinstance(saved_geometry, QByteArray)
+            and not saved_geometry.isEmpty()
+            and self.restoreGeometry(saved_geometry)
+        ):
+            self.setWindowState(self.windowState() | Qt.WindowState.WindowMaximized)
 
         self._home = HomePage(session_factory)
         self._customers = CustomersPage(session_factory)
@@ -126,6 +140,12 @@ class MainWindow(QMainWindow):
             if app is not None:
                 app.installEventFilter(self)
             self._lock_timer.start()
+
+        saved_tab = settings.value(SETTINGS_TAB)
+        if isinstance(saved_tab, int) and 0 <= saved_tab < self._tabs.count():
+            self._tabs.blockSignals(True)
+            self._tabs.setCurrentIndex(saved_tab)
+            self._tabs.blockSignals(False)
 
     @property
     def user(self) -> CurrentUser:
@@ -414,4 +434,7 @@ class MainWindow(QMainWindow):
         app = QApplication.instance()
         if app is not None:
             app.removeEventFilter(self)
+        settings = QSettings()
+        settings.setValue(SETTINGS_GEOMETRY, self.saveGeometry())
+        settings.setValue(SETTINGS_TAB, self._tabs.currentIndex())
         super().closeEvent(event)
