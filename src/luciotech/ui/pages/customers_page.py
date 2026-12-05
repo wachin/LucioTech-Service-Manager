@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from luciotech.database.repositories import CustomerRepository
 from luciotech.ui.dialogs.customer_dialog import CustomerDialog
+from luciotech.ui.dialogs.customer_profile_dialog import CustomerProfileDialog
 
 SEARCH_COLUMNS = 3
 
@@ -26,10 +27,15 @@ class CustomersPage(QWidget):
     data_changed = pyqtSignal()
 
     def __init__(
-        self, session_factory: sessionmaker[Session], parent: QWidget | None = None
+        self,
+        session_factory: sessionmaker[Session],
+        parent: QWidget | None = None,
+        *,
+        usuario: str | None = None,
     ) -> None:
         super().__init__(parent)
         self._session_factory = session_factory
+        self._usuario = usuario
         self._rows: list[tuple[int, list[str]]] = []
 
         self._search = QLineEdit()
@@ -40,11 +46,14 @@ class CustomersPage(QWidget):
         new_button.clicked.connect(self._new_customer)
         edit_button = QPushButton(self.tr("Edit"))
         edit_button.clicked.connect(self._edit_selected)
+        profile_button = QPushButton(self.tr("Profile…"))
+        profile_button.clicked.connect(self._open_profile)
 
         toolbar = QHBoxLayout()
         toolbar.addWidget(self._search, 1)
         toolbar.addWidget(new_button)
         toolbar.addWidget(edit_button)
+        toolbar.addWidget(profile_button)
 
         self._table = QTableWidget(0, 4)
         self._table.setHorizontalHeaderLabels(
@@ -60,7 +69,7 @@ class CustomersPage(QWidget):
         self._table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self._table.verticalHeader().setVisible(False)
         self._table.horizontalHeader().setStretchLastSection(True)
-        self._table.doubleClicked.connect(lambda _index: self._edit_selected())
+        self._table.doubleClicked.connect(lambda _index: self._open_profile())
 
         layout = QVBoxLayout(self)
         layout.addLayout(toolbar)
@@ -123,3 +132,21 @@ class CustomersPage(QWidget):
         dialog = CustomerDialog(self._session_factory, customer_id=customer_id, parent=self)
         if dialog.exec():
             self.data_changed.emit()
+
+    def _open_profile(self) -> None:
+        """Abre la ficha completa: órdenes, equipos, pagos e historial imprimible."""
+        row = self._table.currentRow()
+        if row < 0:
+            QMessageBox.information(
+                self,
+                self.tr("Customer profile"),
+                self.tr("Select a customer from the list."),
+            )
+            return
+        customer_id = self._table.item(row, 0).data(Qt.ItemDataRole.UserRole)
+        CustomerProfileDialog(
+            self._session_factory,
+            customer_id,
+            self,
+            printed_by=self._usuario,
+        ).exec()

@@ -59,4 +59,9 @@ def test_main_window_offers_the_about_dialog_in_the_help_menu(
     qtbot.addWidget(window)
     menus = {action.text(): action.menu() for action in window.menuBar().actions()}
     assert "&Ayuda" in menus
-    assert [action.text() for action in menus["&Ayuda"].actions()] == ["&Acerca de…"]
+    # La comprobación de actualizaciones va primero; el separador no tiene texto.
+    assert [action.text() for action in menus["&Ayuda"].actions()] == [
+        "Buscar &actualizaciones…",
+        "",
+        "&Acerca de…",
+    ]

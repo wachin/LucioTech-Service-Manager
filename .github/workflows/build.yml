@@ -551,21 +551,24 @@ jobs:
           body: |
             LucioTech Service Manager ${{ env.APP_VERSION }} packages.
 
-            ## What's new in 0.1.3
+            ## What's new in 0.2.0
 
-            - **Clickable Home cards.** Each card opens the Orders tab with the matching filter
-              already applied: received today, a specific state, outstanding balance, or
-              delivered this month.
-            - **A more useful Orders table.** Sort by any column (dates chronologically and
-              amounts numerically), show or hide columns, and keep column visibility and widths
-              between launches. A row context menu opens an order, prints its receipt, or moves
-              it to the trash, and **Export CSV** saves the list exactly as it is shown.
-            - **The window remembers you.** Size, position, maximized state and the active tab
-              are restored on the next launch, including when switching between your data and
-              the demo dataset.
-            - **Status at a glance.** Order states are shown as coloured badges with their text
-              in Orders and Trash. The translucent tint follows the palette, so the badge stays
-              readable in light, dark and system themes and never relies on colour alone.
+            - **Your own order numbers.** Choose the prefix and the template that builds each
+              number (`{prefix}-{year}-{number:06d}`, for example) and see the next number before
+              you save. Existing orders keep their numbers and the sequence carries on.
+            - **Customer profiles.** A new **Profile…** button shows every order, payment and
+              advance for a customer, their equipment, what they owe, and their last visit, with
+              a printable PDF history.
+            - **Update checks.** The application asks GitHub for a newer release once a day and
+              offers to open it; **Help ▸ Check for updates…** runs the check on demand and the
+              automatic check can be turned off.
+            - **A workshop of your own.** Add your logo to printed budgets, receipts and
+              histories, and send backups to any folder you choose, including a network or
+              synced drive.
+            - **Photographs that behave.** Drag photos into the order you want and, optionally,
+              shrink them on import so the database stays small.
+            - **Safer printed text.** Clinical notes are sanitised before printing, so a pasted
+              document cannot break the layout.
 
             See `CHANGELOG.md` in the repository for the full release history.
 

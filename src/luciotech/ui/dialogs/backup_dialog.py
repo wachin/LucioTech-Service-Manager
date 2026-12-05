@@ -209,7 +209,9 @@ class BackupDialog(QDialog):
         if answer != QMessageBox.StandardButton.Yes:
             return
         try:
-            restore_backup(info.path, engine=self._engine())
+            restore_backup(
+                info.path, engine=self._engine(), pre_restore_dir=self._directory
+            )
         except (BackupError, OSError) as exc:
             QMessageBox.critical(
                 self,

@@ -14,7 +14,7 @@ from decimal import Decimal
 from luciotech.utils.compat import StrEnum
 from pathlib import Path
 
-from PyQt6.QtCore import QCoreApplication
+from PyQt6.QtCore import QCoreApplication, QUrl
 from PyQt6.QtPrintSupport import QPrintPreviewDialog, QPrinter
 from PyQt6.QtWidgets import QMessageBox, QWidget
 from sqlalchemy.exc import SQLAlchemyError
@@ -23,10 +23,12 @@ from sqlalchemy.orm import Session, sessionmaker
 from luciotech.config import DEFAULT_PAGE_MARGIN_MM, DEFAULT_PAPER_SIZE
 from luciotech.database.enums import BudgetLineType, PhotoType
 from luciotech.database.models import Photograph, ServiceOrder
+from luciotech.services.customer_profile_service import CustomerProfile, customer_profile
 from luciotech.services.order_detail_service import order_timeline, payments_for_order
 from luciotech.services.settings_service import (
     budget_validity_days,
     effective_warranty_days,
+    logo_path,
     page_margin_mm,
     paper_size,
     service_conditions,
@@ -37,6 +39,7 @@ from luciotech.services.settings_service import (
 )
 from luciotech.services.totals_service import OrderTotals, order_totals
 from luciotech.ui.formatting import format_datetime, format_money
+from luciotech.utils.html_sanitizer import sanitize_html
 from luciotech.ui.labels import (
     accessories_label,
     budget_line_type_label,
@@ -450,6 +453,228 @@ def history_html(session: Session, order: ServiceOrder) -> str:
     return "".join(parts)
 
 
+def customer_history_html(session: Session, profile: CustomerProfile) -> str:
+    """Historial de un cliente: datos, resumen, órdenes, equipos y pagos (§7.1).
+
+    Se arma con la ficha que calcula `customer_profile_service`, la misma que pinta la
+    ventana, para que el papel y la pantalla no puedan discrepar.
+    """
+    parts = [
+        '<div style="font-size: 10pt;">',
+        _workshop_block(session),
+    ]
+    parts.append(
+        '<p style="margin: 10pt 0 4pt 0; font-size: 12pt;">'
+        f"<b>{QCoreApplication.translate('LucioTech', 'Customer history')}</b>"
+        f" &nbsp;&nbsp; {_escape(profile.nombre_completo)}</p>"
+    )
+    parts.append(
+        _section(
+            QCoreApplication.translate("LucioTech", "Customer"),
+            [
+                (QCoreApplication.translate("LucioTech", "Name"), profile.nombre_completo),
+                (QCoreApplication.translate("LucioTech", "ID number"), profile.numero_identificacion or EMPTY),
+                (QCoreApplication.translate("LucioTech", "Phone"), profile.telefono_principal or EMPTY),
+                (QCoreApplication.translate("LucioTech", "Secondary phone"), profile.telefono_secundario or EMPTY),
+                (QCoreApplication.translate("LucioTech", "Email"), profile.correo_electronico or EMPTY),
+                (QCoreApplication.translate("LucioTech", "Address"), profile.direccion or EMPTY),
+            ],
+        )
+    )
+    parts.append(
+        _section(
+            QCoreApplication.translate("LucioTech", "Summary"),
+            [
+                (
+                    QCoreApplication.translate("LucioTech", "Orders"),
+                    QCoreApplication.translate("LucioTech", "{orders} ({open} open)").format(
+                        orders=len(profile.orders), open=profile.open_orders
+                    ),
+                ),
+                (
+                    QCoreApplication.translate("LucioTech", "Equipment"),
+                    str(len(profile.equipment)),
+                ),
+                (
+                    QCoreApplication.translate("LucioTech", "Total billed"),
+                    format_money(profile.total_billed),
+                ),
+                (
+                    QCoreApplication.translate("LucioTech", "Deposit received"),
+                    format_money(profile.total_advances),
+                ),
+                (
+                    QCoreApplication.translate("LucioTech", "Payments received"),
+                    format_money(profile.total_payments),
+                ),
+                (
+                    QCoreApplication.translate("LucioTech", "Outstanding balance"),
+                    format_money(profile.balance),
+                ),
+                (
+                    QCoreApplication.translate("LucioTech", "First visit"),
+                    format_datetime(profile.first_order) or EMPTY,
+                ),
+                (
+                    QCoreApplication.translate("LucioTech", "Last visit"),
+                    format_datetime(profile.last_visit) or EMPTY,
+                ),
+            ],
+            bold=(QCoreApplication.translate("LucioTech", "Outstanding balance"),),
+        )
+    )
+
+    if profile.orders:
+        parts.append(
+            _table_section(
+                QCoreApplication.translate("LucioTech", "Orders"),
+                (
+                    QCoreApplication.translate("LucioTech", "Order number"),
+                    QCoreApplication.translate("LucioTech", "Received on"),
+                    QCoreApplication.translate("LucioTech", "Equipment"),
+                    QCoreApplication.translate("LucioTech", "Status"),
+                    QCoreApplication.translate("LucioTech", "Total"),
+                    QCoreApplication.translate("LucioTech", "Balance"),
+                ),
+                [
+                    (
+                        order.numero_orden,
+                        format_datetime(order.fecha_ingreso),
+                        _equipment_summary(order.tipo_equipo, order.marca, order.modelo),
+                        state_label(order.estado),
+                        format_money(order.total),
+                        format_money(order.saldo_pendiente),
+                    )
+                    for order in profile.orders
+                ],
+                widths=("16%", "14%", "30%", "16%", "12%", "12%"),
+                align_right=(4, 5),
+            )
+        )
+    else:
+        parts.append(
+            f'<p style="margin: 8pt 0 2pt 0;"><b>{QCoreApplication.translate("LucioTech", "Orders")}</b></p>'
+            f'<p style="margin: 0;">{EMPTY}</p>'
+        )
+
+    if profile.equipment:
+        parts.append(
+            _table_section(
+                QCoreApplication.translate("LucioTech", "Equipment"),
+                (
+                    QCoreApplication.translate("LucioTech", "Type"),
+                    QCoreApplication.translate("LucioTech", "Brand and model"),
+                    QCoreApplication.translate("LucioTech", "Serial number"),
+                    QCoreApplication.translate("LucioTech", "Orders"),
+                ),
+                [
+                    (
+                        equipment_type_label(item.tipo_equipo),
+                        " ".join(part for part in (item.marca, item.modelo) if part) or EMPTY,
+                        item.numero_serie or EMPTY,
+                        str(item.ordenes),
+                    )
+                    for item in profile.equipment
+                ],
+                widths=("22%", "42%", "26%", "10%"),
+                align_right=(3,),
+            )
+        )
+
+    paid = [payment for payment in profile.payments if not payment.anulado]
+    if paid:
+        parts.append(
+            _table_section(
+                QCoreApplication.translate("LucioTech", "Payments received"),
+                (
+                    QCoreApplication.translate("LucioTech", "Date"),
+                    QCoreApplication.translate("LucioTech", "Order"),
+                    QCoreApplication.translate("LucioTech", "Type"),
+                    QCoreApplication.translate("LucioTech", "Method"),
+                    QCoreApplication.translate("LucioTech", "Amount"),
+                ),
+                [
+                    (
+                        format_datetime(payment.fecha),
+                        payment.numero_orden,
+                        payment_type_label(payment.tipo_pago),
+                        payment_method_label(payment.metodo_pago),
+                        format_money(payment.monto),
+                    )
+                    for payment in paid
+                ],
+                widths=("16%", "20%", "20%", "24%", "20%"),
+                align_right=(4,),
+            )
+        )
+
+    parts.append("</div>")
+    return "".join(parts)
+
+
+def customer_history_pdf_name(profile: CustomerProfile) -> str:
+    """Nombre del PDF: «Historial_Ana-Torres.pdf»."""
+    title = QCoreApplication.translate("LucioTech", "History")
+    return f"{title}_{_slug(profile.nombre_completo)}.pdf"
+
+
+def print_customer_history(
+    session_factory: sessionmaker[Session],
+    customer_id: int,
+    parent: QWidget | None = None,
+    printed_by: str | None = None,
+) -> bool:
+    """Vista previa del historial del cliente, con guardado en PDF."""
+    title = QCoreApplication.translate("LucioTech", "Customer history")
+    try:
+        with session_factory() as session:
+            profile = customer_profile(session, customer_id)
+            if profile is None:
+                QMessageBox.warning(
+                    parent,
+                    title,
+                    QCoreApplication.translate("LucioTech", "The customer no longer exists."),
+                )
+                return False
+            html = customer_history_html(session, profile)
+            name = workshop_name(session)
+            contact = workshop_contact(session)
+            paper = paper_size(session)
+            margin = page_margin_mm(session)
+    except SQLAlchemyError:
+        QMessageBox.critical(
+            parent,
+            title,
+            QCoreApplication.translate(
+                _CONTEXT, "The document could not be prepared. Please try again."
+            ),
+        )
+        return False
+
+    footer = QCoreApplication.translate("LucioTech", "Generated on {date}").format(
+        date=format_datetime(datetime.now())
+    )
+    if printed_by:
+        footer = QCoreApplication.translate("LucioTech", "{footer} by {user}").format(
+            footer=footer, user=printed_by
+        )
+    furniture = PageFurniture(
+        header_left=f"{name} · {contact}" if contact else name,
+        header_right=f"{title} · {profile.nombre_completo}",
+        footer_left=footer,
+    )
+    print_document(
+        html,
+        parent,
+        title,
+        furniture=furniture,
+        pdf_name=customer_history_pdf_name(profile),
+        paper=paper,
+        margin_mm=margin,
+    )
+    return True
+
+
 def print_document(
     html: str,
     parent: QWidget | None,
@@ -567,18 +792,47 @@ def _furniture(
 def _header(session: Session, order: ServiceOrder, title: DocumentKind | str) -> str:
     parts = [
         '<div style="font-size: 10pt;">',
-        '<p style="font-size: 15pt; font-weight: bold; margin: 0;">'
-        f"{_escape(workshop_name(session))}</p>",
+        _workshop_block(session),
     ]
-    contact = workshop_contact(session)
-    if contact:
-        parts.append(f'<p style="margin: 0;">{_escape(contact)}</p>')
     title_text = document_label(title) if isinstance(title, DocumentKind) else str(title)
     parts.append(
         '<p style="margin: 10pt 0 4pt 0; font-size: 12pt;">'
         f"<b>{_escape(title_text)}</b> &nbsp;&nbsp; {_escape(order.numero_orden)}</p>"
     )
     return "".join(parts)
+
+
+def _workshop_block(session: Session) -> str:
+    """Nombre y contacto del taller, con el logo a la izquierda si está configurado."""
+    name = (
+        '<p style="font-size: 15pt; font-weight: bold; margin: 0;">'
+        f"{_escape(workshop_name(session))}</p>"
+    )
+    contact = workshop_contact(session)
+    details = name + (f'<p style="margin: 0;">{_escape(contact)}</p>' if contact else "")
+    logo = _logo_html(session)
+    if not logo:
+        return details
+    return (
+        '<table width="100%" cellspacing="0" cellpadding="0"><tr>'
+        '<td width="1%" style="padding-right: 10pt; vertical-align: middle;">'
+        f"{logo}</td>"
+        f'<td style="vertical-align: middle;">{details}</td>'
+        "</tr></table>"
+    )
+
+
+def _logo_html(session: Session) -> str:
+    """Etiqueta `img` del logo, o cadena vacía si el taller no tiene uno.
+
+    La ruta va como URL `file://` para que Qt la resuelva al imprimir; el archivo se copió
+    antes a la carpeta de datos desde Configuración.
+    """
+    path = logo_path(session)
+    if path is None:
+        return ""
+    source = QUrl.fromLocalFile(str(path)).toString()
+    return f'<img src="{_escape(source)}" height="46">'
 
 
 def _values_html(session: Session, order: ServiceOrder) -> str:
@@ -707,6 +961,12 @@ def _brand_model(order: ServiceOrder) -> str:
     return " ".join(part for part in (order.equipment.marca, order.equipment.modelo) if part)
 
 
+def _equipment_summary(tipo: str, marca: str, modelo: str) -> str:
+    """«Laptop Dell Inspiron 1750» para la tabla de órdenes del historial."""
+    brand_model = " ".join(part for part in (marca, modelo) if part)
+    return " ".join(part for part in (equipment_type_label(tipo) if tipo else "", brand_model) if part)
+
+
 def _positive(value: Decimal | None) -> bool:
     return value is not None and value > ZERO
 
@@ -733,8 +993,12 @@ def _section(
 
 
 def _rich_section(title: str, html: str | None) -> str:
-    """Bloque de texto enriquecido: diagnóstico, trabajo realizado o recomendaciones."""
-    body = (html or "").strip()
+    """Bloque de texto enriquecido: diagnóstico, trabajo realizado o recomendaciones.
+
+    El HTML se limpia aquí y no al guardarlo: así también queda limpio lo que se escribió
+    antes de existir esta comprobación, y el editor conserva intacto el texto del técnico.
+    """
+    body = sanitize_html(html)
     return (
         f'<p style="margin: 6pt 0 1pt 0;"><b>{_escape(title)}</b></p>'
         f'<p style="margin: 0;">{body or EMPTY}</p>'

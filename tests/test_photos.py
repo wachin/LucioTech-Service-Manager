@@ -23,10 +23,12 @@ from luciotech.services.photo_service import (
     photo_thumbnail,
     photos_for_order,
     remove_photo,
+    reorder_photos,
     rotate_photo,
     set_photo_details,
 )
 from luciotech.services.reception_service import ReceptionData, register_reception
+from luciotech.services.settings_service import set_photo_compression
 
 
 @pytest.fixture
@@ -299,3 +301,70 @@ def test_thumbnail_is_scaled_to_fit(
     assert not thumb.isNull()
     assert thumb.width() <= 160 and thumb.height() <= 160
     assert max(thumb.width(), thumb.height()) == 160
+
+
+def test_reorder_photos_saves_the_new_order(
+    session_factory: sessionmaker[Session], order_id: int, tmp_path: Path
+) -> None:
+    first_path = _make_image(tmp_path / "uno.png")
+    second_path = _make_image(tmp_path / "dos.png")
+    with session_factory() as session:
+        order = session.get(ServiceOrder, order_id)
+        first = import_photo(session, order, first_path)
+        second = import_photo(session, order, second_path)
+        session.commit()
+        ids = (first.id, second.id)
+
+    with session_factory() as session:
+        reorder_photos(session, order_id, [ids[1], ids[0]])
+        session.commit()
+        assert [photo.id for photo in photos_for_order(session, order_id)] == [
+            ids[1],
+            ids[0],
+        ]
+
+
+def test_reorder_photos_ignores_ids_from_another_order(
+    session_factory: sessionmaker[Session], order_id: int, tmp_path: Path
+) -> None:
+    with session_factory() as session:
+        order = session.get(ServiceOrder, order_id)
+        photo = import_photo(session, order, _make_image(tmp_path / "uno.png"))
+        session.commit()
+        photo_id = photo.id
+
+    with session_factory() as session:
+        reorder_photos(session, order_id, [9999, photo_id])
+        session.commit()
+        assert [item.id for item in photos_for_order(session, order_id)] == [photo_id]
+
+
+def test_compression_reduces_the_longest_side(
+    session_factory: sessionmaker[Session], order_id: int, tmp_path: Path
+) -> None:
+    source = _make_image(tmp_path / "grande.png", 2000, 1000)
+    with session_factory() as session:
+        set_photo_compression(session, enabled=True, max_side=640, quality=80)
+        order = session.get(ServiceOrder, order_id)
+        photo = import_photo(session, order, source)
+        session.commit()
+        saved = load_oriented(Path(photo.ruta_archivo))
+
+    assert saved is not None
+    assert saved.width() == 640
+    assert saved.height() == 320
+
+
+def test_compression_is_off_by_default(
+    session_factory: sessionmaker[Session], order_id: int, tmp_path: Path
+) -> None:
+    source = _make_image(tmp_path / "normal.png", 1200, 600)
+    with session_factory() as session:
+        order = session.get(ServiceOrder, order_id)
+        photo = import_photo(session, order, source)
+        session.commit()
+        saved = load_oriented(Path(photo.ruta_archivo))
+
+    assert saved is not None
+    assert saved.width() == 1200
+    assert saved.height() == 600

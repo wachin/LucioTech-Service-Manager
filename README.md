@@ -499,6 +499,16 @@ The window remembers its size, position, maximized state and active tab for the 
 with its text in both Orders and Trash, so the meaning never depends on colour alone and the
 badge stays readable in light, dark and system themes.
 
+### Customer profiles
+
+Select a customer in **Clients** and press **Ficha…** (or double-click the row) to open the
+complete profile: contact details, how many orders are open, equipment on file, total billed,
+deposits and payments received, outstanding balance, first and last visit, plus three tables
+with every order, every device and every payment of that customer. **Print history** opens the
+same data as a printable document, with the workshop header and the save-as-PDF button, so you
+can hand the client a full statement without opening each order. The profile is read-only:
+editing still goes through **Edit**.
+
 ### Use a temporary database
 
 To keep test data apart from real data, start the application with a temporary database.
@@ -573,12 +583,12 @@ Remove-Item "$env:TEMP/luciotech-prueba.sqlite3" -ErrorAction SilentlyContinue
 6. **Order details:** double-click an order in the list. The window opens at the largest size that fits comfortably on the screen (up to 92 % of it, never wider than 1180 px) and cannot be shrunk below its own content, so the totals of the **Dinero** tab are never cut off. It has **four tabs**, not the nine of the original draft: **Resumen**, **Trabajo**, **Dinero** and **Historial**. Nine tabs of the same weight meant hunting for every field in a row of buttons; with four areas the question «where is this?» answers itself. Inside **Trabajo** the four writing surfaces take turns in a second row, so none of them is left with a couple of visible lines.
    - **Resumen (Summary):** it opens with the **Siguiente paso** box: a single button that does what the current status asks for (start the diagnosis, hand the budget over, mark the repair as finished, deliver the equipment…) and, when the step gives the client a document, opens its preview. The status selector is untouched, so any jump is still possible. Below it the order reads in sections: **Orden** (number, status, priority, client, equipment, serial number, entry, estimated and delivery dates, technician in charge, reported problem, total, deposit and balance), **Cliente** (contact details, other orders of the client and total outstanding balance; cancelled orders are excluded) and **Equipo** (technical data, with the password hidden until **Mostrar contraseña**).
    - **Trabajo (Work):** what the technician writes, plus the photographs. **Diagnóstico**, **Reparación** and **Recomendaciones** (Phase 2): rich-text editors for the technical diagnosis, the work performed and the recommendations to the client. Texts save automatically shortly after you stop typing and also when the dialog closes, so nothing is lost if you forget to click **Guardar textos**. Write some text with bold or lists, close the window, open it again and check that the text and formatting remain. The toolbar covers the full §8 set: bold, italic, underline, strikethrough, lists, indentation, alignment (including justify), font family and size, text and background colour, clear formatting, zoom, cut, copy, paste, paste as plain text, table, image, horizontal line, find and replace, print preview, predefined texts, undo and redo. Images inserted from a file are copied into that order's data folder with a new name, so the printed document keeps them even if the original file is later moved or deleted.
-   - **Fotografías** (Phase 2): photographs of the equipment. Use **Importar…**, **Pegar** (button or `Ctrl+V` while this tab has the focus), **Cámara…** (takes a photo with the webcam) or drag images from the file manager; JPEG, PNG, WEBP and BMP up to 20 MB are accepted (you can try with the samples in `Ordenadores-de-ejemplo/`). If the computer has no camera, the dialog says so and the other ways of importing still work. Each photo is copied into the application data folder with a new UUID name, so the original file can be moved or deleted. Double-click or **Ver** opens the viewer; **Rotar izquierda/derecha** turns the stored image; **Editar…** changes the description and type; **Quitar** deletes the record and its file; **Subir/Bajar** reorder the gallery.
+   - **Fotografías** (Phase 2): photographs of the equipment. Use **Importar…**, **Pegar** (button or `Ctrl+V` while this tab has the focus), **Cámara…** (takes a photo with the webcam) or drag images from the file manager; JPEG, PNG, WEBP and BMP up to 20 MB are accepted (you can try with the samples in `Ordenadores-de-ejemplo/`). If the computer has no camera, the dialog says so and the other ways of importing still work. Each photo is copied into the application data folder with a new UUID name, so the original file can be moved or deleted. Double-click or **Ver** opens the viewer; **Rotar izquierda/derecha** turns the stored image; **Editar…** changes the description and type; **Quitar** deletes the record and its file; drag a thumbnail onto another position to reorder the gallery (the order is saved), or use **Subir/Bajar**. If you turn on compression in **Configuración ▸ Fotografías**, imported photographs are scaled down to the longest side you choose and re-encoded at the chosen JPEG quality; the ones already attached keep their original file.
    - **Dinero (Money)** (Phase 3): the money of the order, and the only place where money is recorded. The **Presupuesto** table lists the line items (type, description, quantity, unit price and subtotal); **Añadir línea**, **Editar línea** (or double-click) and **Quitar línea** work on the selected row. The **Totales** panel recalculates as soon as anything changes: subtotal, discount, tax, deposit and payments above the line, then **Total** and **Saldo pendiente** below it in a larger type. The balance is the biggest number on the screen and turns red while money is owed, green once it reaches zero. Type a **Descuento** and press Enter or leave the field to apply it. The **Pagos** table lists every payment and refund with its state; **Registrar pago** opens a dialog (type, method, amount, reference, notes) and **Anular pago** voids the selected one, asking for a reason. Voiding is logical: the payment stays in the list and in the history marked as *Anulado*, but it stops counting towards the balance. If you record a payment of type *Anticipo* on an order that already carries a deposit from reception, the application registers it and warns you that the deposit will be subtracted twice. The tab never writes SQL or does its own arithmetic: it goes through `budget_service`, `order_detail_service` and the single totals formula in `totals_service` (§5.3).
    - **Historial (History)** (Phase 3): every status change, note and payment of the order in chronological order, with date, type, detail and user. It sits next to **Dinero** because it is what you look at when a charge is in doubt, and it uses the full height of the window: **Detalle** takes the free width and the other three columns fit their content, so nothing is cut off. The table is read-only; the note that writes to it lives in the **Acciones** group below.
    - From the bottom of the dialog you can save the texts on demand, open **Documentos…** (choose which document to preview, print or save as PDF) and **send the order to the trash**; changing the status and adding a note live in the **Acciones** group above, and choosing **Entregado** there records the delivery date and the event, exactly like the **Siguiente paso** button does. Payments are **not** recorded from here: there is a single **Registrar pago** button, in the **Dinero** tab, so the money always goes through the same door.
 7. **Users:** with an administrator account, **Archivo ▸ Usuarios…** (or `Ctrl+U`) lists the accounts of the workshop. **Nuevo usuario…** creates one with its full name, its username, its role (Administrador or Técnico) and its password. **Editar…** changes the name and the role, **Cambiar contraseña…** sets a new one and **Desactivar** blocks the account without deleting it, because the history of the orders keeps the name of whoever made each change. The username cannot be changed once created, and the last active administrator cannot be deactivated or demoted. The window has two tabs: **Usuarios** with the accounts and **Actividad** (*Activity*), a log that records who created, changed, activated, deactivated or reset the password of each account, with the date; it is the only way to know that someone else reset a password. **Cambiar contraseña…** leaves a temporary password: the affected person must choose a new one the next time they sign in, and the change is logged too. When the account belongs to **another administrator**, the dialog also asks for *your own* password and warns that the change will be recorded in the log under your name, because resetting another administrator's password is the same as handing over the whole program. The same applies to deactivating or demoting another administrator: your own password is required and the change is recorded in Activity. After **10 minutes** without keyboard or mouse activity the window locks itself and asks for the password of the signed-in account again; a dialog or the print preview left open does not trigger the lock. **Archivo ▸ Cambiar mi contraseña…** asks for the current password, and **Archivo ▸ Cerrar sesión** goes back to the login window without closing the program. The name of the session appears in the status bar and is the one written in the history and in the footer of every document that user prints.
-8. **Settings:** with an administrator account, **Archivo ▸ Configuración…** opens four tabs. Edit the workshop header and the IVA in **Taller**, the paper, margins, budget validity, retention period and equipment types in **Documentos**, the whole **terms and conditions** and the **warranty wording** in **Términos y garantía**, together with the warranty days new orders receive (and that older orders without their own days fall back to), and the list of **predefined phrases** in **Predefined texts** (one per line; they appear in the text editor toolbar). Type a few lines, press **Guardar**, then open **Documentos…** on any order: the new text is on the reception receipt, the budget, the technical report and the delivery receipt. See [Settings and editable legal texts](#settings-and-editable-legal-texts).
+8. **Settings:** with an administrator account, **Archivo ▸ Configuración…** opens six tabs. Edit the workshop header, logo, IVA, language, update check and backup folder in **Taller**, the paper, margins, budget validity, retention period and equipment types in **Documentos**, the prefix and template of the order number in **Números de orden**, the optional photo compression in **Fotografías**, the whole **terms and conditions** and the **warranty wording** in **Términos y garantía**, together with the warranty days new orders receive (and that older orders without their own days fall back to), and the list of **predefined phrases** in **Predefined texts** (one per line; they appear in the text editor toolbar). Type a few lines, press **Guardar**, then open **Documentos…** on any order: the new text is on the reception receipt, the budget, the technical report and the delivery receipt. See [Settings and editable legal texts](#settings-and-editable-legal-texts).
 9. **Papelera (Trash):** the fifth tab lists the orders that were deleted. Deleting is *logical*: the row stays in the database with `activo = False` and a deletion date, so nothing is lost. Select a row and click **Restaurar** to bring the order back to the active list; **Abrir** (or a double-click) shows its details in read-only fashion, where the delete button is disabled. The **Órdenes** list never shows deleted orders, and the trash never shows active ones.
 10. **Shortcuts:** `F5` refreshes every screen, `Ctrl+U` opens the user list (administrators only) and `Ctrl+Q` quits.
 11. **Credits:** **Ayuda ▸ Acerca de…** opens the about window with the two developers of the program (photo, name, email and Facebook), the GPL v3 license, the technologies used, a short description, the repository and the workshop location.
@@ -645,12 +655,14 @@ Read and write them through `luciotech.services.settings_service` (`service_term
 
 ## Settings and editable legal texts
 
-**Archivo ▸ Configuración…** (administrators only) opens a three-tab dialog. Everything is stored as key/value rows in the `configuracion` table and read through `settings_service`, so editing a text needs no migration and no restart.
+**Archivo ▸ Configuración…** (administrators only) opens a six-tab dialog. Everything is stored as key/value rows in the `configuracion` table and read through `settings_service`, so editing a text needs no migration and no restart.
 
 | Tab | What it edits |
 |---|---|
-| **Taller** | Workshop name, phone, e-mail and address (the header of every printed document), the IVA percentage and whether the tax is active. |
+| **Taller** | Workshop name, phone, e-mail and address (the header of every printed document), the workshop logo, the IVA percentage and whether the tax is active, the language, whether to check for updates at startup, and the folder where backups are written. |
 | **Documentos** | Paper size, margins, budget validity in days, the retention period that fills `{meses}`, and the equipment types offered in the forms (one per line). |
+| **Números de orden** | The prefix and the template of the order number, with a live preview of the next number. |
+| **Fotografías** | Optional compression when importing photographs: longest side and JPEG quality. |
 | **Términos y garantía** | The full **terms and conditions**, the full **warranty wording**, and the warranty days for new orders (also used for older orders without their own number). |
 
 The two large text boxes are the legal texts handed to the client. They are printed on the **comprobante de recepción**, the **presupuesto**, the **informe técnico** and the **comprobante de entrega** — the four documents that leave the workshop. The **Historial completo** is internal and carries no legal text. Each line you type prints on its own line and the text is HTML-escaped, so typing `<b>` cannot break the layout.
@@ -663,6 +675,13 @@ Markers are replaced at print time, not saved into the text:
 | `{dias}` | The warranty days of that particular order. |
 | `{orden}` | The order number, e.g. `OT-2026-000001`. |
 
+The order number is built from two settings: a **prefix** (`OT` by default) and a
+**template** with the placeholders `{prefix}`, `{year}` and `{number}`. The default template is
+`{prefix}-{year}-{number:06d}`, which prints `OT-2026-000042`; `{number:04d}` gives `0042`.
+The tab shows the number the next order will get before you save. Changing the format never
+renames orders that already exist: the counter is kept per prefix and year, and if the new
+format produces a number that is already in use, the next free one is reserved.
+
 The two **Restablecer texto por defecto** buttons put the defaults from `config.py` back into the editors; they only take effect when you press **Guardar**. Leaving the warranty text blank removes the **Condiciones de garantía** block from every document, and setting the warranty days to **0** switches the warranty off everywhere. An order with its own number of days keeps it; an order with `0` (for example one created before this feature existed, when the field was always zero) falls back to the workshop setting, so older paperwork prints the current warranty instead of «Sin garantía registrada». Saving the dialog also recalculates the stored totals when the IVA changes — the same step that runs at startup — and refreshes every tab.
 
 ## Reports and CSV export
@@ -671,7 +690,21 @@ The **Reports** tab in the main window offers thirteen reports with a date filte
 
 ## Backups
 
-**File ▸ Backups…** (administrators only) writes a ZIP with the database, the photographs and the encryption key, and records the SHA256 of every file in a manifest. **Restore** checks that manifest, makes a backup of the current state before replacing anything and closes the application so it can reopen the restored data. The dialog also sets how often an automatic backup runs and how many are kept (one per day, ten by default). Keep the ZIP outside the workshop computer: a copy on the same disk is of little use if the disk fails.
+**File ▸ Backups…** (administrators only) writes a ZIP with the database, the photographs and the encryption key, and records the SHA256 of every file in a manifest. **Restore** checks that manifest, makes a backup of the current state before replacing anything and closes the application so it can reopen the restored data. The dialog also sets how often an automatic backup runs and how many are kept (one per day, ten by default), and **Configuración ▸ Taller** chooses the folder where backups are written and listed. Keep the ZIP outside the workshop computer: a copy on the same disk is of little use if the disk fails.
+
+## Update checks
+
+**Ayuda ▸ Buscar actualizaciones…** asks the public GitHub releases API whether a newer version
+exists, and if so shows its version and release notes with a button to open the download page.
+At startup the application performs the same check at most once a day, in a background thread,
+so it never blocks the window; when there is nothing new it says nothing. The check is skipped
+in demo mode and can be switched off in **Configuración ▸ Taller**.
+
+This is the **only** network request the program makes: an anonymous `GET` to
+`api.github.com` for public release metadata. It sends no customer data, no database content and
+no usage information, and it identifies itself only with the application name and version in the
+`User-Agent` header. Without a connection the check fails silently and the program works exactly
+the same. The rest of the application remains offline.
 
 ## Downloading and installing the packages
 
@@ -851,6 +884,7 @@ On Windows:
 |---|---|
 | SQLite database | `%APPDATA%\luciotech-service-manager\database.sqlite3` |
 | Photographs | `%APPDATA%\luciotech-service-manager\attachments\` |
+| Workshop logo | `%APPDATA%\luciotech-service-manager\logo\` |
 | Logs (planned) | `%LOCALAPPDATA%\luciotech-service-manager\logs\` |
 
 On Linux the application uses XDG paths:
@@ -859,6 +893,7 @@ On Linux the application uses XDG paths:
 |---|---|
 | SQLite database | `~/.local/share/luciotech-service-manager/database.sqlite3` |
 | Photographs | `~/.local/share/luciotech-service-manager/attachments/` |
+| Workshop logo | `~/.local/share/luciotech-service-manager/logo/` |
 | Logs (planned) | `~/.local/state/luciotech-service-manager/logs/` |
 
 If you set `XDG_DATA_HOME` or `XDG_STATE_HOME`, the Linux paths change accordingly. On Windows you can open the data folder quickly by pasting `%APPDATA%\luciotech-service-manager` into the Explorer address bar.

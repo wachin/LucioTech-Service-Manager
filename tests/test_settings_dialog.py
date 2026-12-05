@@ -18,13 +18,7 @@ from luciotech.services.predefined_text_service import (
 )
 from luciotech.services.settings_service import default_service_terms, default_warranty_terms
 from luciotech.services.user_service import CurrentUser
-from luciotech.ui.dialogs.settings_dialog import (
-    TAB_DOCUMENTOS,
-    TAB_LEGAL,
-    TAB_TALLER,
-    TAB_TEXTOS,
-    SettingsDialog,
-)
+from luciotech.ui.dialogs.settings_dialog import SettingsDialog
 from luciotech.ui.main_window import MainWindow
 
 
@@ -39,14 +33,21 @@ def _titles(window: MainWindow) -> list[str]:
     return [action.text() for action in menu.actions()]
 
 
-def test_settings_dialog_has_the_four_tabs_with_the_default_legal_texts(
+def test_settings_dialog_has_the_tabs_with_the_default_legal_texts(
     qtbot: QtBot, session_factory: sessionmaker[Session]
 ) -> None:
     dialog = _dialog(qtbot, session_factory)
 
     assert [
         dialog._tabs.tabText(index) for index in range(dialog._tabs.count())
-    ] == [TAB_TALLER, TAB_DOCUMENTOS, TAB_LEGAL, TAB_TEXTOS]
+    ] == [
+        "Taller",
+        "Documentos",
+        "Números de orden",
+        "Fotografías",
+        "Términos y garantía",
+        "Textos predefinidos",
+    ]
     assert dialog._service_terms.toPlainText() == default_service_terms()
     assert dialog._warranty_terms.toPlainText() == default_warranty_terms()
     assert dialog._warranty_days.value() == DEFAULT_WARRANTY_DAYS
@@ -218,3 +219,34 @@ def test_only_an_administrator_sees_the_settings_menu(
 
     assert "&Configuración…" in _titles(admin_window)
     assert "&Configuración…" not in _titles(technician_window)
+
+
+def test_settings_dialog_previews_and_saves_the_order_number_format(
+    qtbot: QtBot, session_factory: sessionmaker[Session]
+) -> None:
+    from datetime import datetime
+
+    dialog = _dialog(qtbot, session_factory)
+    dialog._order_prefix.setText("ST")
+    dialog._order_format.setText("{prefix}/{year}/{number:04d}")
+    dialog._refresh_number_preview()
+
+    assert dialog._number_preview.text() == f"ST/{datetime.now().year}/0001"
+
+    dialog._save()
+
+    with session_factory() as session:
+        assert settings.order_number_prefix(session) == "ST"
+        assert settings.order_number_format(session) == "{prefix}/{year}/{number:04d}"
+
+
+def test_settings_dialog_flags_an_invalid_order_number_format(
+    qtbot: QtBot, session_factory: sessionmaker[Session]
+) -> None:
+    dialog = _dialog(qtbot, session_factory)
+    dialog._order_format.setText("{year}")
+    dialog._refresh_number_preview()
+
+    assert dialog._number_preview.styleSheet()
+    dialog._save()
+    assert dialog.result() != QDialog.DialogCode.Accepted

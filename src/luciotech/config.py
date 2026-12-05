@@ -24,7 +24,7 @@ APP_CONFIG = AppConfig(
     app_name="LucioTech Service Manager",
     app_id="luciotech-service-manager",
     organization_name="Ing. Lucio",
-    application_version="0.1.3",
+    application_version="0.2.0",
     executable_name="luciotech-service-manager",
 )
 
@@ -55,6 +55,22 @@ DEFAULT_RETENTION_MONTHS = 6
 # Con 0 días el respaldo automático queda desactivado y solo se hacen los manuales.
 DEFAULT_BACKUP_DAYS = 1
 DEFAULT_BACKUP_KEEP = 10
+
+# Número de orden (§5.3): prefijo y plantilla. Los marcadores son {prefix}, {year} y
+# {number}; `{number:06d}` rellena el consecutivo con ceros. Cambiarlos no renumera las
+# órdenes existentes.
+DEFAULT_ORDER_PREFIX = "OT"
+DEFAULT_ORDER_NUMBER_FORMAT = "{prefix}-{year}-{number:06d}"
+
+# Fotografías (§7.4): la compresión es opcional y viene apagada para no alterar las
+# imágenes de quien no la pida. Al activarla, se reduce el lado mayor y se baja la calidad.
+DEFAULT_PHOTO_COMPRESS = False
+DEFAULT_PHOTO_MAX_SIDE = 1920
+DEFAULT_PHOTO_QUALITY = 85
+MIN_PHOTO_MAX_SIDE = 640
+MAX_PHOTO_MAX_SIDE = 6000
+MIN_PHOTO_QUALITY = 40
+MAX_PHOTO_QUALITY = 95
 
 # Días que un presupuesto impreso mantiene su validez (§13.1.3).
 DEFAULT_BUDGET_VALIDITY_DAYS = 15

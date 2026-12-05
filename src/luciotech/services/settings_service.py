@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
+from pathlib import Path
+import os
+import shutil
 
 from PyQt6.QtCore import QCoreApplication
 from sqlalchemy import select
@@ -16,8 +19,13 @@ from luciotech.config import (
     DEFAULT_BUDGET_VALIDITY_DAYS,
     DEFAULT_EQUIPMENT_TYPES,
     DEFAULT_LANGUAGE,
+    DEFAULT_ORDER_NUMBER_FORMAT,
+    DEFAULT_ORDER_PREFIX,
     DEFAULT_PAGE_MARGIN_MM,
     DEFAULT_PAPER_SIZE,
+    DEFAULT_PHOTO_COMPRESS,
+    DEFAULT_PHOTO_MAX_SIDE,
+    DEFAULT_PHOTO_QUALITY,
     DEFAULT_RETENTION_MONTHS,
     DEFAULT_SERVICE_TERMS,
     DEFAULT_TAX_ENABLED,
@@ -25,10 +33,16 @@ from luciotech.config import (
     DEFAULT_WARRANTY_DAYS,
     DEFAULT_WARRANTY_TERMS,
     MAX_PAGE_MARGIN_MM,
+    MAX_PHOTO_MAX_SIDE,
+    MAX_PHOTO_QUALITY,
     MIN_PAGE_MARGIN_MM,
+    MIN_PHOTO_MAX_SIDE,
+    MIN_PHOTO_QUALITY,
     PAPER_SIZES,
 )
 from luciotech.database.models import Configuration, ServiceOrder
+from luciotech.services.order_number_format import validate_format, validate_prefix
+from luciotech.utils.paths import backups_dir, data_dir
 
 KEY_TAX_PERCENT = "impuesto_porcentaje"
 KEY_TAX_ENABLED = "impuesto_activo"
@@ -47,6 +61,13 @@ KEY_WORKSHOP_EMAIL = "correo_taller"
 KEY_LANGUAGE = "idioma"
 KEY_BACKUP_DAYS = "respaldo_automatico_dias"
 KEY_BACKUP_KEEP = "respaldos_a_conservar"
+KEY_BACKUP_DIR = "carpeta_respaldos"
+KEY_ORDER_PREFIX = "prefijo_orden"
+KEY_ORDER_FORMAT = "formato_orden"
+KEY_PHOTO_COMPRESS = "fotos_comprimir"
+KEY_PHOTO_MAX_SIDE = "fotos_lado_maximo"
+KEY_PHOTO_QUALITY = "fotos_calidad"
+KEY_LOGO = "logo_taller"
 # Fingerprint de las reglas que afectan a los totales guardados. Solo se recalculan
 # todas las órdenes al arrancar si este valor cambia (§5.3).
 KEY_TOTALS_FINGERPRINT = "totales_reglas_version"
@@ -97,6 +118,36 @@ def equipment_types(session: Session) -> list[str]:
 def set_equipment_types(session: Session, text: str) -> None:
     """Guarda los tipos de equipo, uno por línea, tal como los escribe el usuario."""
     set_value(session, KEY_EQUIPMENT_TYPES, text.strip())
+
+
+def order_number_prefix(session: Session) -> str:
+    """Prefijo del número de orden; `OT` mientras nadie lo cambie."""
+    raw = (get_value(session, KEY_ORDER_PREFIX, DEFAULT_ORDER_PREFIX) or "").strip()
+    return raw or DEFAULT_ORDER_PREFIX
+
+
+def set_order_number_prefix(session: Session, prefix: str) -> None:
+    """Valida y guarda el prefijo. Las órdenes ya creadas conservan su número."""
+    set_value(session, KEY_ORDER_PREFIX, validate_prefix(prefix))
+
+
+def order_number_format(session: Session) -> str:
+    """Plantilla del número de orden, con `{prefix}`, `{year}` y `{number}`."""
+    raw = (get_value(session, KEY_ORDER_FORMAT, DEFAULT_ORDER_NUMBER_FORMAT) or "").strip()
+    if not raw:
+        return DEFAULT_ORDER_NUMBER_FORMAT
+    try:
+        return validate_format(raw, order_number_prefix(session))
+    except ValueError:
+        # Un valor guardado a mano en la base no puede impedir crear órdenes.
+        return DEFAULT_ORDER_NUMBER_FORMAT
+
+
+def set_order_number_format(session: Session, template: str) -> None:
+    """Valida la plantilla contra el prefijo guardado y la almacena."""
+    set_value(
+        session, KEY_ORDER_FORMAT, validate_format(template, order_number_prefix(session))
+    )
 
 
 def tax_settings(session: Session) -> TaxSettings:
@@ -387,3 +438,136 @@ def set_retention_months(session: Session, months: int) -> None:
             )
         )
     set_value(session, KEY_RETENTION_MONTHS, str(int(months)))
+
+
+@dataclass(frozen=True)
+class PhotoCompression:
+    """Ajustes de compresión de las fotografías importadas (§7.4)."""
+
+    enabled: bool
+    max_side: int
+    quality: int
+
+
+def photo_compression(session: Session) -> PhotoCompression:
+    """Compresión opcional: apagada de fábrica para no tocar las fotos de nadie."""
+    raw_enabled = get_value(session, KEY_PHOTO_COMPRESS)
+    enabled = (
+        DEFAULT_PHOTO_COMPRESS
+        if raw_enabled is None
+        else raw_enabled.strip().lower() == "true"
+    )
+    max_side = _int_setting(session, KEY_PHOTO_MAX_SIDE, DEFAULT_PHOTO_MAX_SIDE, minimum=1)
+    quality = _int_setting(session, KEY_PHOTO_QUALITY, DEFAULT_PHOTO_QUALITY, minimum=1)
+    return PhotoCompression(
+        enabled=enabled,
+        max_side=min(max(max_side, MIN_PHOTO_MAX_SIDE), MAX_PHOTO_MAX_SIDE),
+        quality=min(max(quality, MIN_PHOTO_QUALITY), MAX_PHOTO_QUALITY),
+    )
+
+
+def set_photo_compression(
+    session: Session, *, enabled: bool, max_side: int, quality: int
+) -> None:
+    if not MIN_PHOTO_MAX_SIDE <= max_side <= MAX_PHOTO_MAX_SIDE:
+        raise ValueError(
+            QCoreApplication.translate(
+                "LucioTech", "The longest side must be between {min} and {max} pixels."
+            ).format(min=MIN_PHOTO_MAX_SIDE, max=MAX_PHOTO_MAX_SIDE)
+        )
+    if not MIN_PHOTO_QUALITY <= quality <= MAX_PHOTO_QUALITY:
+        raise ValueError(
+            QCoreApplication.translate(
+                "LucioTech", "The quality must be between {min} and {max}."
+            ).format(min=MIN_PHOTO_QUALITY, max=MAX_PHOTO_QUALITY)
+        )
+    set_value(session, KEY_PHOTO_COMPRESS, str(bool(enabled)).lower())
+    set_value(session, KEY_PHOTO_MAX_SIDE, str(int(max_side)))
+    set_value(session, KEY_PHOTO_QUALITY, str(int(quality)))
+
+
+LOGO_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".webp", ".bmp"})
+MAX_LOGO_BYTES = 5 * 1024 * 1024
+
+
+def logo_path(session: Session) -> Path | None:
+    """Logo del taller, si se configuró y el archivo sigue existiendo."""
+    raw = (get_value(session, KEY_LOGO) or "").strip()
+    if not raw:
+        return None
+    path = Path(raw)
+    return path if path.is_file() else None
+
+
+def set_logo_path(session: Session, source: str | Path | None) -> None:
+    """Copia el logo a la carpeta de datos y guarda su ruta.
+
+    Se copia en vez de guardar la ruta original para que el logo no desaparezca si el
+    archivo elegido se mueve o se borra. Con `None` se quita el logo.
+    """
+    if source is None or str(source).strip() == "":
+        previous = logo_path(session)
+        if previous is not None:
+            previous.unlink(missing_ok=True)
+        set_value(session, KEY_LOGO, "")
+        return
+
+    origin = Path(source)
+    suffix = origin.suffix.lower()
+    if suffix not in LOGO_SUFFIXES:
+        raise ValueError(
+            QCoreApplication.translate(
+                "LucioTech", "The logo must be a PNG, JPEG, WebP or BMP image."
+            )
+        )
+    if not origin.is_file():
+        raise ValueError(QCoreApplication.translate("LucioTech", "The logo file does not exist."))
+    if origin.stat().st_size > MAX_LOGO_BYTES:
+        raise ValueError(
+            QCoreApplication.translate("LucioTech", "The logo cannot be larger than 5 MB.")
+        )
+
+    folder = data_dir() / "logo"
+    folder.mkdir(parents=True, exist_ok=True)
+    destination = folder / f"logo{suffix}"
+    previous = logo_path(session)
+    if previous is not None and previous != destination:
+        previous.unlink(missing_ok=True)
+    shutil.copyfile(origin, destination)
+    set_value(session, KEY_LOGO, str(destination))
+
+
+def backup_directory(session: Session) -> Path:
+    """Carpeta donde se guardan y buscan los respaldos (§15)."""
+    raw = (get_value(session, KEY_BACKUP_DIR) or "").strip()
+    if not raw:
+        return backups_dir()
+    return Path(raw).expanduser()
+
+
+def set_backup_directory(session: Session, directory: str | Path) -> None:
+    """Valida la carpeta de respaldos y la guarda; vacío vuelve a la de siempre."""
+    raw = str(directory).strip()
+    if not raw:
+        set_value(session, KEY_BACKUP_DIR, "")
+        return
+    target = Path(raw).expanduser()
+    try:
+        target.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        raise ValueError(
+            QCoreApplication.translate(
+                "LucioTech", "The backup folder could not be created: {error}"
+            ).format(error=exc)
+        ) from exc
+    if not target.is_dir():
+        raise ValueError(
+            QCoreApplication.translate("LucioTech", "The backup folder is not a folder.")
+        )
+    if not os.access(target, os.W_OK):
+        raise ValueError(
+            QCoreApplication.translate(
+                "LucioTech", "The backup folder is not writable."
+            )
+        )
+    set_value(session, KEY_BACKUP_DIR, str(target.resolve()))

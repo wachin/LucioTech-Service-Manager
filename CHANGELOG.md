@@ -4,6 +4,44 @@ All notable changes to LucioTech Service Manager are documented in this file. Th
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-05
+
+### Added
+
+- **Configurable order numbers.** Settings ▸ Order numbers lets you change the prefix (for
+  example `OT` or `LT`) and the template that builds each number, with `{prefix}`, `{year}`,
+  and `{number}` placeholders such as `{prefix}-{year}-{number:06d}`. The dialog previews the
+  next number as you type and refuses templates that would repeat a number or grow past 30
+  characters. Existing orders keep their numbers and the sequence continues where it left off.
+- **Customer profile.** The Customers page gains a **Profile…** button (double-clicking a row
+  also opens it). It shows the contact details, the equipment on record, every order with its
+  state and balance, every payment and advance, the total billed, paid, and outstanding, the
+  first order, and the last visit. **Print history** produces a PDF with the same information
+  using the current document settings.
+- **Update check.** The application asks GitHub for the latest release shortly after it starts,
+  at most once a day, and offers to open the release page when a newer version exists.
+  **Help ▸ Check for updates…** runs the same check on demand, and the automatic check can be
+  turned off in Settings ▸ Workshop.
+- **Workshop logo.** Settings ▸ Workshop accepts a PNG, JPEG, or SVG logo that is copied into
+  the application data folder and printed in the header of budgets, receipts, and customer
+  histories.
+- **Configurable backup folder.** Settings ▸ Workshop can point backups at any writable
+  folder, including a network drive or a synced directory, instead of the default location.
+  **File ▸ Open backups folder** follows the configured path.
+- **Photo ordering and compression.** Photographs can be dragged into a new order, which is
+  saved with the order, and Settings ▸ Photographs can shrink imported photos to a maximum
+  side and JPEG quality so the database does not grow without limit.
+
+### Changed
+
+- Clinical text is now sanitised before it is printed. Unknown tags, attributes, scripts,
+  embedded frames, and images are removed while the allowed formatting (paragraphs, lists,
+  emphasis, tables) is preserved, so a pasted document cannot break the printed layout.
+- Settings now has six tabs — Workshop, Documents, Order numbers, Photographs, Legal, and
+  Texts — and its checklists in `ROADMAP.md` §5.3, §7.4, §8, §11, and §16 were updated.
+- The READMEs document the customer profile, the numbering template, the backup folder, photo
+  handling, the logo, and the update check.
+
 ## [0.1.3] - 2026-12-05
 
 ### Added

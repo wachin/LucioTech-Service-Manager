@@ -240,3 +240,41 @@ def test_actions_follow_selection(
     assert not tab._view_button.isEnabled()
     tab._list.setCurrentRow(0)
     assert tab._view_button.isEnabled()
+
+
+def test_the_gallery_saves_the_order_left_by_a_drag(
+    qtbot: QtBot,
+    session_factory: sessionmaker[Session],
+    order_id: int,
+    tmp_path: Path,
+) -> None:
+    first = _make_png(tmp_path / "uno.png")
+    second = _make_png(tmp_path / "dos.png")
+    with session_factory() as session:
+        order = session.get(ServiceOrder, order_id)
+        first_photo = import_photo(session, order, first)
+        second_photo = import_photo(session, order, second)
+        session.commit()
+        ids = [first_photo.id, second_photo.id]
+
+    tab = PhotographsTab(session_factory)
+    qtbot.addWidget(tab)
+    tab.set_order(order_id)
+    tab._persist_order([ids[1], ids[0]])
+
+    with session_factory() as session:
+        assert [photo.id for photo in photos_for_order(session, order_id)] == [
+            ids[1],
+            ids[0],
+        ]
+
+
+def test_the_gallery_allows_dragging_its_thumbnails(
+    qtbot: QtBot, session_factory: sessionmaker[Session], order_id: int
+) -> None:
+    tab = PhotographsTab(session_factory)
+    qtbot.addWidget(tab)
+    tab.set_order(order_id)
+
+    assert tab._list.dragDropMode() == tab._list.DragDropMode.InternalMove
+    assert tab._list.dragEnabled()

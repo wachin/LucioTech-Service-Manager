@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from luciotech.config import APP_CONFIG, INACTIVITY_LOCK_MINUTES
 from luciotech.services.order_query_service import OrderFilter
-from luciotech.services.settings_service import tax_settings
+from luciotech.services.settings_service import backup_directory, tax_settings
 from luciotech.services.totals_service import recalculate_stored_totals
 from luciotech.services.user_service import DEFAULT_CURRENT_USER, CurrentUser
 from luciotech.ui.dialogs.about_dialog import AboutDialog
@@ -34,6 +34,7 @@ from luciotech.ui.dialogs.unlock_dialog import UnlockDialog
 from luciotech.ui.dialogs.users_dialog import UsersDialog
 from luciotech.ui.labels import role_label
 from luciotech.ui.theme import apply_theme
+from luciotech.ui.update_check import check_for_updates
 from luciotech.ui.pages.customers_page import CustomersPage
 from luciotech.ui.pages.equipment_page import EquipmentPage
 from luciotech.ui.pages.home_page import HomePage
@@ -99,7 +100,9 @@ class MainWindow(QMainWindow):
             self.setWindowState(self.windowState() | Qt.WindowState.WindowMaximized)
 
         self._home = HomePage(session_factory)
-        self._customers = CustomersPage(session_factory)
+        self._customers = CustomersPage(
+            session_factory, usuario=self._user.display_name
+        )
         self._equipment = EquipmentPage(session_factory)
         self._orders = OrdersPage(session_factory, usuario=self._user.display_name)
         self._trash = TrashPage(session_factory, usuario=self._user.display_name)
@@ -260,6 +263,10 @@ class MainWindow(QMainWindow):
         view_menu.addAction(dark_action)
 
         help_menu = self.menuBar().addMenu(self.tr("&Help"))
+        updates_action = QAction(self.tr("Check for &updates…"), self)
+        updates_action.triggered.connect(self._check_updates)
+        help_menu.addAction(updates_action)
+        help_menu.addSeparator()
         about_action = QAction(self.tr("&About…"), self)
         about_action.triggered.connect(self._open_about)
         help_menu.addAction(about_action)
@@ -273,6 +280,10 @@ class MainWindow(QMainWindow):
 
     def _open_about(self) -> None:
         AboutDialog(self).exec()
+
+    def _check_updates(self) -> None:
+        """Comprobación pedida desde el menú: siempre informa del resultado."""
+        check_for_updates(self, silent=False)
 
     def _open_settings(self) -> None:
         dialog = SettingsDialog(self._session_factory, parent=self)
@@ -289,7 +300,9 @@ class MainWindow(QMainWindow):
         self.refresh_all()
 
     def _open_backups(self) -> None:
-        dialog = BackupDialog(self._session_factory, parent=self)
+        with self._session_factory() as session:
+            directory = backup_directory(session)
+        dialog = BackupDialog(self._session_factory, parent=self, directory=directory)
         dialog.exec()
         if dialog.restored:
             # La base en disco cambió: la única forma segura de seguir es volver a abrirla.

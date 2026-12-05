@@ -525,7 +525,7 @@ saldo_pendiente = round(total - anticipo - sum(payments), 2)
 ### Checklist §5.3
 
 - [x] Model created with all fields including `activo` and `fecha_eliminacion`
-- [ ] Order number auto-generated with configurable format
+- [x] Order number auto-generated with configurable format (prefijo y plantilla en Configuración; cambiar el formato no renumera las órdenes existentes y los números ya usados se saltan)
 - [x] Order number generation is atomic (no collisions)
 - [x] States stored as enumerable (or constant list)
 - [x] Priorities stored as enumerable
@@ -964,10 +964,10 @@ Suggested path:
 - [x] Edit description
 - [x] Classify by type
 - [x] Remove from order
-- [ ] Reorder (drag & drop)
+- [x] Reorder (drag & drop) — arrastrar las miniaturas guarda `orden_visualizacion`; los botones Subir/Bajar siguen disponibles
 - [x] Copy to data directory
 - [x] EXIF orientation correction
-- [ ] Optional compression
+- [x] Optional compression — lado mayor y calidad JPEG configurables; viene desactivada
 - [ ] Tests for import in each supported format
 - [ ] Tests for UUID collision handling
 
@@ -1068,7 +1068,7 @@ Templates must be manageable from Settings.
 - [x] Full toolbar implemented
 - [x] Three separate editors integrated into the order view
 - [x] Content stored as clean HTML
-- [ ] HTML sanitized/escaped before display
+- [x] HTML sanitized/escaped before display (se limpia al armar los documentos: `utils/html_sanitizer.py` deja solo formato seguro y descarta scripts, estilos, imágenes locales y manejadores de eventos)
 - [x] Predefined text dropdown
 - [x] Predefined texts manageable from Settings
 - [x] Find and replace dialog
@@ -1263,13 +1263,13 @@ Add an option to generate a PDF report with the customer's complete history.
 
 ### Checklist §11
 
-- [ ] Customer profile view
-- [ ] Equipment list per customer
-- [ ] Order history per customer
-- [ ] Payments list per customer
+- [x] Customer profile view — `ui/dialogs/customer_profile_dialog.py`, botón **Ficha…** y doble clic en Clientes
+- [x] Equipment list per customer
+- [x] Order history per customer
+- [x] Payments list per customer
 - [x] Outstanding balance calculation
-- [ ] Last visit date
-- [ ] PDF history report
+- [x] Last visit date
+- [x] PDF history report — «Imprimir historial» abre la vista previa con guardado en PDF
 
 ---
 
@@ -1613,15 +1613,16 @@ Allow uploading the workshop logo.
 ### Checklist §16
 
 - [x] Settings window with categories
-- [ ] All categories editable
-- [ ] Logo upload
+- [x] All categories editable — Taller, Documentos, Números de orden, Fotografías, Términos y garantía y Textos predefinidos
+- [x] Logo upload — se copia a la carpeta de datos y aparece en la cabecera de todos los documentos
 - [x] Equipment types editable
 - [x] Predefined text templates editable
 - [x] Tax rate editable and can be disabled
-- [ ] Backup path editable
+- [x] Backup path editable — los respaldos automáticos y la lista del diálogo usan la carpeta elegida
 - [x] Theme selector
 - [x] Language selector (Spanish default)
 - [x] Settings persisted and reloaded on startup
+- [x] Check for updates against the public GitHub releases (once a day at startup, disabled in demo mode, can be switched off in Settings)
 
 ---
 

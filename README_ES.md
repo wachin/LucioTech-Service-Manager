@@ -516,6 +516,16 @@ apertura (también al cambiar entre tus datos y la demo). El estado aparece como
 color **y texto** tanto en Órdenes como en Papelera: el significado no depende solo del color y
 la etiqueta se lee igual con el tema claro, el oscuro o el del sistema.
 
+### Fichas de clientes
+
+Selecciona un cliente en **Clientes** y pulsa **Ficha…** (o haz doble clic en la fila) para abrir
+su ficha completa: datos de contacto, cuántas órdenes tiene abiertas, equipos registrados, total
+facturado, anticipos y pagos recibidos, saldo pendiente, primera y última visita, y tres tablas
+con todas sus órdenes, todos sus equipos y todos sus pagos. **Imprimir historial** abre esos
+mismos datos como documento imprimible, con la cabecera del taller y el botón de guardar en PDF,
+así que puedes entregar al cliente un estado de cuenta completo sin abrir orden por orden. La
+ficha es de solo lectura: para editar se sigue usando **Editar**.
+
 ### Usar una base de datos temporal
 
 Para mantener los datos de prueba aparte de los reales, inicia la aplicación con una base de datos temporal.
@@ -590,12 +600,12 @@ Remove-Item "$env:TEMP/luciotech-prueba.sqlite3" -ErrorAction SilentlyContinue
 6. **Detalle de la orden:** haz doble clic en una orden de la lista. La ventana se abre al mayor tamaño que cabe cómodamente en la pantalla (hasta el 92 % de ella, nunca más de 1180 px) y no puede reducirse por debajo de su propio contenido, así que los totales de la pestaña **Dinero** nunca se cortan. Tiene **cuatro pestañas**, no las nueve del borrador original: **Resumen**, **Trabajo**, **Dinero** e **Historial**. Nueve pestañas del mismo peso obligaban a buscar cada campo en una fila de botones; con cuatro áreas la pregunta «¿dónde está esto?» se responde sola. Dentro de **Trabajo** las cuatro superficies de escritura se turnan en una segunda fila, así que ninguna queda con un par de líneas visibles.
    - **Resumen (Summary):** se abre con el recuadro **Siguiente paso**: un único botón que hace lo que pide el estado actual (empezar el diagnóstico, entregar el presupuesto, marcar la reparación como terminada, entregar el equipo…) y, cuando el paso entrega un documento al cliente, abre su vista previa. El selector de estado queda intacto, así que cualquier salto sigue siendo posible. Debajo, la orden se lee por secciones: **Orden** (número, estado, prioridad, cliente, equipo, número de serie, ingreso, fechas estimada y de entrega, técnico responsable, problema reportado, total, anticipo y saldo), **Cliente** (datos de contacto, otras órdenes del cliente y saldo total pendiente; las órdenes canceladas quedan excluidas) y **Equipo** (datos técnicos, con la contraseña oculta hasta **Mostrar contraseña**).
    - **Trabajo (Work):** lo que escribe el técnico, más las fotografías. **Diagnóstico**, **Reparación** y **Recomendaciones** (fase 2): editores de texto enriquecido para el diagnóstico técnico, el trabajo realizado y las recomendaciones al cliente. Los textos se guardan solos poco después de dejar de escribir y también al cerrar el diálogo, así que nada se pierde si olvidas pulsar **Guardar textos**. Escribe algo con negrita o listas, cierra la ventana, ábrela de nuevo y comprueba que el texto y el formato siguen ahí. La barra de herramientas cubre el conjunto completo de §8: negrita, cursiva, subrayado, tachado, listas, sangría, alineación (incluida justificar), familia y tamaño de fuente, color de texto y de fondo, limpiar formato, zoom, cortar, copiar, pegar, pegar como texto sin formato, tabla, imagen, línea horizontal, buscar y reemplazar, vista previa de impresión, textos predefinidos, deshacer y rehacer. Las imágenes insertadas desde un archivo se copian a la carpeta de datos de esa orden con un nombre nuevo, así que el documento impreso las conserva aunque después muevas o borres el archivo original.
-   - **Fotografías** (fase 2): fotografías del equipo. Usa **Importar…**, **Pegar** (botón o `Ctrl+V` con esta pestaña enfocada), **Cámara…** (toma una foto con la cámara web) o arrastra imágenes desde el gestor de archivos; se aceptan JPEG, PNG, WEBP y BMP de hasta 20 MB (puedes probar con las muestras de `Ordenadores-de-ejemplo/`). Si el ordenador no tiene cámara, el diálogo lo dice y las demás formas de importar siguen funcionando. Cada foto se copia en la carpeta de datos de la aplicación con un nombre UUID nuevo, así que el archivo original se puede mover o borrar. El doble clic o **Ver** abre el visor; **Rotar izquierda/derecha** gira la imagen guardada; **Editar…** cambia la descripción y el tipo; **Quitar** borra el registro y su archivo; **Subir/Bajar** reordenan la galería.
+   - **Fotografías** (fase 2): fotografías del equipo. Usa **Importar…**, **Pegar** (botón o `Ctrl+V` con esta pestaña enfocada), **Cámara…** (toma una foto con la cámara web) o arrastra imágenes desde el gestor de archivos; se aceptan JPEG, PNG, WEBP y BMP de hasta 20 MB (puedes probar con las muestras de `Ordenadores-de-ejemplo/`). Si el ordenador no tiene cámara, el diálogo lo dice y las demás formas de importar siguen funcionando. Cada foto se copia en la carpeta de datos de la aplicación con un nombre UUID nuevo, así que el archivo original se puede mover o borrar. El doble clic o **Ver** abre el visor; **Rotar izquierda/derecha** gira la imagen guardada; **Editar…** cambia la descripción y el tipo; **Quitar** borra el registro y su archivo; arrastra una miniatura a otra posición para reordenar la galería (el orden se guarda) o usa **Subir/Bajar**. Si activas la compresión en **Configuración ▸ Fotografías**, las fotos importadas se reducen al lado mayor que elijas y se vuelven a codificar con la calidad JPEG elegida; las que ya están adjuntas conservan su archivo original.
    - **Dinero (Money)** (fase 3): el dinero de la orden, y el único lugar donde se registra dinero. La tabla **Presupuesto** lista las líneas (tipo, descripción, cantidad, precio unitario y subtotal); **Añadir línea**, **Editar línea** (o doble clic) y **Quitar línea** trabajan sobre la fila seleccionada. El panel **Totales** recalcula en cuanto cambia algo: subtotal, descuento, impuestos, anticipo y pagos encima de la línea, y debajo **Total** y **Saldo pendiente** en un tipo mayor. El saldo es el número más grande de la pantalla y se vuelve rojo mientras se debe dinero y verde cuando llega a cero. Escribe un **Descuento** y pulsa Enter o sal del campo para aplicarlo. La tabla **Pagos** lista cada pago y reembolso con su estado; **Registrar pago** abre un diálogo (tipo, método, monto, referencia, notas) y **Anular pago** anula el seleccionado pidiendo un motivo. La anulación es lógica: el pago sigue en la lista y en el historial marcado como *Anulado*, pero deja de contar para el saldo. Si registras un pago de tipo *Anticipo* en una orden que ya trae un anticipo de la recepción, la aplicación lo registra y avisa de que el anticipo se restará dos veces. La pestaña nunca escribe SQL ni hace su propia aritmética: pasa por `budget_service`, `order_detail_service` y la única fórmula de totales de `totals_service` (§5.3).
    - **Historial (History)** (fase 3): cada cambio de estado, nota y pago de la orden en orden cronológico, con fecha, tipo, detalle y usuario. Está junto a **Dinero** porque es lo que se mira cuando un cobro está en duda, y usa toda la altura de la ventana: **Detalle** ocupa el ancho libre y las otras tres columnas se ajustan a su contenido, así que nada se corta. La tabla es de solo lectura; la nota que escribe en ella vive en el grupo **Acciones** de abajo.
    - Desde la parte inferior del diálogo puedes guardar los textos a demanda, abrir **Documentos…** (elegir qué documento previsualizar, imprimir o guardar como PDF) y **enviar la orden a la papelera**; cambiar el estado y añadir una nota viven en el grupo **Acciones** de arriba, y elegir **Entregado** allí registra la fecha de entrega y el evento, igual que el botón **Siguiente paso**. Los pagos **no** se registran desde aquí: hay un único botón **Registrar pago**, en la pestaña **Dinero**, para que el dinero pase siempre por la misma puerta.
 7. **Usuarios:** con una cuenta de administrador, **Archivo ▸ Usuarios…** (o `Ctrl+U`) lista las cuentas del taller. **Nuevo usuario…** crea una con su nombre completo, su nombre de usuario, su rol (Administrador o Técnico) y su contraseña. **Editar…** cambia el nombre y el rol, **Cambiar contraseña…** pone una nueva y **Desactivar** bloquea la cuenta sin borrarla, porque el historial de las órdenes conserva el nombre de quien hizo cada cambio. El nombre de usuario no se puede cambiar una vez creado, y el último administrador activo no se puede desactivar ni degradar. La ventana tiene dos pestañas: **Usuarios**, con las cuentas, y **Actividad**, una bitácora que registra quién creó, modificó, activó, desactivó o restableció la contraseña de cada cuenta, con su fecha; es la única forma de saber que otra persona restableció una contraseña. **Cambiar contraseña…** deja una contraseña temporal: la persona afectada tiene que elegir una propia en su siguiente acceso, y ese cambio también queda registrado. Si la cuenta es la de **otro administrador**, el diálogo además pide **su propia contraseña** y avisa de que el cambio quedará en la bitácora con su nombre: restablecer la contraseña de otro administrador equivale a entregarle todo el programa. Lo mismo ocurre al desactivar o degradar a otro administrador: se exige su propia contraseña y el cambio queda registrado en Actividad. Tras **10 minutos** sin teclado ni ratón la ventana se bloquea y vuelve a pedir la contraseña de la cuenta que tiene la sesión abierta; un diálogo o la vista previa de impresión abiertos no disparan el bloqueo. **Archivo ▸ Cambiar mi contraseña…** pide la contraseña actual, y **Archivo ▸ Cerrar sesión** vuelve a la ventana de acceso sin cerrar el programa. El nombre de la sesión aparece en la barra de estado y es el que se escribe en el historial y en el pie de cada documento que imprime ese usuario.
-8. **Configuración:** con una cuenta de administrador, **Archivo ▸ Configuración…** abre cuatro pestañas. Edita el encabezado del taller y el IVA en **Taller**, el papel, los márgenes, la validez del presupuesto, el período de retención y los tipos de equipo en **Documentos**, todos los **términos y condiciones** y el **texto de la garantía** en **Términos y garantía**, junto con los días de garantía que reciben las órdenes nuevas (y a los que recurren las órdenes antiguas sin días propios), y la lista de **frases predefinidas** en **Textos predefinidos** (una por línea; aparecen en la barra del editor de texto). Escribe unas líneas, pulsa **Guardar** y abre **Documentos…** en cualquier orden: el texto nuevo está en el comprobante de recepción, el presupuesto, el informe técnico y el comprobante de entrega. Consulta [Configuración y textos legales editables](#configuración-y-textos-legales-editables).
+8. **Configuración:** con una cuenta de administrador, **Archivo ▸ Configuración…** abre seis pestañas. Edita el encabezado del taller, el logo, el IVA, el idioma, la búsqueda de actualizaciones y la carpeta de respaldos en **Taller**, el papel, los márgenes, la validez del presupuesto, el período de retención y los tipos de equipo en **Documentos**, el prefijo y la plantilla del número de orden en **Números de orden**, la compresión opcional de fotos en **Fotografías**, todos los **términos y condiciones** y el **texto de la garantía** en **Términos y garantía**, junto con los días de garantía que reciben las órdenes nuevas (y a los que recurren las órdenes antiguas sin días propios), y la lista de **frases predefinidas** en **Textos predefinidos** (una por línea; aparecen en la barra del editor de texto). Escribe unas líneas, pulsa **Guardar** y abre **Documentos…** en cualquier orden: el texto nuevo está en el comprobante de recepción, el presupuesto, el informe técnico y el comprobante de entrega. Consulta [Configuración y textos legales editables](#configuración-y-textos-legales-editables).
 9. **Papelera (Trash):** la quinta pestaña lista las órdenes eliminadas. Eliminar es *lógico*: la fila sigue en la base de datos con `activo = False` y una fecha de eliminación, así que nada se pierde. Selecciona una fila y pulsa **Restaurar** para devolver la orden a la lista activa; **Abrir** (o un doble clic) muestra sus detalles en modo de solo lectura, con el botón de eliminar desactivado. La lista **Órdenes** nunca muestra órdenes eliminadas, y la papelera nunca muestra activas.
 10. **Atajos:** `F5` actualiza todas las pantallas, `Ctrl+U` abre la lista de usuarios (solo administradores) y `Ctrl+Q` cierra el programa.
 11. **Créditos:** **Ayuda ▸ Acerca de…** abre la ventana con los dos desarrolladores del programa (foto, nombre, correo y Facebook), la licencia GPL v3, las tecnologías usadas, una descripción breve, el repositorio y la ubicación del taller.
@@ -662,12 +672,14 @@ Léelas y escríbelas a través de `luciotech.services.settings_service` (`servi
 
 ## Configuración y textos legales editables
 
-**Archivo ▸ Configuración…** (solo administradores) abre un diálogo de tres pestañas. Todo se guarda como filas clave/valor en la tabla `configuracion` y se lee a través de `settings_service`, así que editar un texto no necesita migración ni reinicio.
+**Archivo ▸ Configuración…** (solo administradores) abre un diálogo de seis pestañas. Todo se guarda como filas clave/valor en la tabla `configuracion` y se lee a través de `settings_service`, así que editar un texto no necesita migración ni reinicio.
 
 | Pestaña | Qué edita |
 |---|---|
-| **Taller** | Nombre, teléfono, correo y dirección del taller (el encabezado de cada documento impreso), el porcentaje de IVA y si el impuesto está activo. |
+| **Taller** | Nombre, teléfono, correo y dirección del taller (el encabezado de cada documento impreso), el logo del taller, el porcentaje de IVA y si el impuesto está activo, el idioma, si se buscan actualizaciones al arrancar y la carpeta donde se escriben los respaldos. |
 | **Documentos** | Tamaño de papel, márgenes, validez del presupuesto en días, el período de retención que rellena `{meses}` y los tipos de equipo que se ofrecen en los formularios (uno por línea). |
+| **Números de orden** | El prefijo y la plantilla del número de orden, con vista previa del próximo número. |
+| **Fotografías** | Compresión opcional al importar: lado mayor y calidad JPEG. |
 | **Términos y garantía** | Todos los **términos y condiciones**, todo el **texto de la garantía** y los días de garantía de las órdenes nuevas (también se usan para las órdenes antiguas sin número propio). |
 
 Los dos cuadros de texto grandes son los textos legales que se entregan al cliente. Se imprimen en el **comprobante de recepción**, el **presupuesto**, el **informe técnico** y el **comprobante de entrega** —los cuatro documentos que salen del taller—. El **Historial completo** es interno y no lleva texto legal. Cada línea que escribes se imprime en su propia línea y el texto se escapa como HTML, así que escribir `<b>` no puede romper la maqueta.
@@ -679,6 +691,13 @@ Los marcadores se sustituyen al imprimir, no se guardan en el texto:
 | `{meses}` | El período de retención de **Documentos** (`retencion_meses`, 6 por defecto). Funciona en ambos textos legales. |
 | `{dias}` | Los días de garantía de esa orden concreta. |
 | `{orden}` | El número de orden, p. ej. `OT-2026-000001`. |
+
+El número de orden se arma con dos ajustes: un **prefijo** (`OT` por defecto) y una
+**plantilla** con los marcadores `{prefix}`, `{year}` y `{number}`. La plantilla por defecto es
+`{prefix}-{year}-{number:06d}`, que imprime `OT-2026-000042`; con `{number:04d}` sale `0042`.
+La pestaña muestra el número que tendrá la próxima orden antes de guardar. Cambiar el formato
+nunca renombra las órdenes que ya existen: el contador se lleva por prefijo y año, y si el
+formato nuevo produce un número ya usado, se reserva el siguiente libre.
 
 Los dos botones **Restablecer texto por defecto** devuelven a los editores los valores de `config.py`; solo surten efecto al pulsar **Guardar**. Dejar vacío el texto de la garantía elimina el bloque **Condiciones de garantía** de todos los documentos, y poner los días de garantía en **0** apaga la garantía en todas partes. Una orden con su propio número de días lo conserva; una orden con `0` (por ejemplo, una creada antes de que existiera esta función, cuando el campo siempre valía cero) recurre al ajuste del taller, así que la documentación antigua imprime la garantía actual en vez de «Sin garantía registrada». Guardar el diálogo también recalcula los totales almacenados cuando cambia el IVA —el mismo paso que se ejecuta al arrancar— y actualiza todas las pestañas.
 ## Informes y exportación CSV
@@ -699,6 +718,20 @@ fotografías y la clave de cifrado, y registra el SHA256 de cada archivo en un m
 y cierra la aplicación para que vuelva a abrir los datos restaurados. El diálogo también permite
 elegir cada cuántos días se hace una copia automática y cuántas se conservan (por defecto, una al
 día y diez). Guarda el ZIP fuera del ordenador del taller: sirve de poco si se pierde el disco.
+
+## Búsqueda de actualizaciones
+
+**Ayuda ▸ Buscar actualizaciones…** pregunta a la API pública de releases de GitHub si hay una
+versión más nueva y, si la hay, muestra su número, sus notas y un botón para abrir la página de
+descarga. Al arrancar, el programa hace esa misma comprobación como mucho una vez al día, en un
+hilo aparte, así que nunca bloquea la ventana; si no hay novedades, no dice nada. En modo demo no
+se comprueba y se puede desactivar en **Configuración ▸ Taller**.
+
+Es la **única** petición de red que hace el programa: un `GET` anónimo a `api.github.com` para
+leer metadatos públicos de la versión. No envía datos de clientes, ni el contenido de la base, ni
+información de uso, y solo se identifica con el nombre y la versión de la aplicación en la
+cabecera `User-Agent`. Sin conexión la comprobación falla en silencio y el programa funciona
+igual. El resto de la aplicación sigue siendo offline.
 
 ## Descargar e instalar los paquetes
 
@@ -879,6 +912,7 @@ En Windows:
 |---|---|
 | Base de datos SQLite | `%APPDATA%\luciotech-service-manager\database.sqlite3` |
 | Fotografías | `%APPDATA%\luciotech-service-manager\attachments\` |
+| Logo del taller | `%APPDATA%\luciotech-service-manager\logo\` |
 | Registros (previstos) | `%LOCALAPPDATA%\luciotech-service-manager\logs\` |
 
 En Linux la aplicación usa rutas XDG:
@@ -887,6 +921,7 @@ En Linux la aplicación usa rutas XDG:
 |---|---|
 | Base de datos SQLite | `~/.local/share/luciotech-service-manager/database.sqlite3` |
 | Fotografías | `~/.local/share/luciotech-service-manager/attachments/` |
+| Logo del taller | `~/.local/share/luciotech-service-manager/logo/` |
 | Registros (previstos) | `~/.local/state/luciotech-service-manager/logs/` |
 
 Si defines `XDG_DATA_HOME` o `XDG_STATE_HOME`, las rutas de Linux cambian en consecuencia. En Windows puedes abrir la carpeta de datos rápidamente pegando `%APPDATA%\luciotech-service-manager` en la barra de direcciones del Explorador.

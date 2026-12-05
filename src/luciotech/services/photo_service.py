@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from luciotech.database.enums import PhotoType
 from luciotech.database.models import Photograph, ServiceOrder
+from luciotech.services.settings_service import photo_compression
 from luciotech.utils.paths import attachments_dir
 
 ALLOWED_SUFFIXES = frozenset({".jpg", ".jpeg", ".png", ".webp", ".bmp"})
@@ -55,10 +56,15 @@ def import_photo(
     if image is None:
         raise PhotoImportError("No se pudo leer la imagen.")
 
+    settings = photo_compression(session)
+    if settings.enabled:
+        image = compress_image(image, settings.max_side)
+
     dest_dir = (base_dir or attachments_dir()) / order.numero_orden
     dest_dir.mkdir(parents=True, exist_ok=True)
     dest = dest_dir / f"{uuid4().hex}{suffix}"
-    if not image.save(str(dest), _SAVE_FORMATS.get(suffix, suffix.lstrip(".").upper())):
+    quality = settings.quality if settings.enabled else -1
+    if not image.save(str(dest), _SAVE_FORMATS.get(suffix, suffix.lstrip(".").upper()), quality):
         dest.unlink(missing_ok=True)
         raise PhotoImportError("No se pudo guardar la imagen.")
 
@@ -88,10 +94,14 @@ def import_clipboard_image(
     image = QGuiApplication.clipboard().image()
     if image.isNull():
         raise PhotoImportError("El portapapeles no contiene una imagen.")
+    settings = photo_compression(session)
+    if settings.enabled:
+        image = compress_image(image, settings.max_side)
     dest_dir = (base_dir or attachments_dir()) / order.numero_orden
     dest_dir.mkdir(parents=True, exist_ok=True)
     dest = dest_dir / f"{uuid4().hex}.png"
-    if not image.save(str(dest), "PNG"):
+    quality = settings.quality if settings.enabled else -1
+    if not image.save(str(dest), "PNG", quality):
         raise PhotoImportError("No se pudo guardar la imagen del portapapeles.")
     photo = Photograph(
         order=order,
@@ -159,6 +169,39 @@ def move_photo(session: Session, photo: Photograph, offset: int) -> None:
         photo.orden_visualizacion,
     )
     session.flush()
+
+
+def reorder_photos(session: Session, order_id: int, ordered_ids: list[int]) -> None:
+    """Guarda el orden en que quedaron las miniaturas tras arrastrarlas.
+
+    Solo se tocan las fotos de esa orden y que estén en la lista; un id de otra orden se
+    ignora, para que un arrastre no pueda reordenar la galería de nadie más.
+    """
+    photos = {photo.id: photo for photo in photos_for_order(session, order_id)}
+    position = 0
+    for photo_id in ordered_ids:
+        photo = photos.pop(photo_id, None)
+        if photo is None:
+            continue
+        photo.orden_visualizacion = position
+        position += 1
+    # Las que no venían en la lista (por un refresco a medias) se quedan al final.
+    for photo in sorted(photos.values(), key=lambda item: item.orden_visualizacion):
+        photo.orden_visualizacion = position
+        position += 1
+    session.flush()
+
+
+def compress_image(image: QImage, max_side: int) -> QImage:
+    """Reduce la imagen si su lado mayor supera `max_side`, sin deformarla."""
+    if max_side <= 0 or (image.width() <= max_side and image.height() <= max_side):
+        return image
+    return image.scaled(
+        max_side,
+        max_side,
+        Qt.AspectRatioMode.KeepAspectRatio,
+        Qt.TransformationMode.SmoothTransformation,
+    )
 
 
 def set_photo_details(

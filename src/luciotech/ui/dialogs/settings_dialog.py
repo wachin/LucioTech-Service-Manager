@@ -7,15 +7,18 @@ todos los papeles sin tocar el código ni reimprimir con una plantilla vieja.
 
 from __future__ import annotations
 
+from datetime import datetime
 from decimal import Decimal
+from pathlib import Path
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QCoreApplication, QSettings, Qt, QTimer
 from PyQt6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDialog,
     QDialogButtonBox,
     QDoubleSpinBox,
+    QFileDialog,
     QFormLayout,
     QHBoxLayout,
     QLabel,
@@ -34,7 +37,11 @@ from sqlalchemy.orm import Session, sessionmaker
 from luciotech.config import (
     DEFAULT_LANGUAGE,
     MAX_PAGE_MARGIN_MM,
+    MAX_PHOTO_MAX_SIDE,
+    MAX_PHOTO_QUALITY,
     MIN_PAGE_MARGIN_MM,
+    MIN_PHOTO_MAX_SIDE,
+    MIN_PHOTO_QUALITY,
     PAPER_SIZES,
 )
 from luciotech.services.predefined_text_service import (
@@ -43,20 +50,30 @@ from luciotech.services.predefined_text_service import (
     save_predefined_texts,
 )
 from luciotech.services.settings_service import (
+    backup_directory,
     budget_validity_days,
     default_service_terms,
     default_warranty_terms,
     language,
     equipment_types,
+    logo_path,
+    order_number_format,
+    order_number_prefix,
     page_margin_mm,
     paper_size,
+    photo_compression,
     retention_months,
     service_terms,
+    set_backup_directory,
     set_budget_validity_days,
     set_equipment_types,
     set_language,
+    set_logo_path,
+    set_order_number_format,
+    set_order_number_prefix,
     set_page_margin_mm,
     set_paper_size,
+    set_photo_compression,
     set_retention_months,
     set_service_terms,
     set_tax_settings,
@@ -71,12 +88,16 @@ from luciotech.services.settings_service import (
     workshop_name,
     workshop_phone,
 )
+from luciotech.services.order_number_service import peek_next_order_number
 from luciotech.ui.labels import equipment_type_label, equipment_type_value
 from luciotech.ui.translations import available_languages
+from luciotech.ui.update_check import SETTINGS_CHECK_ON_STARTUP, check_on_startup_enabled
 
 ERROR_STYLE = "color: #b00020;"
 TAB_TALLER = "Workshop"
 TAB_DOCUMENTOS = "Documents"
+TAB_NUMERACION = "Order numbers"
+TAB_FOTOGRAFIAS = "Photographs"
 TAB_LEGAL = "Terms and warranty"
 TAB_TEXTOS = "Predefined texts"
 
@@ -99,6 +120,8 @@ class SettingsDialog(QDialog):
         self._tabs = QTabWidget()
         self._tabs.addTab(self._workshop_tab(), self.tr(TAB_TALLER))
         self._tabs.addTab(self._documents_tab(), self.tr(TAB_DOCUMENTOS))
+        self._tabs.addTab(self._numbering_tab(), self.tr(TAB_NUMERACION))
+        self._tabs.addTab(self._photographs_tab(), self.tr(TAB_FOTOGRAFIAS))
         self._tabs.addTab(self._legal_tab(), self.tr(TAB_LEGAL))
         self._tabs.addTab(self._predefined_texts_tab(), self.tr(TAB_TEXTOS))
 
@@ -133,19 +156,50 @@ class SettingsDialog(QDialog):
         for code, name in available_languages().items():
             self._language.addItem(name, code)
 
+        # El logo se copia a la carpeta de datos al guardar, no al elegirlo: así Cancelar
+        # deja la configuración como estaba.
+        self._logo = QLineEdit()
+        self._logo.setReadOnly(True)
+        self._logo.setPlaceholderText(self.tr("No logo"))
+        self._logo_changed = False
+        self._logo_pending: Path | None = None
+        choose_logo = QPushButton(self.tr("Choose…"))
+        choose_logo.clicked.connect(self._choose_logo)
+        remove_logo = QPushButton(self.tr("Remove"))
+        remove_logo.clicked.connect(self._remove_logo)
+        logo_row = QHBoxLayout()
+        logo_row.addWidget(self._logo, 1)
+        logo_row.addWidget(choose_logo)
+        logo_row.addWidget(remove_logo)
+
+        self._check_updates = QCheckBox(
+            self.tr("Check for updates when the application starts")
+        )
+
+        self._backup_folder = QLineEdit()
+        choose_backup = QPushButton(self.tr("Choose…"))
+        choose_backup.clicked.connect(self._choose_backup_folder)
+        backup_row = QHBoxLayout()
+        backup_row.addWidget(self._backup_folder, 1)
+        backup_row.addWidget(choose_backup)
+
         form = QFormLayout()
         form.addRow(self.tr("Workshop name"), self._name)
         form.addRow(self.tr("Phone"), self._phone)
         form.addRow(self.tr("Email"), self._email)
         form.addRow(self.tr("Address"), self._address)
+        form.addRow(self.tr("Workshop logo"), logo_row)
         form.addRow(self.tr("Tax percentage"), self._tax_percent)
         form.addRow("", self._tax_enabled)
         form.addRow(self.tr("Language"), self._language)
+        form.addRow("", self._check_updates)
+        form.addRow(self.tr("Backup folder"), backup_row)
 
         note = QLabel(
             self.tr(
                 "These details appear in the header of every document. Workshop prices "
-                "already include tax, so tax starts disabled."
+                "already include tax, so tax starts disabled. The logo must be a PNG, JPEG, "
+                "WebP or BMP image."
             )
         )
         note.setWordWrap(True)
@@ -154,6 +208,33 @@ class SettingsDialog(QDialog):
         layout.addWidget(note)
         layout.addStretch(1)
         return _tab(layout)
+
+    def _choose_logo(self) -> None:
+        chosen, _filter = QFileDialog.getOpenFileName(
+            self,
+            self.tr("Choose the workshop logo"),
+            "",
+            "Images (*.png *.jpg *.jpeg *.webp *.bmp)",
+        )
+        if not chosen:
+            return
+        self._logo_pending = Path(chosen)
+        self._logo_changed = True
+        self._logo.setText(chosen)
+
+    def _remove_logo(self) -> None:
+        self._logo_pending = None
+        self._logo_changed = True
+        self._logo.clear()
+
+    def _choose_backup_folder(self) -> None:
+        chosen = QFileDialog.getExistingDirectory(
+            self,
+            self.tr("Choose the backup folder"),
+            self._backup_folder.text(),
+        )
+        if chosen:
+            self._backup_folder.setText(chosen)
 
     def _documents_tab(self) -> QWidget:
         self._paper = QComboBox()
@@ -190,6 +271,98 @@ class SettingsDialog(QDialog):
         layout.addWidget(note)
         layout.addStretch(1)
         return _tab(layout)
+
+    def _numbering_tab(self) -> QWidget:
+        """Prefijo y plantilla del número de orden, con vista previa del siguiente (§5.3)."""
+        self._order_prefix = QLineEdit()
+        self._order_format = QLineEdit()
+        self._number_preview = QLabel()
+        self._number_preview.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextSelectableByMouse
+        )
+        self._number_preview_timer = QTimer(self)
+        self._number_preview_timer.setSingleShot(True)
+        self._number_preview_timer.setInterval(200)
+        self._number_preview_timer.timeout.connect(self._refresh_number_preview)
+        self._order_prefix.textChanged.connect(self._schedule_number_preview)
+        self._order_format.textChanged.connect(self._schedule_number_preview)
+
+        form = QFormLayout()
+        form.addRow(self.tr("Prefix"), self._order_prefix)
+        form.addRow(self.tr("Format"), self._order_format)
+        form.addRow(self.tr("Next order number"), self._number_preview)
+
+        hint = QLabel(
+            self.tr(
+                "Placeholders: {prefix} is the prefix, {year} the year of receipt and "
+                "{number} the counter for that year. Use {number:06d} to pad it with "
+                "zeros. Changing the format does not rename orders that already exist."
+            )
+        )
+        hint.setWordWrap(True)
+        layout = QVBoxLayout()
+        layout.addLayout(form)
+        layout.addWidget(hint)
+        layout.addStretch(1)
+        return _tab(layout)
+
+    def _photographs_tab(self) -> QWidget:
+        """Compresión opcional al importar fotografías (§7.4)."""
+        self._photo_compress = QCheckBox(
+            self.tr("Compress photographs when importing them")
+        )
+        self._photo_max_side = QSpinBox()
+        self._photo_max_side.setRange(MIN_PHOTO_MAX_SIDE, MAX_PHOTO_MAX_SIDE)
+        self._photo_max_side.setSingleStep(160)
+        self._photo_max_side.setSuffix(self.tr(" px"))
+        self._photo_quality = QSpinBox()
+        self._photo_quality.setRange(MIN_PHOTO_QUALITY, MAX_PHOTO_QUALITY)
+        self._photo_quality.setSuffix(" %")
+        self._photo_compress.toggled.connect(self._sync_photo_controls)
+
+        form = QFormLayout()
+        form.addRow("", self._photo_compress)
+        form.addRow(self.tr("Longest side"), self._photo_max_side)
+        form.addRow(self.tr("JPEG quality"), self._photo_quality)
+
+        note = QLabel(
+            self.tr(
+                "Compression only applies to photographs imported from now on; the ones "
+                "already attached keep their original file. It is off by default."
+            )
+        )
+        note.setWordWrap(True)
+        layout = QVBoxLayout()
+        layout.addLayout(form)
+        layout.addWidget(note)
+        layout.addStretch(1)
+        return _tab(layout)
+
+    def _sync_photo_controls(self) -> None:
+        enabled = self._photo_compress.isChecked()
+        self._photo_max_side.setEnabled(enabled)
+        self._photo_quality.setEnabled(enabled)
+
+    def _schedule_number_preview(self) -> None:
+        self._number_preview_timer.start()
+
+    def _refresh_number_preview(self) -> None:
+        """Muestra el número que saldría con lo que hay escrito ahora mismo."""
+        prefix = self._order_prefix.text()
+        template = self._order_format.text()
+        try:
+            with self._session_factory() as session:
+                number = peek_next_order_number(
+                    session, datetime.now().year, prefix=prefix, template=template
+                )
+        except (ValueError, SQLAlchemyError) as exc:
+            self._number_preview.setText(
+                self.tr("Invalid format: %1").replace("%1", str(exc))
+            )
+            self._number_preview.setStyleSheet(ERROR_STYLE)
+            return
+        self._number_preview.setText(number)
+        self._number_preview.setStyleSheet("")
 
     def _legal_tab(self) -> QWidget:
         self._warranty_days = QSpinBox()
@@ -272,6 +445,12 @@ class SettingsDialog(QDialog):
                 self._phone.setText(workshop_phone(session))
                 self._email.setText(workshop_email(session))
                 self._address.setText(workshop_address(session))
+                saved_logo = logo_path(session)
+                self._logo_pending = None
+                self._logo_changed = False
+                self._logo.setText(str(saved_logo) if saved_logo else "")
+                self._backup_folder.setText(str(backup_directory(session)))
+                self._check_updates.setChecked(check_on_startup_enabled(QSettings()))
                 self._tax_percent.setValue(float(tax.percent))
                 self._tax_enabled.setChecked(tax.enabled)
                 index = self._paper.findData(paper_size(session))
@@ -286,6 +465,14 @@ class SettingsDialog(QDialog):
                 self._service_terms.setPlainText(service_terms(session))
                 self._warranty_terms.setPlainText(warranty_terms(session))
                 self._predefined.setPlainText("\n".join(predefined_texts(session)))
+                self._order_prefix.setText(order_number_prefix(session))
+                self._order_format.setText(order_number_format(session))
+                compression = photo_compression(session)
+                self._photo_compress.setChecked(compression.enabled)
+                self._photo_max_side.setValue(compression.max_side)
+                self._photo_quality.setValue(compression.quality)
+                self._sync_photo_controls()
+                self._refresh_number_preview()
                 self._saved_language = language(session)
                 index = self._language.findData(self._saved_language)
                 if index >= 0:
@@ -305,6 +492,9 @@ class SettingsDialog(QDialog):
                     email=self._email.text(),
                     address=self._address.text(),
                 )
+                if self._logo_changed:
+                    set_logo_path(session, self._logo_pending)
+                set_backup_directory(session, self._backup_folder.text())
                 set_tax_settings(
                     session,
                     Decimal(str(self._tax_percent.value())),
@@ -327,7 +517,19 @@ class SettingsDialog(QDialog):
                 save_predefined_texts(
                     session, self._predefined.toPlainText().splitlines()
                 )
+                # El prefijo va primero: la plantilla se valida contra él.
+                set_order_number_prefix(session, self._order_prefix.text())
+                set_order_number_format(session, self._order_format.text())
+                set_photo_compression(
+                    session,
+                    enabled=self._photo_compress.isChecked(),
+                    max_side=self._photo_max_side.value(),
+                    quality=self._photo_quality.value(),
+                )
                 set_language(session, self._language.currentData())
+                QSettings().setValue(
+                    SETTINGS_CHECK_ON_STARTUP, self._check_updates.isChecked()
+                )
                 session.commit()
         except (ValueError, SQLAlchemyError) as exc:
             self._message.setText(
@@ -365,3 +567,17 @@ def _with_button(editor: QPlainTextEdit, button: QPushButton) -> QHBoxLayout:
     row.addWidget(editor, 1)
     row.addWidget(button, 0, Qt.AlignmentFlag.AlignTop)
     return row
+
+
+def _catalog() -> None:
+    """Mantiene los nombres de las pestañas en el catálogo; no se ejecuta nunca.
+
+    Las pestañas se crean con `self.tr(TAB_...)`, y pylupdate6 no puede extraer un texto
+    que llega por variable: sin estas llamadas literales, los títulos se quedaban en inglés.
+    """
+    QCoreApplication.translate("SettingsDialog", "Workshop")
+    QCoreApplication.translate("SettingsDialog", "Documents")
+    QCoreApplication.translate("SettingsDialog", "Order numbers")
+    QCoreApplication.translate("SettingsDialog", "Photographs")
+    QCoreApplication.translate("SettingsDialog", "Terms and warranty")
+    QCoreApplication.translate("SettingsDialog", "Predefined texts")

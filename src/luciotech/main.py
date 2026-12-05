@@ -28,6 +28,7 @@ from luciotech.services.backup_service import BackupError, maybe_automatic_backu
 from luciotech.services.equipment_service import encrypt_legacy_passwords
 from luciotech.services.settings_service import (
     backup_days,
+    backup_directory,
     backups_to_keep,
     language,
     tax_settings,
@@ -37,6 +38,7 @@ from luciotech.ui.dialogs.login_dialog import login_user
 from luciotech.ui.main_window import MainWindow
 from luciotech.ui.theme import apply_theme, init_theme_state
 from luciotech.ui.translations import TRANSLATIONS_DIR, install_translations
+from luciotech.ui.update_check import schedule_startup_update_check
 from luciotech.utils.logging_setup import (
     configure_logging,
     install_exception_handler,
@@ -168,7 +170,9 @@ def _prepare_database() -> tuple[sessionmaker[Session], str]:
         # también va a la carpeta aislada, porque `backup_service` usa `data_dir()`.
         try:
             maybe_automatic_backup(
-                days=backup_days(session), keep=backups_to_keep(session)
+                days=backup_days(session),
+                keep=backups_to_keep(session),
+                directory=backup_directory(session),
             )
         except (BackupError, OSError) as error:
             log_failure("crear el respaldo automático", error)
@@ -242,6 +246,10 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         window = MainWindow(session_factory, user, demo_mode=demo)
         window.show()
+        # §16: como mucho una consulta al día, en un hilo aparte y sin bloquear la ventana.
+        # En modo demo no se pregunta por actualizaciones: la demo no debe generar avisos.
+        if not demo:
+            schedule_startup_update_check(window)
         app.exec()
         if window.demo_toggle_requested:
             set_demo_mode(window.demo_toggle_enabled)

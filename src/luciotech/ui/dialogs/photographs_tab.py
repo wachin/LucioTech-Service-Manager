@@ -7,6 +7,7 @@ from pathlib import Path
 from PyQt6.QtCore import QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QIcon, QImage, QKeySequence, QPixmap, QShortcut
 from PyQt6.QtWidgets import (
+    QAbstractItemView,
     QComboBox,
     QDialog,
     QDialogButtonBox,
@@ -37,6 +38,7 @@ from luciotech.services.photo_service import (
     photo_thumbnail,
     photos_for_order,
     remove_photo,
+    reorder_photos,
     rotate_photo,
     set_photo_details,
 )
@@ -55,23 +57,45 @@ IMAGE_FILTER = "Images (*.jpg *.jpeg *.png *.webp *.bmp)"
 
 
 class _DropList(QListWidget):
-    """Lista que acepta imágenes arrastradas desde el gestor de archivos."""
+    """Lista que acepta imágenes arrastradas y permite reordenar sus miniaturas."""
 
     files_dropped = pyqtSignal(list)
+    order_changed = pyqtSignal(list)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setAcceptDrops(True)
+        self.setDragEnabled(True)
+        self.setDropIndicatorShown(True)
+        self.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
+        self.setDefaultDropAction(Qt.DropAction.MoveAction)
 
     def dragEnterEvent(self, event) -> None:
+        # Un arrastre interno (reordenar) no trae URLs: hay que dejarle pasar antes de
+        # mirar si el gestor de archivos trae imágenes.
+        if event.source() is self:
+            event.acceptProposedAction()
+            return
         if event.mimeData().hasUrls():
             event.acceptProposedAction()
 
     def dragMoveEvent(self, event) -> None:
+        if event.source() is self:
+            event.acceptProposedAction()
+            return
         if event.mimeData().hasUrls():
             event.acceptProposedAction()
 
     def dropEvent(self, event) -> None:
+        if event.source() is self:
+            super().dropEvent(event)
+            self.order_changed.emit(
+                [
+                    self.item(row).data(Qt.ItemDataRole.UserRole)
+                    for row in range(self.count())
+                ]
+            )
+            return
         files = [url.toLocalFile() for url in event.mimeData().urls() if url.isLocalFile()]
         if files:
             event.acceptProposedAction()
@@ -165,6 +189,7 @@ class PhotographsTab(QWidget):
         self._list.itemDoubleClicked.connect(lambda _item: self.view_photo())
         self._list.itemSelectionChanged.connect(self._sync_actions)
         self._list.files_dropped.connect(self._import_paths)
+        self._list.order_changed.connect(self._persist_order)
 
         self._import_button = QPushButton(self.tr("Import…"))
         self._import_button.clicked.connect(self._import_dialog)
@@ -382,6 +407,16 @@ class PhotographsTab(QWidget):
                 move_photo(session, photo, offset)
             session.commit()
         self.refresh()
+
+    def _persist_order(self, photo_ids: list) -> None:
+        """Guarda el orden que dejó el arrastre; la lista ya está en su sitio."""
+        if self._order_id is None or not photo_ids:
+            return
+        with self._session_factory() as session:
+            reorder_photos(
+                session, self._order_id, [int(photo_id) for photo_id in photo_ids]
+            )
+            session.commit()
 
     def _selected_id(self) -> int | None:
         item = self._list.currentItem()
