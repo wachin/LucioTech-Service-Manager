@@ -638,6 +638,11 @@ def test_windows_msi_shows_the_gpl_and_uses_custom_art() -> None:
     assert variables["WixUIBannerBmp"] == "$(var.BannerBmp)"
     assert variables["WixUIDialogBmp"] == "$(var.DialogBmp)"
 
+    # El diálogo de alcance lleva su propio Binary: el de WixUI no alcanza a los
+    # diálogos definidos aquí (WIX0094 en WiX 5).
+    assert _find(root, "Binary", Id="LTScopeBanner")
+    assert any(control.get("Text") == "LTScopeBanner" for control in _find(root, "Control"))
+
     # Ya no se salta la página de licencia de WixUI_InstallDir.
     assert not any(
         p.get("Dialog") == "WelcomeDlg"
@@ -710,3 +715,10 @@ def test_license_rtf_comes_from_the_project_license(tmp_path: Path) -> None:
     assert "GNU GENERAL PUBLIC LICENSE" in content
     assert "\\par" in content
     assert 20_000 < target.stat().st_size < 200_000
+
+
+def test_macos_dmg_creation_retries_a_busy_volume() -> None:
+    script = (PACKAGING / "build-macos.sh").read_text(encoding="utf-8")
+    assert "for attempt in 1 2 3" in script
+    assert 'hdiutil detach "/Volumes/$app_name" -force' in script
+    assert 'No se pudo crear el DMG despues de $attempt intentos.' in script

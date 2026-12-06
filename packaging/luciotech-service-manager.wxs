@@ -96,7 +96,7 @@
            anterior que debe actualizarse. -->
       <Dialog Id="LTScopeDlg" Width="370" Height="270" Title="[ProductName] Setup" NoMinimize="yes">
         <Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44"
-                 TabSkip="no" Text="WixUIBannerBmp" />
+                 TabSkip="no" Text="LTScopeBanner" />
         <Control Id="BannerLine" Type="Line" X="0" Y="44" Width="370" Height="0" />
         <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
         <Control Id="Title" Type="Text" X="15" Y="6" Width="260" Height="15"
@@ -171,6 +171,10 @@
   </Package>
 
   <Fragment>
+    <!-- El dialogo propio de alcance no puede usar el Binary de WixUI: ese simbolo solo
+         existe dentro del conjunto de dialogos estandar. Declara su propio bitmap. -->
+    <Binary Id="LTScopeBanner" SourceFile="$(var.BannerBmp)" />
+
     <!-- Toda la distribucion standalone de Nuitka: ejecutable, Qt, migraciones,
          iconos y traducciones. WiX genera los GUID de componente de forma estable. -->
     <ComponentGroup Id="ApplicationFiles" Directory="INSTALLFOLDER">

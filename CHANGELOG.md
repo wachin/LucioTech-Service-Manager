@@ -54,6 +54,13 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this proje
 - The READMEs document the customer profile, the numbering template, the backup folder, photo
   handling, the logo, and the update check.
 
+### Fixed
+
+- The MSI scope dialog now carries its own banner bitmap; the WiX UI banner is only available
+  to the standard dialogs and made the build fail with `WIX0094`.
+- macOS DMG creation retries once the volume is released when `hdiutil` reports a busy volume
+  on a shared runner.
+
 ## [0.1.3] - 2026-12-05
 
 ### Added

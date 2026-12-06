@@ -173,11 +173,25 @@ ln -s /Applications "$dmg_stage/Applications"
 
 dmg="$dist_dir/$app_id-$version-macos-$arch.dmg"
 rm -f "$dmg"
-hdiutil create \
-    -volname "$app_name" \
-    -srcfolder "$dmg_stage" \
-    -ov -format UDZO \
-    "$dmg"
+# En los runners compartidos `hdiutil create` puede encontrar el volumen anterior
+# todavia ocupado (Resource busy) justo despues de la prueba de arranque. Se suelta
+# el volumen y se reintenta un par de veces antes de dar la compilacion por fallida.
+for attempt in 1 2 3; do
+    if hdiutil create \
+        -volname "$app_name" \
+        -srcfolder "$dmg_stage" \
+        -ov -format UDZO \
+        "$dmg"; then
+        break
+    fi
+    if [[ $attempt -eq 3 ]]; then
+        echo "No se pudo crear el DMG despues de $attempt intentos." >&2
+        exit 1
+    fi
+    echo "hdiutil fallo (intento $attempt); se suelta el volumen y se reintenta."
+    hdiutil detach "/Volumes/$app_name" -force >/dev/null 2>&1 || true
+    sleep 2
+done
 echo "DMG creado: $dmg"
 
 echo ""
