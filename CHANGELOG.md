@@ -57,7 +57,9 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this proje
 ### Fixed
 
 - The MSI scope dialog now carries its own banner bitmap; the WiX UI banner is only available
-  to the standard dialogs and made the build fail with `WIX0094`.
+  to the standard dialogs and made the build fail with `WIX0094`. `ALLUSERS` and
+  `MSIINSTALLPERUSER` are no longer declared by hand either: `Scope="perUserOrMachine"` already
+  provides them, and the duplicate caused `WIX0091`.
 - macOS DMG creation retries once the volume is released when `hdiutil` reports a busy volume
   on a shared runner.
 

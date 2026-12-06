@@ -589,8 +589,13 @@ def test_windows_msi_can_install_for_one_user_or_everyone() -> None:
     assert package is not None
     assert package.get("Scope") == "perUserOrMachine"
 
-    for name in ("ALLUSERS", "MSIINSTALLPERUSER", "INSTALLFOLDER", "LT_SCOPE"):
+    for name in ("INSTALLFOLDER", "LT_SCOPE"):
         assert _find(root, "Property", Id=name), f"falta la propiedad {name}"
+
+    # Scope="perUserOrMachine" genera ALLUSERS y MSIINSTALLPERUSER; declararlas
+    # a mano produce WIX0091 en WiX 5.
+    for name in ("ALLUSERS", "MSIINSTALLPERUSER"):
+        assert not _find(root, "Property", Id=name), f"propiedad {name} duplicada"
 
     dialog = _find(root, "Dialog", Id="LTScopeDlg")
     assert len(dialog) == 1

@@ -47,10 +47,8 @@
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/wachin/LucioTech-Service-Manager" />
     <Property Id="ARPURLUPDATEINFO" Value="https://github.com/wachin/LucioTech-Service-Manager/releases" />
 
-    <!-- Un solo paquete para los dos alcances: el asistente decide estos valores. Secure
-         los hace llegar tambien a la parte elevada de la instalacion. -->
-    <Property Id="ALLUSERS" Secure="yes" />
-    <Property Id="MSIINSTALLPERUSER" Secure="yes" />
+    <!-- Scope="perUserOrMachine" ya declara ALLUSERS y MSIINSTALLPERUSER como Secure;
+         repetirlas aqui daria WIX0091. El asistente decide sus valores. -->
     <Property Id="INSTALLFOLDER" Secure="yes" />
     <Property Id="LT_SCOPE" Value="user" Secure="yes" />
 
