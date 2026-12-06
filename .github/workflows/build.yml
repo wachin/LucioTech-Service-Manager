@@ -559,6 +559,10 @@ jobs:
             - **Customer profiles.** A new **Profile…** button shows every order, payment and
               advance for a customer, their equipment, what they owe, and their last visit, with
               a printable PDF history.
+            - **Faster reception.** Search for a customer by name, ID number or phone and see
+              their previous orders, last visit and balance before registering a new device.
+            - **A branded setup wizard showing the GPLv3.** The installer displays the full GNU
+              GPL v3 and artwork generated from the application icon.
             - **Update checks.** The application asks GitHub for a newer release once a day and
               offers to open it; **Help ▸ Check for updates…** runs the check on demand and the
               automatic check can be turned off.
@@ -574,13 +578,14 @@ jobs:
 
             ## Downloads
 
-            - `LucioTechServiceManager-${{ env.APP_VERSION }}-windows-x64.msi`: per-user MSI
-              installer for Windows x64 (no administrator rights required).
+            - `LucioTechServiceManager-${{ env.APP_VERSION }}-windows-x64.msi`: MSI installer for
+              Windows x64. Choose *Only for me* (under `%LOCALAPPDATA%`, no administrator rights)
+              or *Everyone on this computer* (Program Files, elevation required).
             - `LucioTechServiceManager-${{ env.APP_VERSION }}-Windows-x64-portable.zip`: portable
               Windows x64 build; extract and run
               `LucioTechServiceManager/luciotech-service-manager.exe`.
-            - `LucioTechServiceManager-${{ env.APP_VERSION }}-windows-arm64.msi`: per-user MSI
-              installer for Windows ARM64.
+            - `LucioTechServiceManager-${{ env.APP_VERSION }}-windows-arm64.msi`: MSI installer for
+              Windows ARM64, with the same per-user or machine-wide scope choice.
             - `LucioTechServiceManager-${{ env.APP_VERSION }}-Windows-arm64-portable.zip`:
               portable Windows ARM64 build.
             - `luciotech-service-manager_${{ env.APP_VERSION }}_amd64.deb` and `_arm64.deb`:
