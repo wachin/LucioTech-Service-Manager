@@ -796,9 +796,11 @@ The fields must allow:
 ### Checklist §7.1
 
 - [x] Form with all customer fields
-- [ ] Customer search with autocomplete
+- [x] Customer search with autocomplete (paso 24; `ReceptionDialog` filtra el selector y
+      sugiere clientes por nombre, cédula o teléfono)
 - [x] Inline creation of new customer
-- [ ] Previous orders visible from the form
+- [x] Previous orders visible from the form (paso 24; resumen de las últimas órdenes, última
+      visita y saldo del cliente elegido, sin salir de la recepción)
 - [x] Cédula validation with módulo 10
 - [x] Province code validated (01–24, plus 30)
 - [x] Third digit validated (0–5)

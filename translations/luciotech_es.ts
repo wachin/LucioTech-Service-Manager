@@ -368,139 +368,139 @@ Do you want to save anyway?</source>
 <context>
     <name>CustomerProfileDialog</name>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="50" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="58" />
         <source>Customer profile</source>
         <translation>Ficha del cliente</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="85" />
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="57" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="93" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="65" />
         <source>The customer no longer exists.</source>
         <translation>El cliente ya no existe.</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="107" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="115" />
         <source>No contact details</source>
         <translation>Sin datos de contacto</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="117" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="125" />
         <source>Summary</source>
         <translation type="unfinished">Resumen</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="212" />
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="178" />
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="120" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="220" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="186" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="128" />
         <source>Orders</source>
         <translation type="unfinished">Órdenes</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="121" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="129" />
         <source>Open orders</source>
         <translation>Órdenes abiertas</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="213" />
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="147" />
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="122" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="221" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="155" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="130" />
         <source>Equipment</source>
         <translation type="unfinished">Equipo</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="123" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="131" />
         <source>Total billed</source>
         <translation>Total facturado</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="124" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="132" />
         <source>Deposit received</source>
         <translation type="unfinished">Anticipo recibido</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="214" />
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="125" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="222" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="133" />
         <source>Payments received</source>
         <translation type="unfinished">Pagos recibidos</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="126" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="134" />
         <source>Outstanding balance</source>
         <translation type="unfinished">Saldo pendiente</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="127" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="135" />
         <source>First visit</source>
         <translation>Primera visita</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="128" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="136" />
         <source>Last visit</source>
         <translation>Última visita</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="145" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="153" />
         <source>Order number</source>
         <translation type="unfinished">Número de orden</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="146" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="154" />
         <source>Received on</source>
         <translation type="unfinished">Fecha de ingreso</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="148" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="156" />
         <source>Status</source>
         <translation type="unfinished">Estado</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="149" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="157" />
         <source>Total</source>
         <translation type="unfinished">Total</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="150" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="158" />
         <source>Balance</source>
         <translation>Saldo</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="195" />
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="175" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="203" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="183" />
         <source>Type</source>
         <translation type="unfinished">Tipo</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="176" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="184" />
         <source>Brand and model</source>
         <translation type="unfinished">Marca y modelo</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="177" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="185" />
         <source>Serial number</source>
         <translation type="unfinished">Número de serie</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="193" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="201" />
         <source>Date</source>
         <translation type="unfinished">Fecha</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="194" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="202" />
         <source>Order</source>
         <translation type="unfinished">Orden</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="196" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="204" />
         <source>Method</source>
         <translation type="unfinished">Método</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="197" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="205" />
         <source>Amount</source>
         <translation type="unfinished">Importe</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="216" />
+        <location filename="../src/luciotech/ui/dialogs/customer_profile_dialog.py" line="224" />
         <source>Print history</source>
         <translation>Imprimir historial</translation>
     </message>
@@ -1374,178 +1374,12 @@ Do you want to save anyway?</source>
         <translation type="unfinished">Ya hay usuarios creados en este equipo.</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/budget_payments_tab.py" line="508" />
-        <source>The line no longer exists.</source>
-        <translation type="unfinished">La línea ya no existe.</translation>
+        <location filename="../src/luciotech/ui/documents.py" line="135" />
+        <source>Unknown document: {kind}</source>
+        <translation type="unfinished">Documento desconocido: {kind}</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/budget_payments_tab.py" line="515" />
-        <source>The payment no longer exists.</source>
-        <translation type="unfinished">El pago ya no existe.</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/documents.py" line="475" />
-        <location filename="../src/luciotech/ui/documents.py" line="360" />
-        <location filename="../src/luciotech/ui/documents.py" line="286" />
-        <location filename="../src/luciotech/ui/documents.py" line="210" />
-        <location filename="../src/luciotech/ui/documents.py" line="149" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="589" />
-        <source>Name</source>
-        <translation type="unfinished">Nombre</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/documents.py" line="476" />
-        <location filename="../src/luciotech/ui/documents.py" line="361" />
-        <location filename="../src/luciotech/ui/documents.py" line="287" />
-        <location filename="../src/luciotech/ui/documents.py" line="211" />
-        <location filename="../src/luciotech/ui/documents.py" line="150" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="590" />
-        <source>ID number</source>
-        <translation type="unfinished">Identificación</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/validation_texts.py" line="96" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="591" />
-        <source>Primary phone</source>
-        <translation type="unfinished">Teléfono principal</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/validation_texts.py" line="97" />
-        <location filename="../src/luciotech/ui/documents.py" line="478" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="593" />
-        <source>Secondary phone</source>
-        <translation type="unfinished">Teléfono secundario</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/validation_texts.py" line="98" />
-        <location filename="../src/luciotech/ui/documents.py" line="479" />
-        <location filename="../src/luciotech/ui/documents.py" line="152" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="596" />
-        <source>Email</source>
-        <translation type="unfinished">Correo</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/documents.py" line="480" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="597" />
-        <source>Address</source>
-        <translation type="unfinished">Dirección</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="598" />
-        <source>Notes</source>
-        <translation type="unfinished">Observaciones</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="599" />
-        <source>Other orders</source>
-        <translation type="unfinished">Otras órdenes</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="601" />
-        <source>Total outstanding balance</source>
-        <translation type="unfinished">Saldo pendiente total</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/validation_texts.py" line="107" />
-        <location filename="../src/luciotech/ui/documents.py" line="934" />
-        <location filename="../src/luciotech/ui/documents.py" line="592" />
-        <location filename="../src/luciotech/ui/documents.py" line="565" />
-        <location filename="../src/luciotech/ui/documents.py" line="442" />
-        <location filename="../src/luciotech/ui/documents.py" line="371" />
-        <location filename="../src/luciotech/ui/documents.py" line="297" />
-        <location filename="../src/luciotech/ui/documents.py" line="221" />
-        <location filename="../src/luciotech/ui/documents.py" line="161" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="614" />
-        <source>Type</source>
-        <translation type="unfinished">Tipo</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="617" />
-        <source>Brand</source>
-        <translation type="unfinished">Marca</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="618" />
-        <source>Model</source>
-        <translation type="unfinished">Modelo</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/labels.py" line="313" />
-        <location filename="../src/luciotech/ui/documents.py" line="567" />
-        <location filename="../src/luciotech/ui/documents.py" line="375" />
-        <location filename="../src/luciotech/ui/documents.py" line="301" />
-        <location filename="../src/luciotech/ui/documents.py" line="225" />
-        <location filename="../src/luciotech/ui/documents.py" line="165" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="680" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="619" />
-        <source>Serial number</source>
-        <translation type="unfinished">Número de serie</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/documents.py" line="166" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="620" />
-        <source>Colour</source>
-        <translation type="unfinished">Color</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/documents.py" line="167" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="621" />
-        <source>Operating system</source>
-        <translation type="unfinished">Sistema operativo</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="622" />
-        <source>Password or PIN</source>
-        <translation type="unfinished">Contraseña o PIN</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/documents.py" line="304" />
-        <location filename="../src/luciotech/ui/documents.py" line="169" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="624" />
-        <source>Accessories received</source>
-        <translation type="unfinished">Accesorios recibidos</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/documents.py" line="172" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="627" />
-        <source>Physical condition</source>
-        <translation type="unfinished">Estado físico</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/documents.py" line="317" />
-        <location filename="../src/luciotech/ui/documents.py" line="226" />
-        <location filename="../src/luciotech/ui/documents.py" line="184" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="685" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="628" />
-        <source>Reported problem</source>
-        <translation type="unfinished">Problema reportado</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/documents.py" line="187" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="629" />
-        <source>Intake notes</source>
-        <translation type="unfinished">Observaciones de ingreso</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/documents.py" line="532" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="668" />
-        <source>Order number</source>
-        <translation type="unfinished">Número de orden</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/documents.py" line="934" />
-        <location filename="../src/luciotech/ui/documents.py" line="535" />
-        <location filename="../src/luciotech/ui/documents.py" line="432" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="669" />
-        <source>Status</source>
-        <translation type="unfinished">Estado</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="670" />
-        <source>Priority</source>
-        <translation type="unfinished">Prioridad</translation>
-    </message>
-    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="672" />
         <location filename="../src/luciotech/ui/validation_texts.py" line="99" />
         <location filename="../src/luciotech/ui/documents.py" line="473" />
         <location filename="../src/luciotech/ui/documents.py" line="418" />
@@ -1553,89 +1387,28 @@ Do you want to save anyway?</source>
         <location filename="../src/luciotech/ui/documents.py" line="284" />
         <location filename="../src/luciotech/ui/documents.py" line="208" />
         <location filename="../src/luciotech/ui/documents.py" line="147" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="672" />
         <source>Customer</source>
         <translation type="unfinished">Cliente</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/validation_texts.py" line="109" />
-        <location filename="../src/luciotech/ui/documents.py" line="563" />
-        <location filename="../src/luciotech/ui/documents.py" line="534" />
-        <location filename="../src/luciotech/ui/documents.py" line="495" />
-        <location filename="../src/luciotech/ui/documents.py" line="420" />
-        <location filename="../src/luciotech/ui/documents.py" line="368" />
-        <location filename="../src/luciotech/ui/documents.py" line="294" />
-        <location filename="../src/luciotech/ui/documents.py" line="218" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="676" />
-        <source>Equipment</source>
-        <translation type="unfinished">Equipo</translation>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="589" />
+        <location filename="../src/luciotech/ui/documents.py" line="475" />
+        <location filename="../src/luciotech/ui/documents.py" line="360" />
+        <location filename="../src/luciotech/ui/documents.py" line="286" />
+        <location filename="../src/luciotech/ui/documents.py" line="210" />
+        <location filename="../src/luciotech/ui/documents.py" line="149" />
+        <source>Name</source>
+        <translation type="unfinished">Nombre</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/documents.py" line="533" />
-        <location filename="../src/luciotech/ui/documents.py" line="424" />
-        <location filename="../src/luciotech/ui/documents.py" line="349" />
-        <location filename="../src/luciotech/ui/documents.py" line="314" />
-        <location filename="../src/luciotech/ui/documents.py" line="180" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="681" />
-        <source>Received on</source>
-        <translation type="unfinished">Fecha de ingreso</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="682" />
-        <source>Estimated date</source>
-        <translation type="unfinished">Fecha estimada</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/documents.py" line="350" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="683" />
-        <source>Delivery date</source>
-        <translation type="unfinished">Fecha de entrega</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/documents.py" line="352" />
-        <location filename="../src/luciotech/ui/documents.py" line="316" />
-        <location filename="../src/luciotech/ui/documents.py" line="182" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="684" />
-        <source>Technician in charge</source>
-        <translation type="unfinished">Técnico responsable</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/documents.py" line="896" />
-        <location filename="../src/luciotech/ui/documents.py" line="894" />
-        <location filename="../src/luciotech/ui/documents.py" line="886" />
-        <location filename="../src/luciotech/ui/documents.py" line="868" />
-        <location filename="../src/luciotech/ui/documents.py" line="859" />
-        <location filename="../src/luciotech/ui/documents.py" line="536" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="686" />
-        <source>Total</source>
-        <translation type="unfinished">Total</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/labels.py" line="319" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="687" />
-        <source>Deposit</source>
-        <translation type="unfinished">Anticipo</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/documents.py" line="894" />
-        <location filename="../src/luciotech/ui/documents.py" line="892" />
-        <location filename="../src/luciotech/ui/documents.py" line="869" />
-        <location filename="../src/luciotech/ui/documents.py" line="863" />
-        <location filename="../src/luciotech/ui/documents.py" line="523" />
-        <location filename="../src/luciotech/ui/documents.py" line="511" />
-        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="688" />
-        <source>Outstanding balance</source>
-        <translation type="unfinished">Saldo pendiente</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/dialogs/webcam_dialog.py" line="82" />
-        <source>No camera was found on this computer.</source>
-        <translation type="unfinished">No se encontró una cámara en este ordenador.</translation>
-    </message>
-    <message>
-        <location filename="../src/luciotech/ui/documents.py" line="135" />
-        <source>Unknown document: {kind}</source>
-        <translation type="unfinished">Documento desconocido: {kind}</translation>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="590" />
+        <location filename="../src/luciotech/ui/documents.py" line="476" />
+        <location filename="../src/luciotech/ui/documents.py" line="361" />
+        <location filename="../src/luciotech/ui/documents.py" line="287" />
+        <location filename="../src/luciotech/ui/documents.py" line="211" />
+        <location filename="../src/luciotech/ui/documents.py" line="150" />
+        <source>ID number</source>
+        <translation type="unfinished">Identificación</translation>
     </message>
     <message>
         <location filename="../src/luciotech/ui/documents.py" line="477" />
@@ -1647,9 +1420,31 @@ Do you want to save anyway?</source>
         <translation type="unfinished">Teléfono</translation>
     </message>
     <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="596" />
+        <location filename="../src/luciotech/ui/validation_texts.py" line="98" />
+        <location filename="../src/luciotech/ui/documents.py" line="479" />
+        <location filename="../src/luciotech/ui/documents.py" line="152" />
+        <source>Email</source>
+        <translation type="unfinished">Correo</translation>
+    </message>
+    <message>
         <location filename="../src/luciotech/ui/documents.py" line="158" />
         <source>Equipment received</source>
         <translation type="unfinished">Equipo recibido</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="614" />
+        <location filename="../src/luciotech/ui/validation_texts.py" line="107" />
+        <location filename="../src/luciotech/ui/documents.py" line="934" />
+        <location filename="../src/luciotech/ui/documents.py" line="592" />
+        <location filename="../src/luciotech/ui/documents.py" line="565" />
+        <location filename="../src/luciotech/ui/documents.py" line="442" />
+        <location filename="../src/luciotech/ui/documents.py" line="371" />
+        <location filename="../src/luciotech/ui/documents.py" line="297" />
+        <location filename="../src/luciotech/ui/documents.py" line="221" />
+        <location filename="../src/luciotech/ui/documents.py" line="161" />
+        <source>Type</source>
+        <translation type="unfinished">Tipo</translation>
     </message>
     <message>
         <location filename="../src/luciotech/ui/documents.py" line="566" />
@@ -1661,14 +1456,84 @@ Do you want to save anyway?</source>
         <translation type="unfinished">Marca y modelo</translation>
     </message>
     <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="680" />
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="619" />
+        <location filename="../src/luciotech/ui/labels.py" line="313" />
+        <location filename="../src/luciotech/ui/documents.py" line="567" />
+        <location filename="../src/luciotech/ui/documents.py" line="375" />
+        <location filename="../src/luciotech/ui/documents.py" line="301" />
+        <location filename="../src/luciotech/ui/documents.py" line="225" />
+        <location filename="../src/luciotech/ui/documents.py" line="165" />
+        <source>Serial number</source>
+        <translation type="unfinished">Número de serie</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="620" />
+        <location filename="../src/luciotech/ui/documents.py" line="166" />
+        <source>Colour</source>
+        <translation type="unfinished">Color</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="621" />
+        <location filename="../src/luciotech/ui/documents.py" line="167" />
+        <source>Operating system</source>
+        <translation type="unfinished">Sistema operativo</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="624" />
+        <location filename="../src/luciotech/ui/documents.py" line="304" />
+        <location filename="../src/luciotech/ui/documents.py" line="169" />
+        <source>Accessories received</source>
+        <translation type="unfinished">Accesorios recibidos</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="627" />
+        <location filename="../src/luciotech/ui/documents.py" line="172" />
+        <source>Physical condition</source>
+        <translation type="unfinished">Estado físico</translation>
+    </message>
+    <message>
         <location filename="../src/luciotech/ui/documents.py" line="178" />
         <source>Reception</source>
         <translation type="unfinished">Recepción</translation>
     </message>
     <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="681" />
+        <location filename="../src/luciotech/ui/documents.py" line="533" />
+        <location filename="../src/luciotech/ui/documents.py" line="424" />
+        <location filename="../src/luciotech/ui/documents.py" line="349" />
+        <location filename="../src/luciotech/ui/documents.py" line="314" />
+        <location filename="../src/luciotech/ui/documents.py" line="180" />
+        <source>Received on</source>
+        <translation type="unfinished">Fecha de ingreso</translation>
+    </message>
+    <message>
         <location filename="../src/luciotech/ui/documents.py" line="181" />
         <source>Estimated delivery</source>
         <translation type="unfinished">Entrega estimada</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="684" />
+        <location filename="../src/luciotech/ui/documents.py" line="352" />
+        <location filename="../src/luciotech/ui/documents.py" line="316" />
+        <location filename="../src/luciotech/ui/documents.py" line="182" />
+        <source>Technician in charge</source>
+        <translation type="unfinished">Técnico responsable</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="685" />
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="628" />
+        <location filename="../src/luciotech/ui/documents.py" line="317" />
+        <location filename="../src/luciotech/ui/documents.py" line="226" />
+        <location filename="../src/luciotech/ui/documents.py" line="184" />
+        <source>Reported problem</source>
+        <translation type="unfinished">Problema reportado</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="629" />
+        <location filename="../src/luciotech/ui/documents.py" line="187" />
+        <source>Intake notes</source>
+        <translation type="unfinished">Observaciones de ingreso</translation>
     </message>
     <message>
         <location filename="../src/luciotech/ui/documents.py" line="406" />
@@ -1682,6 +1547,19 @@ Do you want to save anyway?</source>
         <location filename="../src/luciotech/ui/documents.py" line="194" />
         <source>Workshop signature</source>
         <translation type="unfinished">Firma del taller</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="676" />
+        <location filename="../src/luciotech/ui/validation_texts.py" line="109" />
+        <location filename="../src/luciotech/ui/documents.py" line="563" />
+        <location filename="../src/luciotech/ui/documents.py" line="534" />
+        <location filename="../src/luciotech/ui/documents.py" line="495" />
+        <location filename="../src/luciotech/ui/documents.py" line="420" />
+        <location filename="../src/luciotech/ui/documents.py" line="368" />
+        <location filename="../src/luciotech/ui/documents.py" line="294" />
+        <location filename="../src/luciotech/ui/documents.py" line="218" />
+        <source>Equipment</source>
+        <translation type="unfinished">Equipo</translation>
     </message>
     <message>
         <location filename="../src/luciotech/ui/documents.py" line="244" />
@@ -1795,6 +1673,12 @@ Do you want to save anyway?</source>
         <translation type="unfinished">Firma del técnico</translation>
     </message>
     <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="683" />
+        <location filename="../src/luciotech/ui/documents.py" line="350" />
+        <source>Delivery date</source>
+        <translation type="unfinished">Fecha de entrega</translation>
+    </message>
+    <message>
         <location filename="../src/luciotech/ui/documents.py" line="351" />
         <source>Final status</source>
         <translation type="unfinished">Estado final</translation>
@@ -1823,6 +1707,14 @@ Do you want to save anyway?</source>
         <location filename="../src/luciotech/ui/documents.py" line="398" />
         <source>I received the equipment in the condition described, tested and working, and I accept the warranty coverage stated above.</source>
         <translation type="unfinished">Recibí el equipo en las condiciones descritas, probado y funcionando, y acepto el alcance de la garantía indicada.</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="669" />
+        <location filename="../src/luciotech/ui/documents.py" line="934" />
+        <location filename="../src/luciotech/ui/documents.py" line="535" />
+        <location filename="../src/luciotech/ui/documents.py" line="432" />
+        <source>Status</source>
+        <translation type="unfinished">Estado</translation>
     </message>
     <message>
         <location filename="../src/luciotech/ui/documents.py" line="432" />
@@ -1857,6 +1749,19 @@ Do you want to save anyway?</source>
         <location filename="../src/luciotech/ui/documents.py" line="468" />
         <source>Customer history</source>
         <translation>Historial del cliente</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="593" />
+        <location filename="../src/luciotech/ui/validation_texts.py" line="97" />
+        <location filename="../src/luciotech/ui/documents.py" line="478" />
+        <source>Secondary phone</source>
+        <translation type="unfinished">Teléfono secundario</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="597" />
+        <location filename="../src/luciotech/ui/documents.py" line="480" />
+        <source>Address</source>
+        <translation type="unfinished">Dirección</translation>
     </message>
     <message>
         <location filename="../src/luciotech/ui/documents.py" line="486" />
@@ -1899,6 +1804,17 @@ Do you want to save anyway?</source>
         <translation type="unfinished">Pagos recibidos</translation>
     </message>
     <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="688" />
+        <location filename="../src/luciotech/ui/documents.py" line="894" />
+        <location filename="../src/luciotech/ui/documents.py" line="892" />
+        <location filename="../src/luciotech/ui/documents.py" line="869" />
+        <location filename="../src/luciotech/ui/documents.py" line="863" />
+        <location filename="../src/luciotech/ui/documents.py" line="523" />
+        <location filename="../src/luciotech/ui/documents.py" line="511" />
+        <source>Outstanding balance</source>
+        <translation type="unfinished">Saldo pendiente</translation>
+    </message>
+    <message>
         <location filename="../src/luciotech/ui/documents.py" line="515" />
         <source>First visit</source>
         <translation>Primera visita</translation>
@@ -1907,6 +1823,23 @@ Do you want to save anyway?</source>
         <location filename="../src/luciotech/ui/documents.py" line="519" />
         <source>Last visit</source>
         <translation>Última visita</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="668" />
+        <location filename="../src/luciotech/ui/documents.py" line="532" />
+        <source>Order number</source>
+        <translation type="unfinished">Número de orden</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="686" />
+        <location filename="../src/luciotech/ui/documents.py" line="896" />
+        <location filename="../src/luciotech/ui/documents.py" line="894" />
+        <location filename="../src/luciotech/ui/documents.py" line="886" />
+        <location filename="../src/luciotech/ui/documents.py" line="868" />
+        <location filename="../src/luciotech/ui/documents.py" line="859" />
+        <location filename="../src/luciotech/ui/documents.py" line="536" />
+        <source>Total</source>
+        <translation type="unfinished">Total</translation>
     </message>
     <message>
         <location filename="../src/luciotech/ui/documents.py" line="537" />
@@ -2158,6 +2091,12 @@ Do you want to save anyway?</source>
         <location filename="../src/luciotech/ui/labels.py" line="318" />
         <source>Other</source>
         <translation type="unfinished">Otro</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="687" />
+        <location filename="../src/luciotech/ui/labels.py" line="319" />
+        <source>Deposit</source>
+        <translation type="unfinished">Anticipo</translation>
     </message>
     <message>
         <location filename="../src/luciotech/ui/labels.py" line="320" />
@@ -2633,6 +2572,12 @@ Do you want to save anyway?</source>
         <translation type="unfinished">Cédula, RUC o identificación</translation>
     </message>
     <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="591" />
+        <location filename="../src/luciotech/ui/validation_texts.py" line="96" />
+        <source>Primary phone</source>
+        <translation type="unfinished">Teléfono principal</translation>
+    </message>
+    <message>
         <location filename="../src/luciotech/ui/validation_texts.py" line="100" />
         <source>Equipment type</source>
         <translation type="unfinished">Tipo de equipo</translation>
@@ -2651,6 +2596,61 @@ Do you want to save anyway?</source>
         <location filename="../src/luciotech/ui/validation_texts.py" line="108" />
         <source>Estimated delivery date</source>
         <translation type="unfinished">Fecha estimada de entrega</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/budget_payments_tab.py" line="508" />
+        <source>The line no longer exists.</source>
+        <translation type="unfinished">La línea ya no existe.</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/budget_payments_tab.py" line="515" />
+        <source>The payment no longer exists.</source>
+        <translation type="unfinished">El pago ya no existe.</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="598" />
+        <source>Notes</source>
+        <translation type="unfinished">Observaciones</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="599" />
+        <source>Other orders</source>
+        <translation type="unfinished">Otras órdenes</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="601" />
+        <source>Total outstanding balance</source>
+        <translation type="unfinished">Saldo pendiente total</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="617" />
+        <source>Brand</source>
+        <translation type="unfinished">Marca</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="618" />
+        <source>Model</source>
+        <translation type="unfinished">Modelo</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="622" />
+        <source>Password or PIN</source>
+        <translation type="unfinished">Contraseña o PIN</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="670" />
+        <source>Priority</source>
+        <translation type="unfinished">Prioridad</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/order_detail_dialog.py" line="682" />
+        <source>Estimated date</source>
+        <translation type="unfinished">Fecha estimada</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/webcam_dialog.py" line="82" />
+        <source>No camera was found on this computer.</source>
+        <translation type="unfinished">No se encontró una cámara en este ordenador.</translation>
     </message>
     <message>
         <location filename="../src/luciotech/utils/logging_setup.py" line="138" />
@@ -3428,158 +3428,199 @@ Do you want to continue?</source>
 <context>
     <name>ReceptionDialog</name>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="69" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="77" />
         <source>New reception</source>
         <translation type="unfinished">Nueva recepción</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="79" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="87" />
+        <source>Search by name, ID or phone…</source>
+        <translation>Buscar por nombre, cédula o teléfono…</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="102" />
         <source>New customer</source>
         <translation type="unfinished">Nuevo cliente</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="94" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="117" />
         <source>Optional</source>
         <translation type="unfinished">Opcional</translation>
     </message>
     <message>
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="146" />
+        <source>Previous orders</source>
+        <translation>Órdenes anteriores</translation>
+    </message>
+    <message>
         <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="163" />
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="131" />
+        <source>Find customer</source>
+        <translation>Buscar cliente</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="198" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="165" />
         <source>Equipment</source>
         <translation type="unfinished">Equipo</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="135" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="169" />
         <source>Brand</source>
         <translation type="unfinished">Marca</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="136" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="170" />
         <source>Model</source>
         <translation type="unfinished">Modelo</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="137" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="171" />
         <source>Serial number</source>
         <translation type="unfinished">Número de serie</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="138" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="172" />
         <source>Colour</source>
         <translation type="unfinished">Color</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="139" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="173" />
         <source>Operating system</source>
         <translation type="unfinished">Sistema operativo</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="140" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="174" />
         <source>Password or PIN</source>
         <translation type="unfinished">Contraseña o PIN</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="141" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="175" />
         <source>Reported problem *</source>
         <translation type="unfinished">Problema reportado *</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="142" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="176" />
         <source>Physical condition</source>
         <translation type="unfinished">Estado físico</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="143" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="177" />
         <source>Intake notes</source>
         <translation type="unfinished">Observaciones de ingreso</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="146" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="180" />
         <source>Order number</source>
         <translation type="unfinished">Número de orden</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="147" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="181" />
         <source>Received date and time</source>
         <translation type="unfinished">Fecha y hora de ingreso</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="148" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="182" />
         <source>Estimated delivery date</source>
         <translation type="unfinished">Fecha estimada de entrega</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="149" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="183" />
         <source>Priority</source>
         <translation type="unfinished">Prioridad</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="150" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="184" />
         <source>Technician in charge</source>
         <translation type="unfinished">Técnico responsable</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="151" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="185" />
         <source>Initial diagnosis cost</source>
         <translation type="unfinished">Costo inicial de diagnóstico</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="152" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="186" />
         <source>Deposit received</source>
         <translation type="unfinished">Anticipo recibido</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="154" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="188" />
         <source>Accessories received</source>
         <translation type="unfinished">Accesorios recibidos</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="157" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="191" />
         <source>Other accessories:</source>
         <translation type="unfinished">Otros accesorios:</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="161" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="195" />
         <source>Customer</source>
         <translation type="unfinished">Cliente</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="167" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="202" />
         <source>Reception</source>
         <translation type="unfinished">Recepción</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="204" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="285" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="242" />
         <source>— New customer —</source>
         <translation type="unfinished">— Cliente nuevo —</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="223" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="320" />
+        <source>Select an existing customer to see their orders.</source>
+        <translation>Elija un cliente existente para ver sus órdenes.</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="326" />
+        <source>No previous orders for this customer.</source>
+        <translation>Este cliente no tiene órdenes anteriores.</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="330" />
+        <source>Last visit: {date} · Orders: {count} · Balance: {balance}</source>
+        <translation>Última visita: {date} · Órdenes: {count} · Saldo: {balance}</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="347" />
+        <source>{number} · {date} · {state} · {equipment} · Balance {balance}</source>
+        <translation>{number} · {date} · {state} · {equipment} · Saldo {balance}</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="359" />
+        <source>and {count} more orders</source>
+        <translation>y {count} órdenes más</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="376" />
         <source>Model or details</source>
         <translation type="unfinished">Modelo o detalle</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="239" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="399" />
         <source>— New equipment —</source>
         <translation type="unfinished">— Equipo nuevo —</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="369" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="529" />
         <source>The reception could not be recorded. Please try again.</source>
         <translation type="unfinished">No se pudo registrar la recepción. Intente de nuevo.</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="390" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="550" />
         <source>Similar customer: %1</source>
         <translation type="unfinished">Cliente parecido: %1</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="393" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="553" />
         <source>Same serial number on order %1</source>
         <translation type="unfinished">Mismo número de serie en la orden %1</translation>
     </message>
     <message>
-        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="395" />
+        <location filename="../src/luciotech/ui/dialogs/reception_dialog.py" line="555" />
         <source>Do you want to record the reception anyway?</source>
         <translation type="unfinished">¿Desea registrar la recepción de todos modos?</translation>
     </message>

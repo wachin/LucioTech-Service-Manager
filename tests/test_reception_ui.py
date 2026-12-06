@@ -276,3 +276,108 @@ def test_new_order_from_existing_customer_is_registered(
     page = OrdersPage(seeded)
     qtbot.addWidget(page)
     assert page.visible_row_count() == 2
+
+
+def _ana_id(session_factory: sessionmaker[Session]) -> int:
+    from luciotech.database.models import Customer
+
+    with session_factory() as session:
+        return session.query(Customer).filter_by(nombre_completo="Ana Torres").one().id
+
+
+def test_customer_search_suggests_by_name_id_and_phone(
+    qtbot: QtBot, seeded: sessionmaker[Session]
+) -> None:
+    dialog = ReceptionDialog(seeded)
+    qtbot.addWidget(dialog)
+    assert dialog._history_group.title() == "Órdenes anteriores"
+    assert dialog._customer_search.placeholderText() == "Buscar por nombre, cédula o teléfono…"
+    completer = dialog._customer_search.completer()
+    assert completer is not None
+    labels = dialog._customer_completion_model.stringList()
+
+    for needle in ("ana", "1710034065", "099123"):
+        matches = [label for label in labels if needle in label.casefold()]
+        assert len(matches) == 1
+        assert "Ana Torres" in matches[0]
+
+
+def test_typing_a_phone_selects_the_customer_and_shows_previous_orders(
+    qtbot: QtBot, seeded: sessionmaker[Session]
+) -> None:
+    dialog = ReceptionDialog(seeded)
+    qtbot.addWidget(dialog)
+    ana_id = _ana_id(seeded)
+
+    dialog._customer_search.setText("0991234567")
+
+    assert dialog._customer_combo.currentData() == ana_id
+    assert dialog._customer_combo.count() == 2
+    assert not dialog._new_group.isVisibleTo(dialog)
+    history = dialog.history_text()
+    assert "OT-2026-000001" in history
+    assert "Laptop HP 15" in history
+
+
+def test_choosing_a_suggestion_by_name_selects_the_customer(
+    qtbot: QtBot, seeded: sessionmaker[Session]
+) -> None:
+    dialog = ReceptionDialog(seeded)
+    qtbot.addWidget(dialog)
+    ana_id = _ana_id(seeded)
+    completer = dialog._customer_search.completer()
+    assert completer is not None
+    completer.setCompletionPrefix("ana")
+    label = completer.currentCompletion()
+    assert label
+
+    completer.activated[str].emit(label)
+
+    assert dialog._customer_combo.currentData() == ana_id
+    assert dialog._customer_search.text() == label
+    assert "OT-2026-000001" in dialog.history_text()
+
+
+def test_unknown_search_falls_back_to_new_customer(
+    qtbot: QtBot, seeded: sessionmaker[Session]
+) -> None:
+    dialog = ReceptionDialog(seeded)
+    qtbot.addWidget(dialog)
+
+    dialog._customer_search.setText("no hay nadie con este nombre")
+
+    assert dialog._customer_combo.currentData() == NEW_CUSTOMER_KEY
+    assert dialog._new_group.isVisibleTo(dialog)
+    assert "OT-" not in dialog.history_text()
+
+
+def test_customer_without_orders_shows_an_empty_history(
+    qtbot: QtBot, seeded: sessionmaker[Session]
+) -> None:
+    customer_id = _customer_with_equipment(seeded)
+    dialog = ReceptionDialog(seeded)
+    qtbot.addWidget(dialog)
+
+    dialog._customer_search.setText("0978907244")
+
+    assert dialog._customer_combo.currentData() == customer_id
+    assert "OT-" not in dialog.history_text()
+
+
+def test_customer_found_by_search_is_the_one_saved(
+    qtbot: QtBot, seeded: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    dialog = ReceptionDialog(seeded)
+    qtbot.addWidget(dialog)
+    ana_id = _ana_id(seeded)
+    dialog._customer_search.setText("1710034065")
+    dialog._problem.setPlainText("No enciende")
+
+    dialog._save()
+
+    assert dialog.saved_order_number is not None
+    with seeded() as session:
+        order = session.query(ServiceOrder).order_by(ServiceOrder.id.desc()).first()
+        assert order is not None
+        assert order.cliente_id == ana_id

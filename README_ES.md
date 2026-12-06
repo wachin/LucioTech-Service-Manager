@@ -526,6 +526,15 @@ mismos datos como documento imprimible, con la cabecera del taller y el botón d
 así que puedes entregar al cliente un estado de cuenta completo sin abrir orden por orden. La
 ficha es de solo lectura: para editar se sigue usando **Editar**.
 
+### Recepción más rápida
+
+**Nueva recepción** tiene ahora un campo **Buscar cliente** sobre el selector. Al escribir un
+nombre, cédula o teléfono, la lista se reduce a los clientes que coinciden y aparecen
+sugerencias para cada uno; al elegir una, el selector queda relleno. Debajo, el panel
+**Órdenes anteriores** muestra la última visita, cuántas órdenes tiene el cliente, su saldo y las
+cinco órdenes más recientes con fecha, estado, equipo y saldo. Así reconoces a un cliente
+repetido antes de registrar el equipo nuevo, sin salir del formulario.
+
 ### Usar una base de datos temporal
 
 Para mantener los datos de prueba aparte de los reales, inicia la aplicación con una base de datos temporal.

@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from decimal import Decimal, InvalidOperation
 
-from PyQt6.QtCore import Qt, QDateTime
+from PyQt6.QtCore import Qt, QDateTime, QStringListModel
 from PyQt6.QtWidgets import (
     QCheckBox,
     QComboBox,
+    QCompleter,
     QDateTimeEdit,
     QDialog,
     QDialogButtonBox,
@@ -32,6 +33,7 @@ from luciotech.database.enums import Priority
 from luciotech.database.models import Customer, Equipment
 from luciotech.database.repositories import CustomerRepository, EquipmentRepository
 from luciotech.services.accessories import build_accessories_text, suggested_accessories
+from luciotech.services.customer_profile_service import customer_profile
 from luciotech.services.customer_service import CustomerData
 from luciotech.services.equipment_service import EquipmentData
 from luciotech.services.order_number_service import peek_next_order_number
@@ -45,7 +47,13 @@ from luciotech.services.reception_service import (
 )
 from luciotech.services.settings_service import equipment_types
 from luciotech.ui.dialogs.reception_summary_dialog import ReceptionSummaryDialog
-from luciotech.ui.labels import accessory_label, equipment_type_label, priority_label
+from luciotech.ui.formatting import format_datetime, format_money
+from luciotech.ui.labels import (
+    accessory_label,
+    equipment_type_label,
+    priority_label,
+    state_label,
+)
 from luciotech.ui.validation_texts import error_text, field_label
 
 NEW_CUSTOMER_KEY = -1
@@ -70,7 +78,22 @@ class ReceptionDialog(QDialog):
         self.setMinimumSize(900, 600)
         self.setWindowState(self.windowState() | Qt.WindowState.WindowMaximized)
 
+        # La búsqueda no sustituye al selector: solo filtra sus opciones y recuerda
+        # qué etiqueta corresponde a cada cliente para poder autocompletar por
+        # nombre, cédula o teléfono sin perder el id en el formulario.
+        self._customer_search = QLineEdit()
+        self._customer_search.setClearButtonEnabled(True)
+        self._customer_search.setPlaceholderText(
+            self.tr("Search by name, ID or phone…")
+        )
         self._customer_combo = QComboBox()
+        self._customers: list[tuple[int, str, str]] = []
+        self._customer_labels: dict[str, int] = {}
+        self._customer_names: dict[int, str] = {}
+        self._customer_completer = QCompleter(self)
+        self._customer_completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+        self._customer_completer.setFilterMode(Qt.MatchFlag.MatchContains)
+        self._customer_search.setCompleter(self._customer_completer)
         self._equipment_combo = QComboBox()
         self._new_name = QLineEdit()
         self._new_identification = QLineEdit()
@@ -120,6 +143,16 @@ class ReceptionDialog(QDialog):
         self._deposit.setRange(0, 1_000_000)
         self._deposit.setDecimals(2)
 
+        self._history_group = QGroupBox(self.tr("Previous orders"))
+        self._history_label = QLabel()
+        self._history_label.setWordWrap(True)
+        self._history_label.setMinimumHeight(70)
+        self._history_label.setAlignment(
+            Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft
+        )
+        history_layout = QVBoxLayout(self._history_group)
+        history_layout.addWidget(self._history_label)
+
         self._number_label = QLabel()
         self._warning_label = QLabel()
         self._warning_label.setWordWrap(True)
@@ -127,6 +160,7 @@ class ReceptionDialog(QDialog):
         self._error_label.setWordWrap(True)
 
         customer_form = QFormLayout()
+        customer_form.addRow(self.tr("Find customer"), self._customer_search)
         customer_form.addRow(field_label("cliente") + " *", self._customer_combo)
         customer_form.addRow(self.tr("Equipment"), self._equipment_combo)
 
@@ -159,6 +193,7 @@ class ReceptionDialog(QDialog):
 
         left_column = QVBoxLayout()
         left_column.addWidget(_section(self.tr("Customer"), customer_form))
+        left_column.addWidget(self._history_group)
         left_column.addWidget(self._new_group)
         left_column.addWidget(_section(self.tr("Equipment"), equipment_form))
         left_column.addStretch(1)
@@ -191,6 +226,8 @@ class ReceptionDialog(QDialog):
         layout.addWidget(buttons)
 
         self._customer_combo.currentIndexChanged.connect(self._on_customer_changed)
+        self._customer_search.textChanged.connect(self._filter_customers)
+        self._customer_completer.activated[str].connect(self._select_customer_from_search)
         self._equipment_combo.currentIndexChanged.connect(lambda _index: self._on_equipment_changed())
         self._type.currentTextChanged.connect(self._rebuild_accessories)
         self._entry.dateTimeChanged.connect(self._refresh_number)
@@ -200,14 +237,130 @@ class ReceptionDialog(QDialog):
     # Carga inicial
 
     def _load_choices(self) -> None:
+        labels: list[str] = []
         with self._session_factory() as session:
             self._customer_combo.addItem(self.tr("— New customer —"), NEW_CUSTOMER_KEY)
             for customer in CustomerRepository(session).list_all():
                 self._customer_combo.addItem(customer.nombre_completo, customer.id)
+                name = customer.nombre_completo
+                identity = " · ".join(
+                    part
+                    for part in (
+                        customer.numero_identificacion,
+                        customer.telefono_principal,
+                        f"#{customer.id}",
+                    )
+                    if part
+                )
+                label = f"{name} · {identity}"
+                if label in self._customer_labels:
+                    label = f"{label} · #{customer.id}"
+                self._customer_labels[label] = customer.id
+                self._customer_names[customer.id] = name
+                haystack = " ".join(
+                    part.casefold()
+                    for part in (
+                        name,
+                        customer.numero_identificacion or "",
+                        customer.telefono_principal or "",
+                    )
+                    if part
+                )
+                self._customers.append((customer.id, name, haystack))
+                labels.append(label)
             for tipo in equipment_types(session):
                 self._type.addItem(equipment_type_label(tipo), tipo)
+        labels.sort()
+        self._customer_completion_model = QStringListModel(labels, self)
+        self._customer_completer.setModel(self._customer_completion_model)
         self._rebuild_accessories(self._type.currentText())
         self._on_customer_changed()
+
+    def _filter_customers(self, query: str) -> None:
+        """Filtra el selector y propone el primer cliente que coincide (§7.1)."""
+        needle = query.strip().casefold()
+        chosen = self._customer_combo.currentData()
+        self._customer_combo.blockSignals(True)
+        self._customer_combo.clear()
+        self._customer_combo.addItem(self.tr("— New customer —"), NEW_CUSTOMER_KEY)
+        matches = [
+            customer
+            for customer in self._customers
+            if not needle or needle in customer[2]
+        ]
+        for customer_id, name, _haystack in matches:
+            self._customer_combo.addItem(name, customer_id)
+        if chosen != NEW_CUSTOMER_KEY and not any(item[0] == chosen for item in matches):
+            chosen = matches[0][0] if matches else NEW_CUSTOMER_KEY
+        elif chosen == NEW_CUSTOMER_KEY and needle and matches:
+            chosen = matches[0][0]
+        index = self._customer_combo.findData(chosen)
+        self._customer_combo.setCurrentIndex(index if index >= 0 else 0)
+        self._customer_combo.blockSignals(False)
+        self._on_customer_changed()
+
+    def _select_customer_from_search(self, label: str) -> None:
+        """Elige el cliente de una sugerencia del autocompletado."""
+        customer_id = self._customer_labels.get(label)
+        if customer_id is None:
+            return
+        self._filter_customers(self._customer_names.get(customer_id, ""))
+        self._customer_search.blockSignals(True)
+        self._customer_search.setText(label)
+        self._customer_search.blockSignals(False)
+        index = self._customer_combo.findData(customer_id)
+        if index >= 0:
+            self._customer_combo.setCurrentIndex(index)
+
+    def _refresh_history(self) -> None:
+        """Resume las órdenes anteriores del cliente elegido (§7.1)."""
+        customer_id = self._customer_combo.currentData()
+        if customer_id is None or customer_id == NEW_CUSTOMER_KEY:
+            self._history_label.setText(
+                self.tr("Select an existing customer to see their orders.")
+            )
+            return
+        with self._session_factory() as session:
+            profile = customer_profile(session, int(customer_id))
+        if profile is None or not profile.orders:
+            self._history_label.setText(self.tr("No previous orders for this customer."))
+            return
+        recent = profile.orders[:5]
+        lines = [
+            self.tr("Last visit: {date} · Orders: {count} · Balance: {balance}").format(
+                date=format_datetime(profile.last_visit),
+                count=len(profile.orders),
+                balance=format_money(profile.balance),
+            )
+        ]
+        for order in recent:
+            equipment = " ".join(
+                part
+                for part in (
+                    equipment_type_label(order.tipo_equipo),
+                    order.marca,
+                    order.modelo,
+                )
+                if part
+            )
+            lines.append(
+                self.tr(
+                    "{number} · {date} · {state} · {equipment} · Balance {balance}"
+                ).format(
+                    number=order.numero_orden,
+                    date=format_datetime(order.fecha_ingreso),
+                    state=state_label(order.estado),
+                    equipment=equipment,
+                    balance=format_money(order.saldo_pendiente),
+                )
+            )
+        if len(profile.orders) > len(recent):
+            lines.append(
+                self.tr("and {count} more orders").format(
+                    count=len(profile.orders) - len(recent)
+                )
+            )
+        self._history_label.setText("\n".join(lines))
 
     def _rebuild_accessories(self, tipo: str) -> None:
         while self._accessories_grid.count():
@@ -232,6 +385,13 @@ class ReceptionDialog(QDialog):
         is_new = self._customer_combo.currentData() == NEW_CUSTOMER_KEY
         self._new_group.setVisible(is_new)
         self._reload_equipment_choices()
+        self._refresh_history()
+
+    # API para las pruebas
+
+    def history_text(self) -> str:
+        """Texto del resumen de órdenes anteriores mostrado al recepcionista."""
+        return self._history_label.text()
 
     def _reload_equipment_choices(self) -> None:
         self._equipment_combo.blockSignals(True)

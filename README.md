@@ -509,6 +509,15 @@ same data as a printable document, with the workshop header and the save-as-PDF 
 can hand the client a full statement without opening each order. The profile is read-only:
 editing still goes through **Edit**.
 
+### Faster reception
+
+**Nueva recepción** now has a **Find customer** box above the customer selector. Start typing a
+name, ID number or phone number and the list narrows to the matches, with suggestions for each
+registered customer. Choosing one fills the selector automatically. Under the selector, a
+**Previous orders** panel shows the last visit, how many orders the customer has, their balance
+and the five most recent orders with date, state, equipment and balance — so you can recognise a
+repeat customer before registering the new device.
+
 ### Use a temporary database
 
 To keep test data apart from real data, start the application with a temporary database.

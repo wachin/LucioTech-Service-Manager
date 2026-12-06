@@ -13,6 +13,10 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this proje
   and `{number}` placeholders such as `{prefix}-{year}-{number:06d}`. The dialog previews the
   next number as you type and refuses templates that would repeat a number or grow past 30
   characters. Existing orders keep their numbers and the sequence continues where it left off.
+- **Faster reception with customer history.** The reception form has a search box that filters
+  the customer list and autocompletes by name, identification number or phone. Selecting a
+  customer shows a compact summary of their previous orders — last visit, number of orders,
+  outstanding balance and the five most recent orders — without leaving the form.
 - **Customer profile.** The Customers page gains a **Profile…** button (double-clicking a row
   also opens it). It shows the contact details, the equipment on record, every order with its
   state and balance, every payment and advance, the total billed, paid, and outstanding, the
