@@ -4,6 +4,41 @@ All notable changes to LucioTech Service Manager are documented in this file. Th
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-08
+
+### Added
+
+- **Four lists on Home.** The Home panel now shows the latest active orders, upcoming
+  deliveries, overdue orders, and recent activity. Each order row opens the Orders tab with
+  that order selected, so the dashboard is a working entry point rather than a set of static
+  counters.
+- **A complete Orders table.** The list has thirteen columns, including phone, serial number,
+  priority, estimated date, total, and balance. It also gains dedicated filters for order
+  number, customer, phone, brand, serial number, technician, state, priority, equipment type,
+  date range, outstanding balance, and overdue work. **Print list** produces a report from the
+  current filtered rows.
+- **Multi-row actions.** Orders can be selected with the keyboard or the mouse and several
+  rows can be deleted at once. Search waits 250 ms after the last keystroke before refreshing,
+  which keeps filtering responsive on larger databases.
+- **Accessibility settings.** Settings ▸ Accessibility lets you choose the interface font
+  size, from 8 to 18 pt or the system default. The preference is saved with the other workshop
+  settings, applied at startup, and takes effect immediately when saved.
+- **Keyboard navigation.** `Ctrl+N` starts a reception, `Ctrl+F` focuses the search box of the
+  current page, `Ctrl+S` saves in edit dialogs, `Ctrl+P` prints the current order list or
+  document, `F5` refreshes where applicable, and `Esc` closes dialogs. Form dialogs have an
+  explicit tab order that follows the visual order of their fields.
+- **Contrast verification.** Light and dark palettes are checked against WCAG AA for the
+  foreground/background pairs used most in the interface.
+
+### Changed
+
+- Settings now has seven tabs — Workshop, Documents, Order numbers, Photographs, Legal,
+  Texts, and Accessibility — and the checklists in `ROADMAP.md` §6, §10, and §22 were updated.
+- The selection highlight is darker in both light and dark themes so selected text keeps a
+  contrast ratio of at least 4.5:1.
+- The English and Spanish READMEs document the new Home lists, the completed Orders table,
+  the shortcuts, and the configurable font size.
+
 ## [0.2.0] - 2026-12-05
 
 ### Added

@@ -551,28 +551,20 @@ jobs:
           body: |
             LucioTech Service Manager ${{ env.APP_VERSION }} packages.
 
-            ## What's new in 0.2.0
+            ## What's new in 0.3.0
 
-            - **Your own order numbers.** Choose the prefix and the template that builds each
-              number (`{prefix}-{year}-{number:06d}`, for example) and see the next number before
-              you save. Existing orders keep their numbers and the sequence carries on.
-            - **Customer profiles.** A new **Profile…** button shows every order, payment and
-              advance for a customer, their equipment, what they owe, and their last visit, with
-              a printable PDF history.
-            - **Faster reception.** Search for a customer by name, ID number or phone and see
-              their previous orders, last visit and balance before registering a new device.
-            - **A branded setup wizard showing the GPLv3.** The installer displays the full GNU
-              GPL v3 and artwork generated from the application icon.
-            - **Update checks.** The application asks GitHub for a newer release once a day and
-              offers to open it; **Help ▸ Check for updates…** runs the check on demand and the
-              automatic check can be turned off.
-            - **A workshop of your own.** Add your logo to printed budgets, receipts and
-              histories, and send backups to any folder you choose, including a network or
-              synced drive.
-            - **Photographs that behave.** Drag photos into the order you want and, optionally,
-              shrink them on import so the database stays small.
-            - **Safer printed text.** Clinical notes are sanitised before printing, so a pasted
-              document cannot break the layout.
+            - **Four useful lists on Home.** Latest active orders, upcoming deliveries, overdue
+              work, and recent activity now appear below the dashboard cards. Click an order to
+              open it directly from the list.
+            - **A complete Orders table.** Thirteen columns, dedicated filters for order number,
+              customer, phone, brand, serial, technician, state, priority, type, date range and
+              balance, plus an overdue filter and a printable report of the filtered rows.
+            - **Faster, safer bulk work.** Search is debounced, the table supports multi-row
+              selection, and several orders can be deleted at once.
+            - **Accessibility.** Choose the interface font size in Settings ▸ Accessibility,
+              navigate forms in a predictable tab order, use `Ctrl+N`, `Ctrl+F`, `Ctrl+S`,
+              `Ctrl+P` and `Esc`, and read selected text with improved contrast in both light
+              and dark themes.
 
             See `CHANGELOG.md` in the repository for the full release history.
 
