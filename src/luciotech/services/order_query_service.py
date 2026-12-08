@@ -19,13 +19,22 @@ PERIOD_DELIVERED_THIS_MONTH = "delivered_this_month"
 @dataclass(frozen=True)
 class OrderFilter:
     text: str = ""
+    order_number: str = ""
+    customer: str = ""
+    phone: str = ""
+    brand: str = ""
+    serial: str = ""
+    technician: str = ""
     estado: str | None = None
     prioridad: str | None = None
     tipo_equipo: str | None = None
     solo_con_saldo: bool = False
+    solo_con_retraso: bool = False
     incluir_eliminadas: bool = False
     solo_eliminadas: bool = False
     period: str = ""
+    date_from: date | None = None
+    date_to: date | None = None
 
 
 def search_orders(
@@ -50,6 +59,24 @@ def search_orders(
                 Equipment.modelo.icontains(text, autoescape=True),
             )
         )
+    for value, column in (
+        (flt.order_number, ServiceOrder.numero_orden),
+        (flt.customer, Customer.nombre_completo),
+        (flt.brand, Equipment.marca),
+        (flt.serial, Equipment.numero_serie),
+        (flt.technician, ServiceOrder.tecnico_responsable),
+    ):
+        needle = value.strip()
+        if needle:
+            statement = statement.where(column.icontains(needle, autoescape=True))
+    if flt.phone.strip():
+        needle = flt.phone.strip()
+        statement = statement.where(
+            or_(
+                Customer.telefono_principal.icontains(needle, autoescape=True),
+                Customer.telefono_secundario.icontains(needle, autoescape=True),
+            )
+        )
     if flt.estado:
         statement = statement.where(ServiceOrder.estado == flt.estado)
     if flt.prioridad:
@@ -59,8 +86,25 @@ def search_orders(
     if flt.solo_con_saldo:
         statement = statement.where(ServiceOrder.saldo_pendiente > 0)
 
+    reference = today or date.today()
+    if flt.solo_con_retraso:
+        statement = statement.where(
+            ServiceOrder.estado.notin_(
+                [OrderState.ENTREGADO.value, OrderState.CANCELADO.value]
+            ),
+            ServiceOrder.fecha_estimada_entrega < datetime.combine(reference, time.min),
+        )
+    if flt.date_from is not None:
+        statement = statement.where(
+            ServiceOrder.fecha_ingreso >= datetime.combine(flt.date_from, time.min)
+        )
+    if flt.date_to is not None:
+        statement = statement.where(
+            ServiceOrder.fecha_ingreso
+            < datetime.combine(flt.date_to + timedelta(days=1), time.min)
+        )
+
     if flt.period:
-        reference = today or date.today()
         day_start = datetime.combine(reference, time.min)
         day_end = day_start + timedelta(days=1)
         month_start = day_start.replace(day=1)

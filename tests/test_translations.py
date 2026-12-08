@@ -98,6 +98,14 @@ def test_the_home_lists_speak_spanish(qapp: QApplication) -> None:
     assert QCoreApplication.translate("HomePage", "Nothing to show") == "Nada que mostrar"
 
 
+def test_the_completed_order_list_speaks_spanish(qapp: QApplication) -> None:
+    assert QCoreApplication.translate("OrdersPage", "Print list") == "Imprimir lista"
+    assert QCoreApplication.translate("OrdersPage", "More filters") == "Más filtros"
+    assert QCoreApplication.translate("OrdersPage", "Serial number") == "Número de serie"
+    assert QCoreApplication.translate("OrdersPage", "Technician") == "Técnico"
+    assert QCoreApplication.translate("OrdersPage", "Overdue") == "Vencidas"
+
+
 def test_the_phase_four_screens_speak_spanish(qapp: QApplication) -> None:
     """Reportes, respaldos y el resumen de recepción llegaron después del primer `.qm`.
 

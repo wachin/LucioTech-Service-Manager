@@ -508,11 +508,17 @@ Las tarjetas del Inicio son clicables: cada una abre la pestaña Órdenes ya fil
 hoy, un estado concreto, con saldo pendiente, entregados este mes). Debajo de las tarjetas,
 cuatro listas muestran las últimas órdenes, las entregas próximas, las órdenes vencidas y la
 actividad reciente (cambios de estado y notas); con doble clic en un elemento se abre la orden.
-En la tabla de Órdenes se puede ordenar por cualquier columna —fechas e importes se ordenan
-como tales—, mostrar u ocultar columnas desde el menú contextual de la cabecera y cambiar su
-ancho; la disposición se recuerda. Con el botón derecho sobre una fila se abre la orden, se
-imprime su comprobante o se envía a la papelera, y **Exportar CSV** guarda la lista actual con
-las columnas visibles.
+
+La tabla de Órdenes tiene las 13 columnas definidas: número, fecha, cliente, teléfono, tipo,
+marca y modelo, serie, problema reportado, estado, prioridad, fecha estimada, total y saldo. Se
+puede ordenar por cualquier columna —fechas e importes se ordenan como tales—, mostrar u
+ocultar columnas desde el menú contextual de la cabecera y cambiar su ancho; la disposición se
+recuerda. **Más filtros** añade número de orden, cliente, teléfono, marca, serie, técnico, un
+rango de fechas y un interruptor de solo vencidas; al escribir en los campos se esperan 250 ms
+antes de consultar. Se pueden seleccionar varias filas y enviarlas todas a la papelera con una
+sola confirmación, abrir una fila con el botón derecho o imprimir su comprobante, **Exportar
+CSV** guarda la lista filtrada y **Imprimir lista** envía esa misma lista a la vista previa o
+al PDF.
 
 La ventana recuerda su tamaño, posición, estado de maximizado y pestaña activa para la próxima
 apertura (también al cambiar entre tus datos y la demo). El estado aparece como una etiqueta con

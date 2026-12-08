@@ -490,11 +490,16 @@ The two photographs are credited in `src/luciotech/demo/photos/CREDITS.md`.
 The Home cards are clickable: each one opens the Orders tab already filtered (received today,
 a given status, with an outstanding balance, delivered this month). Below the cards, four
 lists show the latest orders, the upcoming deliveries, the overdue orders and the most recent
-activity (status changes and notes); double-click any item to open that order. In the Orders
-table you can sort by any column —dates and amounts sort numerically—, right-click the header
-to show or hide columns, and resize them; the layout is remembered. Right-click a row to open
-the order, print its receipt or move it to the trash, and use **Export CSV** to save the current
-list with the columns you have visible.
+activity (status changes and notes); double-click any item to open that order.
+
+The Orders table has all 13 columns —number, date, customer, phone, type, brand and model,
+serial, reported problem, status, priority, estimated date, total and balance—. Sort by any
+column (dates and amounts sort numerically), right-click the header to show or hide columns,
+and resize them; the layout is remembered. **More filters** adds order number, customer,
+phone, brand, serial, technician, a date range and an overdue-only switch; typing in the
+search boxes waits 250 ms before querying. You can select several rows and move them all to
+the trash with one confirmation, right-click a row to open it or print its receipt, **Export
+CSV** saves the filtered list and **Print list** sends that same list to the preview or PDF.
 
 The window remembers its size, position, maximized state and active tab for the next launch
 (and also when you switch between your data and the demo). Status is drawn as a coloured badge

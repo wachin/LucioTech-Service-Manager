@@ -1233,17 +1233,21 @@ Search must run on typing, with a short delay to avoid excessive queries (deboun
 
 ### Checklist §10
 
-- [ ] Table with all defined columns
+- [x] Table with all defined columns (bloque §10; 13 columnas: teléfono, serie, problema
+      reportado y fecha estimada se añadieron a las nueve columnas originales)
 - [x] Column sorting (paso 23; fechas e importes ordenan por su valor, no por texto)
 - [x] Column visibility toggle (paso 23; menú de la cabecera, siempre queda una columna)
 - [x] Column width persistence (QSettings) (paso 23; anchos y visibilidad se guardan juntos)
 - [x] Double-click opens order
 - [x] Context menu (paso 23; abrir, imprimir comprobante y enviar a la papelera)
 - [x] CSV export (paso 23; exporta las columnas visibles del listado filtrado)
-- [ ] Print list
-- [ ] Multiple selection
-- [ ] All filters implemented
-- [ ] Debounced search
+- [x] Print list (bloque §10; botón «Imprimir lista» con las columnas visibles del listado
+      filtrado, vista previa y PDF con nombre descriptivo)
+- [x] Multiple selection (bloque §10; selección extendida y borrado lógico de todas las
+      órdenes elegidas con una sola confirmación)
+- [x] All filters implemented (bloque §10; número de orden, cliente, teléfono, marca, serie,
+      técnico, rango de fechas y «con retraso», además de los anteriores)
+- [x] Debounced search (bloque §10; 250 ms antes de consultar mientras se escribe)
 - [x] Tests for filter combinations
 
 ---

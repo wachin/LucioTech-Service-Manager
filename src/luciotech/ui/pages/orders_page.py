@@ -3,17 +3,21 @@
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
+from html import escape
 from pathlib import Path
 
-from PyQt6.QtCore import QSettings, Qt, pyqtSignal
+from PyQt6.QtCore import QDate, QSettings, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
     QComboBox,
+    QDateEdit,
     QFileDialog,
+    QGridLayout,
+    QGroupBox,
     QHBoxLayout,
     QLineEdit,
     QMenu,
@@ -27,7 +31,11 @@ from PyQt6.QtWidgets import (
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 
-from luciotech.config import DEFAULT_USER
+from luciotech.config import (
+    DEFAULT_PAGE_MARGIN_MM,
+    DEFAULT_PAPER_SIZE,
+    DEFAULT_USER,
+)
 from luciotech.database.enums import OrderState, Priority
 from luciotech.database.models import ServiceOrder
 from luciotech.services.order_query_service import (
@@ -38,10 +46,14 @@ from luciotech.services.order_query_service import (
 )
 from luciotech.services.order_service import soft_delete_order
 from luciotech.services.report_service import ReportTable, write_csv
-from luciotech.services.settings_service import equipment_types
+from luciotech.services.settings_service import (
+    equipment_types,
+    page_margin_mm,
+    paper_size,
+)
 from luciotech.ui.dialogs.order_detail_dialog import OrderDetailDialog
 from luciotech.ui.dialogs.reception_dialog import ReceptionDialog
-from luciotech.ui.documents import print_order_receipt
+from luciotech.ui.documents import print_document, print_order_receipt
 from luciotech.ui.formatting import format_datetime, format_money
 from luciotech.ui.labels import equipment_type_label, priority_label, state_label
 from luciotech.ui.status_badge import StateBadgeDelegate
@@ -52,20 +64,28 @@ from luciotech.ui.status_badge import StateBadgeDelegate
 OPERATOR = DEFAULT_USER
 
 ANY = ""
+NO_DATE = date(1900, 1, 1)
+SEARCH_DEBOUNCE_MS = 250
 SETTINGS_COLUMNS = "orders/columns_visible"
 SETTINGS_WIDTHS = "orders/column_widths"
 COLUMNS = (
     "Order number",
     "Received on",
     "Customer",
+    "Phone",
     "Equipment type",
     "Brand and model",
+    "Serial number",
+    "Reported problem",
     "Status",
     "Priority",
+    "Estimated date",
     "Total",
     "Balance",
 )
 STATE_COLUMN = COLUMNS.index("Status")
+TOTAL_COLUMN = COLUMNS.index("Total")
+BALANCE_COLUMN = COLUMNS.index("Balance")
 
 
 class _SortableItem(QTableWidgetItem):
@@ -110,12 +130,37 @@ class OrdersPage(QWidget):
         self._period.addItem(self.tr("Any date"), ANY)
         self._period.addItem(self.tr("Received today"), PERIOD_RECEIVED_TODAY)
         self._period.addItem(self.tr("Delivered this month"), PERIOD_DELIVERED_THIS_MONTH)
+
+        self._order_number = QLineEdit()
+        self._order_number.setPlaceholderText(self.tr("Order number"))
+        self._customer = QLineEdit()
+        self._customer.setPlaceholderText(self.tr("Customer"))
+        self._phone = QLineEdit()
+        self._phone.setPlaceholderText(self.tr("Phone"))
+        self._brand = QLineEdit()
+        self._brand.setPlaceholderText(self.tr("Brand"))
+        self._serial = QLineEdit()
+        self._serial.setPlaceholderText(self.tr("Serial number"))
+        self._technician = QLineEdit()
+        self._technician.setPlaceholderText(self.tr("Technician"))
+        self._date_from = QDateEdit(NO_DATE, self)
+        self._date_to = QDateEdit(NO_DATE, self)
+        for date_edit in (self._date_from, self._date_to):
+            date_edit.setMinimumDate(NO_DATE)
+            date_edit.setCalendarPopup(True)
+            date_edit.setDisplayFormat("dd/MM/yyyy")
+            date_edit.setSpecialValueText(self.tr("Any date"))
+            date_edit.setToolTip(self.tr("Leave at 'Any date' to ignore this bound"))
+        self._only_overdue = QCheckBox(self.tr("Overdue"))
+
         self._export_button = QPushButton(self.tr("Export CSV"))
         self._export_button.clicked.connect(self._export_csv)
+        self._print_button = QPushButton(self.tr("Print list"))
+        self._print_button.clicked.connect(self._print_list)
         self._new_button = QPushButton(self.tr("New reception"))
         self._new_button.clicked.connect(self._new_reception)
         self._delete_button = QPushButton(self.tr("Delete"))
-        self._delete_button.setToolTip(self.tr("Sends the selected order to the trash"))
+        self._delete_button.setToolTip(self.tr("Sends the selected orders to the trash"))
         self._delete_button.clicked.connect(self._delete_selected)
         self._order_ids: list[int] = []
 
@@ -136,11 +181,26 @@ class OrdersPage(QWidget):
         filters.addWidget(self._new_button)
         filters.addWidget(self._delete_button)
         filters.addWidget(self._export_button)
+        filters.addWidget(self._print_button)
+
+        more_filters = QGroupBox(self.tr("More filters"), self)
+        more_filters.setCheckable(True)
+        more_filters.setChecked(False)
+        more_layout = QGridLayout(more_filters)
+        more_layout.addWidget(self._order_number, 0, 0)
+        more_layout.addWidget(self._customer, 0, 1)
+        more_layout.addWidget(self._phone, 0, 2)
+        more_layout.addWidget(self._brand, 0, 3)
+        more_layout.addWidget(self._serial, 1, 0)
+        more_layout.addWidget(self._technician, 1, 1)
+        more_layout.addWidget(self._date_from, 1, 2)
+        more_layout.addWidget(self._date_to, 1, 3)
+        more_layout.addWidget(self._only_overdue, 1, 4)
 
         self._table = QTableWidget(0, len(COLUMNS))
         self._table.setHorizontalHeaderLabels([self.tr(c) for c in COLUMNS])
         self._table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self._table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self._table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self._table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self._table.verticalHeader().setVisible(False)
         self._table.setItemDelegateForColumn(STATE_COLUMN, StateBadgeDelegate(self._table))
@@ -155,15 +215,33 @@ class OrdersPage(QWidget):
         self._restoring_layout = False
         self._table.doubleClicked.connect(lambda _index: self.open_selected())
 
-        self._text.textChanged.connect(lambda _text: self.refresh())
+        self._search_timer = QTimer(self)
+        self._search_timer.setSingleShot(True)
+        self._search_timer.setInterval(SEARCH_DEBOUNCE_MS)
+        self._search_timer.timeout.connect(self.refresh)
+
+        self._text.textChanged.connect(lambda _text: self._queue_search())
+        for line_edit in (
+            self._order_number,
+            self._customer,
+            self._phone,
+            self._brand,
+            self._serial,
+            self._technician,
+        ):
+            line_edit.textChanged.connect(lambda _text: self._queue_search())
         self._state.currentIndexChanged.connect(lambda _index: self.refresh())
         self._priority.currentIndexChanged.connect(lambda _index: self.refresh())
         self._equipment_type.currentIndexChanged.connect(lambda _index: self.refresh())
         self._only_balance.toggled.connect(lambda _checked: self.refresh())
+        self._only_overdue.toggled.connect(lambda _checked: self.refresh())
         self._period.currentIndexChanged.connect(lambda _index: self.refresh())
+        self._date_from.dateChanged.connect(lambda _date: self.refresh())
+        self._date_to.dateChanged.connect(lambda _date: self.refresh())
 
         layout = QVBoxLayout(self)
         layout.addLayout(filters)
+        layout.addWidget(more_filters)
         layout.addWidget(self._table)
         self._load_equipment_types()
         self._restore_layout()
@@ -180,42 +258,80 @@ class OrdersPage(QWidget):
     def current_filter(self) -> OrderFilter:
         return OrderFilter(
             text=self._text.text(),
+            order_number=self._order_number.text(),
+            customer=self._customer.text(),
+            phone=self._phone.text(),
+            brand=self._brand.text(),
+            serial=self._serial.text(),
+            technician=self._technician.text(),
             estado=self._state.currentData() or None,
             prioridad=self._priority.currentData() or None,
             tipo_equipo=self._equipment_type.currentData() or None,
             solo_con_saldo=self._only_balance.isChecked(),
+            solo_con_retraso=self._only_overdue.isChecked(),
             period=self._period.currentData() or "",
+            date_from=self._date_from.date().toPyDate()
+            if self._date_from.date() > self._date_from.minimumDate()
+            else None,
+            date_to=self._date_to.date().toPyDate()
+            if self._date_to.date() > self._date_to.minimumDate()
+            else None,
         )
 
     def apply_filter(self, flt: OrderFilter) -> None:
         """Muestra los controles que corresponden a un filtro pedido desde el Inicio."""
-        for widget in (
+        widgets = (
             self._text,
+            self._order_number,
+            self._customer,
+            self._phone,
+            self._brand,
+            self._serial,
+            self._technician,
             self._state,
             self._priority,
             self._equipment_type,
             self._only_balance,
+            self._only_overdue,
             self._period,
-        ):
+            self._date_from,
+            self._date_to,
+        )
+        self._search_timer.stop()
+        for widget in widgets:
             widget.blockSignals(True)
         try:
             self._text.setText(flt.text)
+            self._order_number.setText(flt.order_number)
+            self._customer.setText(flt.customer)
+            self._phone.setText(flt.phone)
+            self._brand.setText(flt.brand)
+            self._serial.setText(flt.serial)
+            self._technician.setText(flt.technician)
             self._select(self._state, flt.estado or ANY)
             self._select(self._priority, flt.prioridad or ANY)
             self._select(self._equipment_type, flt.tipo_equipo or ANY)
             self._select(self._period, flt.period or ANY)
             self._only_balance.setChecked(flt.solo_con_saldo)
+            self._only_overdue.setChecked(flt.solo_con_retraso)
+            self._set_date(self._date_from, flt.date_from)
+            self._set_date(self._date_to, flt.date_to)
         finally:
-            for widget in (
-                self._text,
-                self._state,
-                self._priority,
-                self._equipment_type,
-                self._only_balance,
-                self._period,
-            ):
+            for widget in widgets:
                 widget.blockSignals(False)
         self.refresh()
+
+    def _queue_search(self) -> None:
+        """Espera una pausa breve antes de consultar mientras se escribe (§10)."""
+        self._search_timer.start(SEARCH_DEBOUNCE_MS)
+
+    @staticmethod
+    def _set_date(date_edit: QDateEdit, value: date | None) -> None:
+        date_edit.setDate(
+            QDate(value.year, value.month, value.day)
+            if value is not None
+            else date_edit.minimumDate()
+        )
 
     @staticmethod
     def _select(combo: QComboBox, value: str) -> None:
@@ -231,16 +347,21 @@ class OrdersPage(QWidget):
                 brand_model = " ".join(
                     part for part in (order.equipment.marca, order.equipment.modelo) if part
                 )
+                estimated = order.fecha_estimada_entrega
                 rows.append(
                     (
                         (
                             order.numero_orden,
                             format_datetime(order.fecha_ingreso),
                             order.customer.nombre_completo,
+                            order.customer.telefono_principal or "",
                             equipment_type_label(order.equipment.tipo_equipo),
                             brand_model,
+                            order.equipment.numero_serie or "",
+                            (order.problema_reportado or "").replace("\n", " "),
                             state_label(order.estado),
                             priority_label(order.prioridad),
+                            format_datetime(estimated),
                             format_money(order.total),
                             format_money(order.saldo_pendiente),
                         ),
@@ -248,10 +369,14 @@ class OrdersPage(QWidget):
                             order.numero_orden.casefold(),
                             order.fecha_ingreso,
                             order.customer.nombre_completo.casefold(),
+                            (order.customer.telefono_principal or "").casefold(),
                             order.equipment.tipo_equipo.casefold(),
                             brand_model.casefold(),
+                            (order.equipment.numero_serie or "").casefold(),
+                            (order.problema_reportado or "").casefold(),
                             order.estado.casefold(),
                             order.prioridad.casefold(),
+                            estimated or datetime.min,
                             Decimal(str(order.total)),
                             Decimal(str(order.saldo_pendiente)),
                         ),
@@ -352,7 +477,9 @@ class OrdersPage(QWidget):
         order_id = self.order_id_at(row)
         if order_id is None:
             return
-        self._table.selectRow(row)
+        selected = {index.row() for index in self._table.selectionModel().selectedRows()}
+        if row not in selected:
+            self._table.selectRow(row)
         menu = QMenu(self)
         open_action = menu.addAction(self.tr("&Open order"))
         receipt_action = menu.addAction(self.tr("Print &receipt"))
@@ -382,6 +509,28 @@ class OrdersPage(QWidget):
             return
         write_csv(ReportTable(title=self.tr("Orders"), headers=headers, rows=rows), Path(chosen))
 
+    def _print_list(self) -> None:
+        """Imprime el listado filtrado con las columnas visibles (§10)."""
+        columns = self._visible_columns()
+        headers = tuple(self._table.horizontalHeaderItem(c).text() for c in columns)
+        rows = [
+            tuple(self._table.item(row, column).text() for column in columns)
+            for row in range(self._table.rowCount())
+            if all(self._table.item(row, column) is not None for column in columns)
+        ]
+        table = ReportTable(title=self.tr("Orders"), headers=headers, rows=rows)
+        with self._session_factory() as session:
+            paper = paper_size(session)
+            margin = page_margin_mm(session)
+        print_document(
+            _orders_table_html(table),
+            self,
+            table.title,
+            paper=paper or DEFAULT_PAPER_SIZE,
+            margin_mm=margin or DEFAULT_PAGE_MARGIN_MM,
+            pdf_name=f"luciotech-orders-{date.today().isoformat()}.pdf",
+        )
+
     def open_selected(self) -> None:
         row = self._table.currentRow()
         if row < 0:
@@ -396,36 +545,51 @@ class OrdersPage(QWidget):
         self.refresh()
         self.data_changed.emit()
 
+    def _selected_rows(self) -> list[int]:
+        return sorted({index.row() for index in self._table.selectionModel().selectedRows()})
+
     def _delete_selected(self) -> None:
-        """Borra lógicamente la orden seleccionada, con confirmación previa (§18)."""
-        row = self._table.currentRow()
-        if row < 0:
+        """Borra lógicamente todas las órdenes seleccionadas, con confirmación (§10 y §18)."""
+        rows = self._selected_rows()
+        if not rows:
             QMessageBox.information(
                 self, self.windowTitle(), self.tr("Select an order from the list.")
             )
             return
-        number = self.order_number_at(row)
+        order_ids = [
+            order_id
+            for row in rows
+            if (order_id := self.order_id_at(row)) is not None
+        ]
+        if not order_ids:
+            return
+        numbers = [self.order_number_at(row) for row in rows]
+        if len(order_ids) == 1:
+            message = self.tr(
+                "Order %1 will be sent to the trash and will no longer appear in the list. "
+                "You can restore it from the Trash tab.\n\nDo you want to continue?"
+            ).replace("%1", numbers[0])
+        else:
+            message = self.tr(
+                "%1 orders will be sent to the trash and will no longer appear in the list. "
+                "You can restore them from the Trash tab.\n\n%2\n\nDo you want to continue?"
+            ).replace("%1", str(len(order_ids))).replace("%2", ", ".join(numbers))
         answer = QMessageBox.warning(
             self,
             self.windowTitle(),
-            self.tr(
-                "Order %1 will be sent to the trash and will no longer appear in the list. "
-                "You can restore it from the Trash tab.\n\nDo you want to continue?"
-            ).replace("%1", number),
+            message,
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,
         )
         if answer != QMessageBox.StandardButton.Yes:
             return
-        order_id = self.order_id_at(row)
-        if order_id is None:
-            return
         try:
             with self._session_factory() as session:
-                order = session.get(ServiceOrder, order_id)
-                if order is None:
-                    raise ValueError(self.tr("The order no longer exists."))
-                soft_delete_order(session, order, usuario=self._usuario)
+                for order_id in order_ids:
+                    order = session.get(ServiceOrder, order_id)
+                    if order is None:
+                        raise ValueError(self.tr("The order no longer exists."))
+                    soft_delete_order(session, order, usuario=self._usuario)
                 session.commit()
         except ValueError as exc:
             QMessageBox.warning(self, self.windowTitle(), str(exc))
@@ -467,3 +631,29 @@ class OrdersPage(QWidget):
             )
         elif clicked is open_button:
             self.open_order(order_id)
+
+
+def _orders_table_html(table: ReportTable) -> str:
+    """HTML compacto para imprimir el listado filtrado (§10)."""
+    headers = "".join(
+        f'<th style="text-align:left; border-bottom:1pt solid #000; padding:1pt 3pt;">'
+        f"{escape(header)}</th>"
+        for header in table.headers
+    )
+    body = "".join(
+        "<tr>"
+        + "".join(
+            f'<td style="padding:0.5pt 3pt; vertical-align:top;">{escape(value)}</td>'
+            for value in row
+        )
+        + "</tr>"
+        for row in table.rows
+    )
+    return (
+        "<html><body>"
+        f'<h2 style="margin:0 0 4pt 0;">{escape(table.title)}</h2>'
+        '<table width="100%" cellspacing="0" cellpadding="0" '
+        'style="font-size:7pt;">'
+        f"<thead><tr>{headers}</tr></thead><tbody>{body}</tbody></table>"
+        "</body></html>"
+    )

@@ -20,7 +20,7 @@ from luciotech.services.reception_service import ReceptionData, register_recepti
 from luciotech.services.state_service import change_order_state
 from luciotech.ui.dialogs.reception_dialog import NEW_CUSTOMER_KEY, ReceptionDialog
 from luciotech.ui.main_window import MainWindow
-from luciotech.ui.pages.orders_page import OrdersPage
+from luciotech.ui.pages.orders_page import SEARCH_DEBOUNCE_MS, OrdersPage
 
 ENTRY = datetime(2026, 3, 10, 9, 0)
 
@@ -71,8 +71,10 @@ def test_orders_text_filter(qtbot: QtBot, seeded: sessionmaker[Session]) -> None
     page = OrdersPage(seeded)
     qtbot.addWidget(page)
     page._text.setText("hp")
+    qtbot.wait(SEARCH_DEBOUNCE_MS + 200)
     assert page.visible_row_count() == 1
     page._text.setText("nadie")
+    qtbot.wait(SEARCH_DEBOUNCE_MS + 200)
     assert page.visible_row_count() == 0
 
 

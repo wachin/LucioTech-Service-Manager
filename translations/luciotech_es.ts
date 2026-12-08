@@ -3217,8 +3217,8 @@ Do you want to continue?</source>
     </message>
     <message>
         <location filename="../src/luciotech/ui/pages/orders_page.py" line="118" />
-        <source>Sends the selected order to the trash</source>
-        <translation type="unfinished">Envía la orden seleccionada a la papelera</translation>
+        <source>Sends the selected orders to the trash</source>
+        <translation>Envía las órdenes seleccionadas a la papelera</translation>
     </message>
     <message>
         <location filename="../src/luciotech/ui/pages/orders_page.py" line="122" />
@@ -3308,6 +3308,69 @@ Do you want to continue?</source>
         <location filename="../src/luciotech/ui/pages/orders_page.py" line="461" />
         <source>Close</source>
         <translation type="unfinished">Cerrar</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/orders_page.py" line="124" />
+        <source>Order number</source>
+        <translation>Número de orden</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/orders_page.py" line="126" />
+        <source>Customer</source>
+        <translation>Cliente</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/orders_page.py" line="128" />
+        <source>Phone</source>
+        <translation>Teléfono</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/orders_page.py" line="130" />
+        <source>Brand</source>
+        <translation>Marca</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/orders_page.py" line="132" />
+        <source>Serial number</source>
+        <translation>Número de serie</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/orders_page.py" line="134" />
+        <source>Technician</source>
+        <translation>Técnico</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/orders_page.py" line="141" />
+        <source>Leave at 'Any date' to ignore this bound</source>
+        <translation>Deje «Cualquier fecha» para ignorar este límite</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/orders_page.py" line="143" />
+        <source>Overdue</source>
+        <translation>Vencidas</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/orders_page.py" line="117" />
+        <source>Print list</source>
+        <translation>Imprimir lista</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/orders_page.py" line="150" />
+        <source>More filters</source>
+        <translation>Más filtros</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/orders_page.py" line="563" />
+        <source>%1 orders will be sent to the trash and will no longer appear in the list. You can restore them from the Trash tab.
+
+%2
+
+Do you want to continue?</source>
+        <translation>%1 órdenes se enviarán a la papelera y dejarán de aparecer en la lista. Podrá restaurarlas desde la pestaña Papelera.
+
+%2
+
+¿Desea continuar?</translation>
     </message>
 </context>
 <context>

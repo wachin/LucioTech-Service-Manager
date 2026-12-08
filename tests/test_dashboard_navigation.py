@@ -27,7 +27,7 @@ from luciotech.services.order_query_service import (
 from luciotech.services.reception_service import ReceptionData, register_reception
 from luciotech.ui.main_window import MainWindow
 from luciotech.ui.pages.home_page import HomePage
-from luciotech.ui.pages.orders_page import OrdersPage
+from luciotech.ui.pages.orders_page import COLUMNS, OrdersPage
 
 
 @pytest.fixture(autouse=True)
@@ -151,9 +151,10 @@ def test_the_order_table_sorts_by_date_and_amount_not_by_text(
     page = OrdersPage(session_factory)
     qtbot.addWidget(page)
 
-    page._table.sortItems(7, Qt.SortOrder.AscendingOrder)
+    total_column = COLUMNS.index("Total")
+    page._table.sortItems(total_column, Qt.SortOrder.AscendingOrder)
     assert [page.order_id_at(row) for row in range(3)] == [small, middle, big]
-    page._table.sortItems(7, Qt.SortOrder.DescendingOrder)
+    page._table.sortItems(total_column, Qt.SortOrder.DescendingOrder)
     assert [page.order_id_at(row) for row in range(3)] == [big, middle, small]
 
 
@@ -192,8 +193,8 @@ def test_export_csv_writes_the_visible_list(
     page._export_button.click()
     with destination.open(encoding="utf-8-sig", newline="") as handle:
         rows = list(csv.reader(handle, delimiter=";"))
-    assert rows[0][0] == "Order number"
-    assert rows[0][2] == "Customer"
+    assert rows[0][0] in ("Order number", "Número de orden")
+    assert any(header in ("Customer", "Cliente") for header in rows[0])
     assert any("María José" in row for row in rows[1:])
 
 
