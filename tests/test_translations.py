@@ -98,6 +98,17 @@ def test_the_home_lists_speak_spanish(qapp: QApplication) -> None:
     assert QCoreApplication.translate("HomePage", "Nothing to show") == "Nada que mostrar"
 
 
+def test_the_accessibility_screen_speaks_spanish(qapp: QApplication) -> None:
+    assert QCoreApplication.translate("SettingsDialog", "Accessibility") == "Accesibilidad"
+    assert (
+        QCoreApplication.translate("SettingsDialog", "Interface font size")
+        == "Tamaño de la letra de la interfaz"
+    )
+    assert (
+        QCoreApplication.translate("MainWindow", "&Search") == "&Buscar"
+    )
+
+
 def test_the_completed_order_list_speaks_spanish(qapp: QApplication) -> None:
     assert QCoreApplication.translate("OrdersPage", "Print list") == "Imprimir lista"
     assert QCoreApplication.translate("OrdersPage", "More filters") == "Más filtros"

@@ -23,9 +23,14 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from luciotech.config import APP_CONFIG, INACTIVITY_LOCK_MINUTES
 from luciotech.services.order_query_service import OrderFilter
-from luciotech.services.settings_service import backup_directory, tax_settings
+from luciotech.services.settings_service import (
+    backup_directory,
+    tax_settings,
+    ui_font_size,
+)
 from luciotech.services.totals_service import recalculate_stored_totals
 from luciotech.services.user_service import DEFAULT_CURRENT_USER, CurrentUser
+from luciotech.ui.accessibility import apply_font_size
 from luciotech.ui.dialogs.about_dialog import AboutDialog
 from luciotech.ui.dialogs.backup_dialog import BackupDialog
 from luciotech.ui.dialogs.login_dialog import ChangePasswordDialog
@@ -193,6 +198,18 @@ class MainWindow(QMainWindow):
         self._tabs.setCurrentWidget(self._orders)
         self._orders.open_order(order_id)
 
+    def _focus_search(self) -> None:
+        """Ctrl+F lleva el foco al buscador de la pestaña visible (§22)."""
+        widget = self._tabs.currentWidget()
+        focus_search = getattr(widget, "focus_search", None)
+        if callable(focus_search):
+            focus_search()
+
+    def _print_current(self) -> None:
+        """Ctrl+P imprime el listado de órdenes de la pestaña activa (§22)."""
+        self._tabs.setCurrentWidget(self._orders)
+        self._orders._print_list()
+
     def _show_session(self) -> None:
         """Quién está dentro, a la vista y sin ocupar sitio en la barra de pestañas."""
         label = QLabel(
@@ -214,6 +231,15 @@ class MainWindow(QMainWindow):
 
     def _build_menu(self) -> None:
         file_menu = self.menuBar().addMenu(self.tr("&File"))
+        reception_action = QAction(self.tr("&New reception"), self)
+        reception_action.setShortcut(QKeySequence("Ctrl+N"))
+        reception_action.triggered.connect(self._orders._new_reception)
+        file_menu.addAction(reception_action)
+        print_action = QAction(self.tr("&Print list"), self)
+        print_action.setShortcut(QKeySequence("Ctrl+P"))
+        print_action.triggered.connect(self._print_current)
+        file_menu.addAction(print_action)
+        file_menu.addSeparator()
         if self._user.id is not None:
             password_action = QAction(self.tr("Change &my password…"), self)
             password_action.triggered.connect(self._change_password)
@@ -249,6 +275,11 @@ class MainWindow(QMainWindow):
         view_menu = self.menuBar().addMenu(self.tr("&View"))
         from PyQt6.QtGui import QActionGroup
 
+        search_action = QAction(self.tr("&Search"), self)
+        search_action.setShortcut(QKeySequence("Ctrl+F"))
+        search_action.triggered.connect(self._focus_search)
+        view_menu.addAction(search_action)
+        view_menu.addSeparator()
         self._theme_group = QActionGroup(self)
         self._theme_group.setExclusive(True)
         system_action = QAction(self.tr("System theme"), self)
@@ -298,6 +329,7 @@ class MainWindow(QMainWindow):
         # Cambiar el IVA desde aquí debe recalcular las columnas guardadas igual que al arrancar.
         with self._session_factory() as session:
             recalculate_stored_totals(session, tax_settings(session))
+            apply_font_size(ui_font_size(session))
             session.commit()
         self.refresh_all()
 

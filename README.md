@@ -404,6 +404,12 @@ The program is written in English and ships with a Spanish translation; the lang
 
 The default texts that ship with the program also follow the chosen language: the equipment types, the predefined phrases and the terms and warranty conditions. Equipment types, accessories and the generated history notes are stored with their original value and translated only on screen, so existing orders, custom types and the accessories suggestion keep working when the language changes.
 
+## Accessibility
+
+The interface can be used entirely from the keyboard. Tab order is explicit in the customer and equipment forms; `Ctrl+N` starts a reception, `Ctrl+F` focuses the search box of the active tab, `Ctrl+S` saves in dialogs, `Ctrl+P` prints the order list (or opens the document chooser inside an order), `F5` refreshes and `Esc` closes a dialog without saving. The rich text editor keeps `Ctrl+B/I/U`, `Ctrl+F` and `Ctrl+Shift+P`.
+
+**File ▸ Settings ▸ Accessibility** sets the interface font: 0 uses the system font, or choose 8–18 pt. The change is applied as soon as you save and again at startup. Light and dark palettes are checked with a WCAG contrast test (≥ 4.5:1 for text, fields, buttons and selection), so status is never conveyed by colour alone.
+
 Translations use the standard Qt workflow:
 
 | File | Purpose |

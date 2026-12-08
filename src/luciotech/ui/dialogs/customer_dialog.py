@@ -24,6 +24,7 @@ from luciotech.services.customer_service import (
     find_possible_duplicates,
     save_customer,
 )
+from luciotech.ui.accessibility import install_dialog_shortcuts, set_tab_order
 from luciotech.ui.validation_texts import error_text, field_label
 
 
@@ -72,6 +73,21 @@ class CustomerDialog(QDialog):
         layout.addLayout(form)
         layout.addWidget(self._error_label)
         layout.addWidget(buttons)
+
+        set_tab_order(
+            [
+                self._name,
+                self._identification,
+                self._phone,
+                self._phone_secondary,
+                self._email,
+                self._address,
+                self._notes,
+                buttons.button(QDialogButtonBox.StandardButton.Save),
+                buttons.button(QDialogButtonBox.StandardButton.Cancel),
+            ]
+        )
+        install_dialog_shortcuts(self, self._save)
 
         if customer_id is not None:
             self._load(customer_id)

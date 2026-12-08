@@ -47,6 +47,7 @@ def test_settings_dialog_has_the_tabs_with_the_default_legal_texts(
         "Fotografías",
         "Términos y garantía",
         "Textos predefinidos",
+        "Accesibilidad",
     ]
     assert dialog._service_terms.toPlainText() == default_service_terms()
     assert dialog._warranty_terms.toPlainText() == default_warranty_terms()

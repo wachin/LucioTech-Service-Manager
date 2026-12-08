@@ -92,6 +92,11 @@ class CustomersPage(QWidget):
             ]
         self._apply_filter(self._search.text())
 
+    def focus_search(self) -> None:
+        """Ctrl+F lleva el foco al cuadro de búsqueda de clientes (§22)."""
+        self._search.setFocus()
+        self._search.selectAll()
+
     def visible_row_count(self) -> int:
         return self._table.rowCount()
 

@@ -46,6 +46,7 @@ from luciotech.services.reception_service import (
     register_reception,
 )
 from luciotech.services.settings_service import equipment_types
+from luciotech.ui.accessibility import install_dialog_shortcuts
 from luciotech.ui.dialogs.reception_summary_dialog import ReceptionSummaryDialog
 from luciotech.ui.formatting import format_datetime, format_money
 from luciotech.ui.labels import (
@@ -224,6 +225,7 @@ class ReceptionDialog(QDialog):
         layout.addWidget(self._warning_label)
         layout.addWidget(self._error_label)
         layout.addWidget(buttons)
+        install_dialog_shortcuts(self, self._save)
 
         self._customer_combo.currentIndexChanged.connect(self._on_customer_changed)
         self._customer_search.textChanged.connect(self._filter_customers)

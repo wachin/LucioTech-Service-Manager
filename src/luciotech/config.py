@@ -75,6 +75,11 @@ MAX_PHOTO_QUALITY = 95
 # Días que un presupuesto impreso mantiene su validez (§13.1.3).
 DEFAULT_BUDGET_VALIDITY_DAYS = 15
 
+# Tamaño de letra de la interfaz (§22). 0 significa «usar la fuente del sistema».
+DEFAULT_UI_FONT_SIZE = 0
+MIN_UI_FONT_SIZE = 8
+MAX_UI_FONT_SIZE = 18
+
 # Hoja y márgenes con los que salen los documentos (§13.2). «Carta» es el tamaño Letter.
 DEFAULT_PAPER_SIZE = "A4"
 PAPER_SIZES: tuple[str, ...] = ("A4", "Carta")

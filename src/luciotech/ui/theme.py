@@ -35,9 +35,26 @@ def _dark_palette() -> QPalette:
     palette.setColor(QPalette.ColorRole.ButtonText, QColor(255, 255, 255))
     palette.setColor(QPalette.ColorRole.BrightText, QColor(255, 0, 0))
     palette.setColor(QPalette.ColorRole.Link, QColor(42, 130, 218))
-    palette.setColor(QPalette.ColorRole.Highlight, QColor(42, 130, 218))
+    palette.setColor(QPalette.ColorRole.Highlight, QColor(0, 90, 170))
     palette.setColor(QPalette.ColorRole.HighlightedText, QColor(255, 255, 255))
     return palette
+
+
+def _light_palette() -> QPalette:
+    """Paleta clara con un azul de selección suficientemente oscuro para leer (§22)."""
+    palette = QPalette()
+    palette.setColor(QPalette.ColorRole.Highlight, QColor(20, 80, 160))
+    palette.setColor(QPalette.ColorRole.HighlightedText, QColor(255, 255, 255))
+    return palette
+
+
+def palette_for(mode: str) -> QPalette:
+    """Paleta que corresponde a un tema, sin cambiar la aplicación (§22)."""
+    if mode == "dark":
+        return _dark_palette()
+    if mode == "light":
+        return _light_palette()
+    return _SYSTEM_PALETTE or QPalette()
 
 
 def apply_theme(mode: str) -> None:
@@ -45,12 +62,9 @@ def apply_theme(mode: str) -> None:
     app = QApplication.instance()
     if app is None:
         return
-    if mode == "dark":
+    if mode in ("dark", "light"):
         app.setStyle("Fusion")
-        app.setPalette(_dark_palette())
-    elif mode == "light":
-        app.setStyle("Fusion")
-        app.setPalette(QPalette())
+        app.setPalette(palette_for(mode))
     else:  # system
         if _SYSTEM_STYLE:
             app.setStyle(_SYSTEM_STYLE)

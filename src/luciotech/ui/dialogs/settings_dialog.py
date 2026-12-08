@@ -39,9 +39,11 @@ from luciotech.config import (
     MAX_PAGE_MARGIN_MM,
     MAX_PHOTO_MAX_SIDE,
     MAX_PHOTO_QUALITY,
+    MAX_UI_FONT_SIZE,
     MIN_PAGE_MARGIN_MM,
     MIN_PHOTO_MAX_SIDE,
     MIN_PHOTO_QUALITY,
+    MIN_UI_FONT_SIZE,
     PAPER_SIZES,
 )
 from luciotech.services.predefined_text_service import (
@@ -81,6 +83,8 @@ from luciotech.services.settings_service import (
     set_warranty_terms,
     set_workshop_details,
     tax_settings,
+    set_ui_font_size,
+    ui_font_size,
     warranty_days,
     warranty_terms,
     workshop_address,
@@ -89,6 +93,7 @@ from luciotech.services.settings_service import (
     workshop_phone,
 )
 from luciotech.services.order_number_service import peek_next_order_number
+from luciotech.ui.accessibility import install_dialog_shortcuts
 from luciotech.ui.labels import equipment_type_label, equipment_type_value
 from luciotech.ui.translations import available_languages
 from luciotech.ui.update_check import SETTINGS_CHECK_ON_STARTUP, check_on_startup_enabled
@@ -100,6 +105,7 @@ TAB_NUMERACION = "Order numbers"
 TAB_FOTOGRAFIAS = "Photographs"
 TAB_LEGAL = "Terms and warranty"
 TAB_TEXTOS = "Predefined texts"
+TAB_ACCESIBILIDAD = "Accessibility"
 
 
 class SettingsDialog(QDialog):
@@ -124,6 +130,7 @@ class SettingsDialog(QDialog):
         self._tabs.addTab(self._photographs_tab(), self.tr(TAB_FOTOGRAFIAS))
         self._tabs.addTab(self._legal_tab(), self.tr(TAB_LEGAL))
         self._tabs.addTab(self._predefined_texts_tab(), self.tr(TAB_TEXTOS))
+        self._tabs.addTab(self._accessibility_tab(), self.tr(TAB_ACCESIBILIDAD))
 
         self._message = QLabel()
         self._message.setWordWrap(True)
@@ -139,6 +146,7 @@ class SettingsDialog(QDialog):
         layout.addWidget(self._tabs)
         layout.addWidget(self._message)
         layout.addWidget(self._buttons)
+        install_dialog_shortcuts(self, self._save)
 
         self._load()
 
@@ -415,6 +423,30 @@ class SettingsDialog(QDialog):
         layout.addWidget(note)
         return _tab(layout)
 
+    def _accessibility_tab(self) -> QWidget:
+        """Tamaño de letra de toda la interfaz (§22)."""
+        self._font_size = QSpinBox()
+        self._font_size.setRange(MIN_UI_FONT_SIZE, MAX_UI_FONT_SIZE)
+        self._font_size.setSpecialValueText(self.tr("System default"))
+        self._font_size.setSuffix(self.tr(" pt"))
+        self._font_size.setToolTip(
+            self.tr("0 uses the font configured in the operating system")
+        )
+        hint = QLabel(
+            self.tr(
+                "A larger font makes labels and tables easier to read. "
+                "The change applies as soon as you save."
+            )
+        )
+        hint.setWordWrap(True)
+        form = QFormLayout()
+        form.addRow(self.tr("Interface font size"), self._font_size)
+        layout = QVBoxLayout()
+        layout.addLayout(form)
+        layout.addWidget(hint)
+        layout.addStretch(1)
+        return _tab(layout)
+
     def _predefined_texts_tab(self) -> QWidget:
         """Frases que el técnico puede insertar en diagnóstico, trabajo y recomendaciones."""
         self._predefined = QPlainTextEdit()
@@ -474,6 +506,7 @@ class SettingsDialog(QDialog):
                 self._sync_photo_controls()
                 self._refresh_number_preview()
                 self._saved_language = language(session)
+                self._font_size.setValue(ui_font_size(session))
                 index = self._language.findData(self._saved_language)
                 if index >= 0:
                     self._language.setCurrentIndex(index)
@@ -527,6 +560,7 @@ class SettingsDialog(QDialog):
                     quality=self._photo_quality.value(),
                 )
                 set_language(session, self._language.currentData())
+                set_ui_font_size(session, self._font_size.value())
                 QSettings().setValue(
                     SETTINGS_CHECK_ON_STARTUP, self._check_updates.isChecked()
                 )

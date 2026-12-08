@@ -396,6 +396,11 @@ class OrdersPage(QWidget):
         if not QSettings().value(SETTINGS_WIDTHS):
             self._table.resizeColumnsToContents()
 
+    def focus_search(self) -> None:
+        """Ctrl+F lleva el foco al cuadro de búsqueda principal (§22)."""
+        self._text.setFocus()
+        self._text.selectAll()
+
     def visible_row_count(self) -> int:
         return self._table.rowCount()
 

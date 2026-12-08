@@ -30,7 +30,10 @@ from luciotech.config import (
     DEFAULT_SERVICE_TERMS,
     DEFAULT_TAX_ENABLED,
     DEFAULT_TAX_PERCENT,
+    DEFAULT_UI_FONT_SIZE,
     DEFAULT_WARRANTY_DAYS,
+    MAX_UI_FONT_SIZE,
+    MIN_UI_FONT_SIZE,
     DEFAULT_WARRANTY_TERMS,
     MAX_PAGE_MARGIN_MM,
     MAX_PHOTO_MAX_SIDE,
@@ -68,6 +71,7 @@ KEY_PHOTO_COMPRESS = "fotos_comprimir"
 KEY_PHOTO_MAX_SIDE = "fotos_lado_maximo"
 KEY_PHOTO_QUALITY = "fotos_calidad"
 KEY_LOGO = "logo_taller"
+KEY_UI_FONT_SIZE = "tamano_letra_interfaz"
 # Fingerprint de las reglas que afectan a los totales guardados. Solo se recalculan
 # todas las órdenes al arrancar si este valor cambia (§5.3).
 KEY_TOTALS_FINGERPRINT = "totales_reglas_version"
@@ -88,6 +92,23 @@ def language(session: Session) -> str:
 def set_language(session: Session, code: str) -> None:
     """Guarda el idioma elegido. Se aplica al volver a abrir la aplicación."""
     set_value(session, KEY_LANGUAGE, code.strip() or DEFAULT_LANGUAGE)
+
+
+def ui_font_size(session: Session) -> int:
+    """Puntos de la fuente de la interfaz; 0 deja la fuente del sistema (§22)."""
+    raw = (get_value(session, KEY_UI_FONT_SIZE, str(DEFAULT_UI_FONT_SIZE)) or "").strip()
+    try:
+        size = int(raw)
+    except ValueError:
+        return DEFAULT_UI_FONT_SIZE
+    return size if size == 0 or MIN_UI_FONT_SIZE <= size <= MAX_UI_FONT_SIZE else DEFAULT_UI_FONT_SIZE
+
+
+def set_ui_font_size(session: Session, size: int) -> None:
+    """Guarda el tamaño elegido, fuera de rango se interpreta como «del sistema»."""
+    if size != 0 and not MIN_UI_FONT_SIZE <= size <= MAX_UI_FONT_SIZE:
+        raise ValueError(QCoreApplication.translate("LucioTech", "Invalid font size."))
+    set_value(session, KEY_UI_FONT_SIZE, str(size))
 
 
 def get_value(session: Session, clave: str, default: str | None = None) -> str | None:

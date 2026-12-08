@@ -2697,6 +2697,11 @@ Do you want to save anyway?</source>
         <source>Error</source>
         <translation type="unfinished">Error</translation>
     </message>
+    <message>
+        <location filename="../src/luciotech/services/settings_service.py" line="103" />
+        <source>Invalid font size.</source>
+        <translation>Tamaño de letra no válido.</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
@@ -2849,6 +2854,21 @@ Do you want to save anyway?</source>
         <location filename="../src/luciotech/ui/main_window.py" line="339" />
         <source>Changes made while trying the demo stay in the demo database. Your own data was never changed.</source>
         <translation>Los cambios hechos en la demostración se quedan en su base de datos. Tus datos reales nunca se modificaron.</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/main_window.py" line="212" />
+        <source>&amp;New reception</source>
+        <translation>&amp;Nueva recepción</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/main_window.py" line="217" />
+        <source>&amp;Print list</source>
+        <translation>&amp;Imprimir lista</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/main_window.py" line="256" />
+        <source>&amp;Search</source>
+        <translation>&amp;Buscar</translation>
     </message>
 </context>
 <context>
@@ -4274,6 +4294,36 @@ Do you want to continue?</source>
     <message>
         <source>These details appear in the header of every document. Workshop prices already include tax, so tax starts disabled.</source>
         <translation type="vanished">Estos datos salen en la cabecera de todos los documentos. Los precios del taller ya llevan el impuesto incluido, así que el IVA nace desactivado.</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="103" />
+        <source>Accessibility</source>
+        <translation>Accesibilidad</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="430" />
+        <source>System default</source>
+        <translation>Predeterminado del sistema</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="431" />
+        <source> pt</source>
+        <translation> pt</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="433" />
+        <source>0 uses the font configured in the operating system</source>
+        <translation>0 usa la fuente configurada en el sistema operativo</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="436" />
+        <source>A larger font makes labels and tables easier to read. The change applies as soon as you save.</source>
+        <translation>Una fuente más grande facilita la lectura de etiquetas y tablas. El cambio se aplica al guardar.</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/dialogs/settings_dialog.py" line="441" />
+        <source>Interface font size</source>
+        <translation>Tamaño de la letra de la interfaz</translation>
     </message>
 </context>
 <context>

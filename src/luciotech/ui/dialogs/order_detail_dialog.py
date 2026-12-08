@@ -64,6 +64,7 @@ from luciotech.services.predefined_text_service import predefined_texts
 from luciotech.services.settings_service import tax_settings
 from luciotech.services.state_service import change_order_state
 from luciotech.services.totals_service import OrderTotals, order_totals
+from luciotech.ui.accessibility import install_dialog_shortcuts
 from luciotech.ui.dialogs.budget_payments_tab import BudgetPaymentsTab
 from luciotech.ui.dialogs.document_chooser_dialog import DocumentChooserDialog
 from luciotech.ui.dialogs.photographs_tab import PhotographsTab
@@ -279,6 +280,9 @@ class OrderDetailDialog(QDialog):
             editor.editor.document().contentsChanged.connect(self._schedule_autosave)
         self.refresh()
         self._fit_to_screen()
+        install_dialog_shortcuts(
+            self, self._save_clinical_texts, self._print_document
+        )
 
     def _fit_to_screen(self) -> None:
         """Abre el diálogo con el mayor tamaño cómodo de la pantalla.

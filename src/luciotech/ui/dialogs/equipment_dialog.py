@@ -29,6 +29,7 @@ from luciotech.services.equipment_service import (
     save_equipment,
 )
 from luciotech.services.settings_service import equipment_types
+from luciotech.ui.accessibility import install_dialog_shortcuts, set_tab_order
 from luciotech.ui.labels import equipment_type_label
 from luciotech.ui.validation_texts import error_text, field_label
 
@@ -100,6 +101,27 @@ class EquipmentDialog(QDialog):
         layout.addLayout(form)
         layout.addWidget(self._error_label)
         layout.addWidget(buttons)
+
+        set_tab_order(
+            [
+                self._customer,
+                self._type,
+                self._brand,
+                self._model,
+                self._serial,
+                self._color,
+                self._os,
+                self._password,
+                self._toggle_password,
+                self._accessories,
+                self._physical_state,
+                self._reported_problem,
+                self._intake_notes,
+                buttons.button(QDialogButtonBox.StandardButton.Save),
+                buttons.button(QDialogButtonBox.StandardButton.Cancel),
+            ]
+        )
+        install_dialog_shortcuts(self, self._save)
 
         self._load_choices()
         if equipment_id is not None:

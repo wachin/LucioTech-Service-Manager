@@ -1872,13 +1872,17 @@ Esc       Close dialog
 ### Checklist §22
 
 - [x] Keyboard navigation
-- [ ] Tab order verified
-- [ ] All shortcuts implemented
+- [x] Tab order verified (bloque §22; orden explícito en los formularios de cliente y equipo,
+      con prueba automatizada)
+- [x] All shortcuts implemented (bloque §22; Ctrl+N, Ctrl+F, Ctrl+S, Ctrl+P, Esc y F5, además
+      de Ctrl+B/I/U, Ctrl+Shift+P y el resto de atajos del editor que ya existían)
 - [x] Labels associated with fields
 - [x] Tooltips on non-obvious controls
-- [ ] Configurable font size
+- [x] Configurable font size (bloque §22; 0 = fuente del sistema o 8–18 pt desde
+      Configuración ▸ Accesibilidad, aplicado al guardar y al arrancar)
 - [x] Required fields marked visually
-- [ ] Contrast verified in light and dark themes
+- [x] Contrast verified in light and dark themes (bloque §22; relación WCAG ≥ 4,5 comprobada
+      por prueba para texto, campos, botones y selección en ambos temas)
 
 ---
 

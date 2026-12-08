@@ -32,8 +32,10 @@ from luciotech.services.settings_service import (
     backups_to_keep,
     language,
     tax_settings,
+    ui_font_size,
 )
 from luciotech.services.totals_service import recalculate_stored_totals
+from luciotech.ui.accessibility import apply_font_size, init_accessibility_state
 from luciotech.ui.dialogs.login_dialog import login_user
 from luciotech.ui.main_window import MainWindow
 from luciotech.ui.theme import apply_theme, init_theme_state
@@ -220,6 +222,7 @@ def main(argv: list[str] | None = None) -> int:
     install_exception_handler()
     register_shutdown_log()
     init_theme_state(app)
+    init_accessibility_state(app)
     from PyQt6.QtCore import QSettings
 
     saved_theme = QSettings().value("theme", "system")
@@ -231,6 +234,8 @@ def main(argv: list[str] | None = None) -> int:
     while True:
         demo = demo_mode_enabled()
         session_factory, chosen_language = _prepare_database()
+        with session_factory() as session:
+            apply_font_size(ui_font_size(session))
         # Los traductores se instalan antes de abrir el acceso para que la primera ventana
         # ya salga en el idioma elegido. Al cambiar de sesión se retiran los anteriores
         # para no acumular traducciones duplicadas en la aplicación.

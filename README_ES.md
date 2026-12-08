@@ -420,6 +420,12 @@ El programa está escrito en inglés e incluye una traducción al español; el i
 
 Los textos por defecto que trae el programa también siguen el idioma elegido: los tipos de equipo, las frases predefinidas y las condiciones de servicio y garantía. Los tipos de equipo, los accesorios y las notas generadas del historial se guardan con su valor original y se traducen solo al mostrarlos, así que las órdenes existentes, los tipos personalizados y la sugerencia de accesorios siguen funcionando al cambiar de idioma.
 
+## Accesibilidad
+
+La interfaz se puede usar por completo con el teclado. El orden de tabulación es explícito en los formularios de cliente y equipo; `Ctrl+N` inicia una recepción, `Ctrl+F` lleva el foco al buscador de la pestaña activa, `Ctrl+S` guarda en los diálogos, `Ctrl+P` imprime la lista de órdenes (o abre el selector de documentos dentro de una orden), `F5` actualiza y `Esc` cierra un diálogo sin guardar. El editor de texto conserva `Ctrl+B/I/U`, `Ctrl+F` y `Ctrl+Shift+P`.
+
+**Archivo ▸ Configuración ▸ Accesibilidad** ajusta la letra de la interfaz: 0 usa la fuente del sistema o se elige entre 8 y 18 pt. El cambio se aplica al guardar y de nuevo al arrancar. Las paletas clara y oscura se comprueban con una prueba de contraste WCAG (≥ 4,5:1 para texto, campos, botones y selección), así que el estado nunca depende solo del color.
+
 Las traducciones usan el flujo estándar de Qt:
 
 | Archivo | Para qué sirve |
