@@ -744,10 +744,12 @@ Cards must be clickable to open the corresponding filtered list.
 - [x] Cards clickable to navigate to filtered list (paso 23; cada tarjeta emite un `OrderFilter`
       y la ventana abre Órdenes con él aplicado, incluidos los períodos «recibidos hoy» y
       «entregados este mes»)
-- [ ] Latest orders list
-- [ ] Upcoming delivery list
-- [ ] Overdue orders list
-- [ ] Recent activity list
+- [x] Latest orders list (bloque §6; `dashboard_service.dashboard_lists` y lista «Últimas
+      órdenes» en el Inicio, con doble clic para abrir la orden)
+- [x] Upcoming delivery list (bloque §6; próximas entregas activas con fecha estimada futura)
+- [x] Overdue orders list (bloque §6; órdenes activas con fecha estimada pasada, sin entregar
+      ni cancelar)
+- [x] Recent activity list (bloque §6; cambios de estado y notas ordenados por fecha)
 - [x] Counts update after changes without restarting the app
 
 ---

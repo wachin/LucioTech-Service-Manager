@@ -87,6 +87,17 @@ def test_the_program_texts_speak_spanish(qapp: QApplication) -> None:
     )
 
 
+def test_the_home_lists_speak_spanish(qapp: QApplication) -> None:
+    assert QCoreApplication.translate("HomePage", "Latest orders") == "Últimas órdenes"
+    assert (
+        QCoreApplication.translate("HomePage", "Upcoming deliveries")
+        == "Entregas próximas"
+    )
+    assert QCoreApplication.translate("HomePage", "Overdue orders") == "Órdenes vencidas"
+    assert QCoreApplication.translate("HomePage", "Recent activity") == "Actividad reciente"
+    assert QCoreApplication.translate("HomePage", "Nothing to show") == "Nada que mostrar"
+
+
 def test_the_phase_four_screens_speak_spanish(qapp: QApplication) -> None:
     """Reportes, respaldos y el resumen de recepción llegaron después del primer `.qm`.
 

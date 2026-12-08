@@ -118,6 +118,7 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(self._tabs)
 
         self._home.filter_requested.connect(self._show_orders_filter)
+        self._home.order_requested.connect(self._show_order_from_home)
         self._customers.data_changed.connect(self.refresh_all)
         self._equipment.data_changed.connect(self.refresh_all)
         self._orders.data_changed.connect(self.refresh_all)
@@ -186,6 +187,11 @@ class MainWindow(QMainWindow):
         """Las tarjetas del Inicio llevan a la lista ya filtrada (§6)."""
         self._orders.apply_filter(flt)
         self._tabs.setCurrentWidget(self._orders)
+
+    def _show_order_from_home(self, order_id: int) -> None:
+        """Una lista del Inicio abre directamente la orden elegida (§6)."""
+        self._tabs.setCurrentWidget(self._orders)
+        self._orders.open_order(order_id)
 
     def _show_session(self) -> None:
         """Quién está dentro, a la vista y sin ocupar sitio en la barra de pestañas."""

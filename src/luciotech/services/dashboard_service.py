@@ -11,7 +11,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from luciotech.database.enums import OrderState, PaymentType
-from luciotech.database.models import Payment, ServiceOrder
+from luciotech.database.models import OrderEvent, Payment, ServiceOrder, StateHistory
 
 CENT = Decimal("0.01")
 
@@ -87,3 +87,152 @@ def _monthly_income(session: Session, start: datetime, end: datetime) -> Decimal
 
 def _money(value: Any) -> Decimal:
     return Decimal(str(value or 0)).quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+@dataclass(frozen=True)
+class DashboardOrderRow:
+    """Una orden en una de las listas del panel de inicio (§6)."""
+
+    order_id: int
+    number: str
+    customer: str
+    detail: str
+    when: datetime | None
+
+
+@dataclass(frozen=True)
+class DashboardActivityRow:
+    """Un cambio de estado o un evento reciente del historial (§6)."""
+
+    order_id: int
+    number: str
+    when: datetime
+    kind: str
+    detail: str
+    user: str
+
+
+@dataclass(frozen=True)
+class DashboardLists:
+    """Las cuatro listas que complementan las tarjetas del inicio (§6)."""
+
+    latest: tuple[DashboardOrderRow, ...]
+    upcoming: tuple[DashboardOrderRow, ...]
+    overdue: tuple[DashboardOrderRow, ...]
+    activity: tuple[DashboardActivityRow, ...]
+
+
+def dashboard_lists(
+    session: Session, today: date | None = None, *, limit: int = 5
+) -> DashboardLists:
+    """Devuelve las listas recientes, próximas, vencidas y de actividad del panel."""
+    reference = today or date.today()
+    day_start = datetime.combine(reference, time.min)
+    active = ServiceOrder.activo.is_(True)
+    not_closed = ServiceOrder.estado.notin_(
+        [OrderState.ENTREGADO.value, OrderState.CANCELADO.value]
+    )
+
+    latest = _order_rows(
+        session,
+        select(ServiceOrder)
+        .where(active)
+        .order_by(ServiceOrder.fecha_ingreso.desc(), ServiceOrder.id.desc())
+        .limit(limit),
+        "fecha_ingreso",
+    )
+    upcoming = _order_rows(
+        session,
+        select(ServiceOrder)
+        .where(
+            active,
+            not_closed,
+            ServiceOrder.fecha_estimada_entrega.is_not(None),
+            ServiceOrder.fecha_estimada_entrega >= day_start,
+        )
+        .order_by(ServiceOrder.fecha_estimada_entrega.asc(), ServiceOrder.id.asc())
+        .limit(limit),
+        "fecha_estimada_entrega",
+    )
+    overdue = _order_rows(
+        session,
+        select(ServiceOrder)
+        .where(
+            active,
+            not_closed,
+            ServiceOrder.fecha_estimada_entrega.is_not(None),
+            ServiceOrder.fecha_estimada_entrega < day_start,
+        )
+        .order_by(ServiceOrder.fecha_estimada_entrega.asc(), ServiceOrder.id.asc())
+        .limit(limit),
+        "fecha_estimada_entrega",
+    )
+    return DashboardLists(
+        latest=latest,
+        upcoming=upcoming,
+        overdue=overdue,
+        activity=_activity_rows(session, limit),
+    )
+
+
+def _order_rows(
+    session: Session, statement: Any, when_field: str
+) -> tuple[DashboardOrderRow, ...]:
+    rows: list[DashboardOrderRow] = []
+    for order in session.scalars(statement):
+        brand_model = " ".join(
+            part for part in (order.equipment.marca, order.equipment.modelo) if part
+        )
+        rows.append(
+            DashboardOrderRow(
+                order_id=order.id,
+                number=order.numero_orden,
+                customer=order.customer.nombre_completo,
+                detail=brand_model,
+                when=getattr(order, when_field),
+            )
+        )
+    return tuple(rows)
+
+
+def _activity_rows(session: Session, limit: int) -> tuple[DashboardActivityRow, ...]:
+    active = ServiceOrder.activo.is_(True)
+    state_statement = (
+        select(StateHistory, ServiceOrder.numero_orden)
+        .join(ServiceOrder, StateHistory.orden_id == ServiceOrder.id)
+        .where(active)
+        .order_by(StateHistory.fecha.desc(), StateHistory.id.desc())
+        .limit(limit * 2)
+    )
+    event_statement = (
+        select(OrderEvent, ServiceOrder.numero_orden)
+        .join(ServiceOrder, OrderEvent.orden_id == ServiceOrder.id)
+        .where(active)
+        .order_by(OrderEvent.fecha.desc(), OrderEvent.id.desc())
+        .limit(limit * 2)
+    )
+    rows: list[DashboardActivityRow] = []
+    for history, number in session.execute(state_statement):
+        rows.append(
+            DashboardActivityRow(
+                order_id=history.orden_id,
+                number=number,
+                when=history.fecha,
+                kind="state",
+                detail=history.estado_nuevo,
+                user=history.usuario,
+            )
+        )
+    for event, number in session.execute(event_statement):
+        rows.append(
+            DashboardActivityRow(
+                order_id=event.orden_id,
+                number=number,
+                when=event.fecha,
+                kind="event",
+                detail=event.titulo,
+                user=event.usuario,
+            )
+        )
+    rows.sort(key=lambda row: row.when, reverse=True)
+    return tuple(rows[:limit])

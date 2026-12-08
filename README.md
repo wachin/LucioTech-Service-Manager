@@ -488,10 +488,12 @@ The two photographs are credited in `src/luciotech/demo/photos/CREDITS.md`.
 ### Finding orders quickly
 
 The Home cards are clickable: each one opens the Orders tab already filtered (received today,
-a given status, with an outstanding balance, delivered this month). In the Orders table you
-can sort by any column —dates and amounts sort numerically—, right-click the header to show
-or hide columns, and resize them; the layout is remembered. Right-click a row to open the
-order, print its receipt or move it to the trash, and use **Export CSV** to save the current
+a given status, with an outstanding balance, delivered this month). Below the cards, four
+lists show the latest orders, the upcoming deliveries, the overdue orders and the most recent
+activity (status changes and notes); double-click any item to open that order. In the Orders
+table you can sort by any column —dates and amounts sort numerically—, right-click the header
+to show or hide columns, and resize them; the layout is remembered. Right-click a row to open
+the order, print its receipt or move it to the trash, and use **Export CSV** to save the current
 list with the columns you have visible.
 
 The window remembers its size, position, maximized state and active tab for the next launch
@@ -572,7 +574,9 @@ Remove-Item "$env:TEMP/luciotech-prueba.sqlite3" -ErrorAction SilentlyContinue
 ### What you can try
 
 1. **First launch:** the first time the application opens a database it shows **Bienvenido a LucioTech Service Manager** and asks for the administrator account: full name, username and password (at least 4 characters, typed twice). That name is the one that will appear on the documents you print. After that, every launch starts with the login window, which lists the accounts of the workshop in a dropdown: pick your name and type only your password.
-2. **Home:** the cards show live counts. With an empty database they show 0 or `0.00 USD`.
+2. **Home:** the cards show live counts and the four lists below them show the latest orders,
+   upcoming and overdue deliveries, and recent activity. With an empty database the counts
+   show 0 or `0.00 USD` and the lists say "Nothing to show".
 3. **Clients:** click **Nuevo cliente** and try:
    - leaving the name empty (it must show "Campo obligatorio");
    - a 10-digit national ID with a wrong check digit, such as `1710034066` (it must be rejected);

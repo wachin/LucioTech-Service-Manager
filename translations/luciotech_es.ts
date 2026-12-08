@@ -970,6 +970,41 @@ Do you want to save anyway?</source>
         <source>Show orders: %1</source>
         <translation>Mostrar órdenes: %1</translation>
     </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/home_page.py" line="85" />
+        <source>Double-click an item to open the order</source>
+        <translation>Haga doble clic en un elemento para abrir la orden</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/home_page.py" line="155" />
+        <source>Latest orders</source>
+        <translation>Últimas órdenes</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/home_page.py" line="156" />
+        <source>Upcoming deliveries</source>
+        <translation>Entregas próximas</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/home_page.py" line="157" />
+        <source>Overdue orders</source>
+        <translation>Órdenes vencidas</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/home_page.py" line="158" />
+        <source>Recent activity</source>
+        <translation>Actividad reciente</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/home_page.py" line="181" />
+        <source>Nothing to show</source>
+        <translation>Nada que mostrar</translation>
+    </message>
+    <message>
+        <location filename="../src/luciotech/ui/pages/home_page.py" line="204" />
+        <source>Status changed to %1</source>
+        <translation>Estado cambiado a %1</translation>
+    </message>
 </context>
 <context>
     <name>LoginDialog</name>

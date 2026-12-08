@@ -505,11 +505,14 @@ Las dos fotografías están acreditadas en `src/luciotech/demo/photos/CREDITS.md
 ### Encontrar órdenes rápidamente
 
 Las tarjetas del Inicio son clicables: cada una abre la pestaña Órdenes ya filtrada (recibidos
-hoy, un estado concreto, con saldo pendiente, entregados este mes). En la tabla de Órdenes se
-puede ordenar por cualquier columna —fechas e importes se ordenan como tales—, mostrar u
-ocultar columnas desde el menú contextual de la cabecera y cambiar su ancho; la disposición se
-recuerda. Con el botón derecho sobre una fila se abre la orden, se imprime su comprobante o se
-envía a la papelera, y **Exportar CSV** guarda la lista actual con las columnas visibles.
+hoy, un estado concreto, con saldo pendiente, entregados este mes). Debajo de las tarjetas,
+cuatro listas muestran las últimas órdenes, las entregas próximas, las órdenes vencidas y la
+actividad reciente (cambios de estado y notas); con doble clic en un elemento se abre la orden.
+En la tabla de Órdenes se puede ordenar por cualquier columna —fechas e importes se ordenan
+como tales—, mostrar u ocultar columnas desde el menú contextual de la cabecera y cambiar su
+ancho; la disposición se recuerda. Con el botón derecho sobre una fila se abre la orden, se
+imprime su comprobante o se envía a la papelera, y **Exportar CSV** guarda la lista actual con
+las columnas visibles.
 
 La ventana recuerda su tamaño, posición, estado de maximizado y pestaña activa para la próxima
 apertura (también al cambiar entre tus datos y la demo). El estado aparece como una etiqueta con
@@ -589,7 +592,9 @@ Remove-Item "$env:TEMP/luciotech-prueba.sqlite3" -ErrorAction SilentlyContinue
 ### Qué puedes probar
 
 1. **Primer arranque:** la primera vez que la aplicación abre una base de datos muestra **Bienvenido a LucioTech Service Manager** y pide la cuenta de administrador: nombre completo, nombre de usuario y contraseña (al menos 4 caracteres, escrita dos veces). Ese nombre es el que aparecerá en los documentos que imprimas. Después, cada arranque empieza con la ventana de acceso, que lista las cuentas del taller en un desplegable: elige tu nombre y escribe solo tu contraseña.
-2. **Inicio:** las tarjetas muestran conteos en vivo. Con una base vacía muestran 0 o `0.00 USD`.
+2. **Inicio:** las tarjetas muestran conteos en vivo y las cuatro listas de debajo muestran las
+   últimas órdenes, las entregas próximas y vencidas y la actividad reciente. Con una base vacía
+   los conteos muestran 0 o `0.00 USD` y las listas dicen «Nada que mostrar».
 3. **Clientes:** pulsa **Nuevo cliente** y prueba:
    - dejar el nombre vacío (debe mostrar «Campo obligatorio»);
    - una cédula de 10 dígitos con el dígito verificador incorrecto, como `1710034066` (debe rechazarse);
